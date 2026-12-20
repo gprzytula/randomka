@@ -1,6 +1,6 @@
 import { locale } from '../i18n';
 
-export const BBOX = { south: 51.98, west: 20.55, north: 52.42, east: 21.36 };
+export const BBOX = { south: 51.98, west: 20.40, north: 52.55, east: 21.36 };
 export const CENTER: [number, number] = [21.0122, 52.2297];
 export const MAX_BOUNDS: [[number, number], [number, number]] = [
   [BBOX.west - 0.03, BBOX.south - 0.03],

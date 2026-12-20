@@ -22,7 +22,7 @@ summer/winter activities). Installed on Android; hosted for free on GitHub Pages
 | Scope | Warsaw metro area | Map bounds and geocoding are restricted to a Warsaw metro-area bbox |
 | UI language | Polish by default, English selectable in Settings (language select). Strings live in `src/i18n.ts` (`pl` and `en` dictionaries) | |
 
-Warsaw metro-area bbox (used everywhere): `south 51.98, west 20.55, north 52.42, east 21.36`.
+Warsaw metro-area bbox (used everywhere): `south 51.98, west 20.40, north 52.55, east 21.36`.
 Map center: `[21.0122, 52.2297]` (lng, lat), zoom 12. `maxBounds` = bbox padded by 0.03°.
 
 ## 2. Tech stack
@@ -72,7 +72,7 @@ interface Place {
 }
 ```
 
-Seed file: 3 categories (`restaurants` 🍝, `dates` 💕, `activities` ⛸️) and 5 demo places on well-known
+Seed file: 3 categories (`restaurants` 🍝, `dates` 💕, `activities` 🎳) and 5 demo places on well-known
 Warsaw landmarks. Each demo place has the tag `demo` so it is easy to delete later.
 
 ## 4. App architecture

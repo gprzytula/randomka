@@ -52,8 +52,14 @@
     {
       "id": "activities",
       "name": "Aktywności",
-      "emoji": "⛸️",
+      "emoji": "🎳",
       "color": "#2B7BB9"
+    },
+    {
+      "id": "outdoor",
+      "name": "Na świeżym powietrzu",
+      "emoji": "🌳",
+      "color": "#3A8F3A"
     }
   ],
   "places": [
@@ -1847,6 +1853,476 @@
       "status": "want",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "farma-dyn-ursynow-f13s",
+      "name": "Farma dyń Ursynów",
+      "category": "outdoor",
+      "tags": [
+        "seasonal",
+        "autumn",
+        "pumpkins"
+      ],
+      "lat": 52.106704,
+      "lng": 21.024374,
+      "address": "Kuropatwy 30, 05-500 Warszawa",
+      "district": "Ursynów",
+      "googleUrl": "https://maps.google.com/?cid=5383962102483629284",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "przystan-kajak-ihyz",
+      "name": "Przystań Kajak",
+      "category": "outdoor",
+      "tags": [
+        "kayak",
+        "summer",
+        "outside-warsaw"
+      ],
+      "lat": 52.518839,
+      "lng": 20.682586,
+      "address": "05-180 Goławice Pierwsze",
+      "district": "Goławice Pierwsze",
+      "googleUrl": "https://maps.google.com/?cid=15246059632620072397",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "przy-brzegu-r47b",
+      "name": "Przy Brzegu",
+      "category": "outdoor",
+      "tags": [
+        "kayak",
+        "riverside",
+        "summer",
+        "outside-warsaw"
+      ],
+      "lat": 52.49419,
+      "lng": 20.680308,
+      "address": "Rafka, 05-180 Szczypiorno",
+      "district": "Szczypiorno",
+      "googleUrl": "https://maps.google.com/?cid=3043848002858169620",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "ogrod-botaniczny-pan-w-powsinie-qaft",
+      "name": "Ogród Botaniczny PAN w Powsinie",
+      "category": "outdoor",
+      "tags": [
+        "garden",
+        "walk"
+      ],
+      "lat": 52.10549,
+      "lng": 21.100138,
+      "address": "Prawdziwka 2, 02-973 Warszawa",
+      "district": "Ursynów",
+      "googleUrl": "https://maps.google.com/?cid=9357632697450523195",
+      "status": "want",
+      "notes": "Pinezka: główny parking ogrodu",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "fort-bema-7coc",
+      "name": "Fort Bema",
+      "category": "outdoor",
+      "tags": [
+        "park",
+        "walk"
+      ],
+      "lat": 52.259274,
+      "lng": 20.939256,
+      "address": "Fort Bema, Warszawa",
+      "district": "Bemowo",
+      "googleUrl": "https://maps.google.com/?cid=4605196343263768423",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "otwarty-jazdow-4auv",
+      "name": "Otwarty Jazdów",
+      "category": "outdoor",
+      "tags": [
+        "park",
+        "summer",
+        "events"
+      ],
+      "lat": 52.221861,
+      "lng": 21.028732,
+      "address": "Jazdów 10/5, 00-467 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=16459716568277055959",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "wino-grono-art-30am",
+      "name": "Wino Grono Art",
+      "category": "bars",
+      "tags": [
+        "wine"
+      ],
+      "lat": 52.227004,
+      "lng": 21.000287,
+      "address": "Al. Jerozolimskie 85/21, 02-001 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=5585378682700375891",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "beer-station-pub-centrum-j9ut",
+      "name": "Beer Station PUB Centrum",
+      "category": "bars",
+      "tags": [
+        "beer",
+        "pub"
+      ],
+      "lat": 52.222317,
+      "lng": 21.012418,
+      "address": "Lwowska 17, 00-660 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=4163156612401142218",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "punkt-zwyciestwa-ucbe",
+      "name": "Punkt Zwycięstwa",
+      "category": "bars",
+      "tags": [
+        "pub",
+        "sports"
+      ],
+      "lat": 52.199478,
+      "lng": 20.891172,
+      "address": "Tadeusza Hennela 10/lok. U15, 02-495 Warszawa",
+      "district": "Ursus",
+      "googleUrl": "https://maps.google.com/?cid=16695868995962735489",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "quiz-mate-3clt",
+      "name": "Quiz Mate",
+      "category": "activities",
+      "tags": [
+        "quiz"
+      ],
+      "lat": 52.22407,
+      "lng": 21.015671,
+      "address": "Marszałkowska 60, 00-676 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=5999656958045607259",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "smash-and-fun-rage-room-5xp9",
+      "name": "Smash and Fun Rage Room",
+      "category": "activities",
+      "tags": [
+        "rage-room"
+      ],
+      "lat": 52.182112,
+      "lng": 20.996727,
+      "address": "Postępu 19, 02-676 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=1199829411296542026",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "147-break-nowogrodzka-5smi",
+      "name": "147 Break Nowogrodzka",
+      "category": "activities",
+      "tags": [
+        "snooker",
+        "billiards"
+      ],
+      "lat": 52.224129,
+      "lng": 20.990678,
+      "address": "Nowogrodzka 84/86, 02-018 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=2914305655403526263",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "kakadu-karaoke-et0a",
+      "name": "Kakadu Karaoke",
+      "category": "activities",
+      "tags": [
+        "karaoke"
+      ],
+      "lat": 52.240441,
+      "lng": 21.028171,
+      "address": "Dobra 42, 00-312 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=10222247665813637034",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "arcade-bee-blue-city-pnc1",
+      "name": "Arcade Bee (Blue City)",
+      "category": "activities",
+      "tags": [
+        "arcade",
+        "games"
+      ],
+      "lat": 52.212505,
+      "lng": 20.955632,
+      "address": "CH Blue City, poziom +3, Al. Jerozolimskie 179, 02-222 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=2160055569324477751",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "stacja-grawitacja-5edk",
+      "name": "Stacja Grawitacja",
+      "category": "activities",
+      "tags": [
+        "trampolines"
+      ],
+      "lat": 52.212635,
+      "lng": 20.962144,
+      "address": "Al. Bohaterów Września 12, 02-389 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=15416224080142488211",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "cybermachina-wv4w",
+      "name": "Cybermachina",
+      "category": "activities",
+      "tags": [
+        "games",
+        "bar"
+      ],
+      "lat": 52.235176,
+      "lng": 21.01891,
+      "address": "Nowy Świat 52/56 (wejście od Gałczyńskiego 9), 00-369 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=2695083788377449527",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "wawa-golf-club-pagq",
+      "name": "WaWa Golf Club",
+      "category": "activities",
+      "tags": [
+        "golf"
+      ],
+      "lat": 52.21243,
+      "lng": 21.010878,
+      "address": "H. Albera 2, 02-591 Warszawa",
+      "district": "Śródmieście",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "pole-position-i9ed",
+      "name": "Pole-Position",
+      "category": "activities",
+      "tags": [
+        "karting"
+      ],
+      "lat": 52.265032,
+      "lng": 20.931508,
+      "address": "Powstańców Śląskich 126, 01-466 Warszawa",
+      "district": "Bemowo",
+      "googleUrl": "https://maps.google.com/?cid=7515002694034650693",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "pinball-station-bl67",
+      "name": "Pinball Station",
+      "category": "activities",
+      "tags": [
+        "pinball",
+        "arcade"
+      ],
+      "lat": 52.224589,
+      "lng": 20.978216,
+      "address": "Kolejowa 8A, 01-210 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=1255432226979173030",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "hulakula-nlsr",
+      "name": "HULAKULA",
+      "category": "activities",
+      "tags": [
+        "bowling",
+        "games"
+      ],
+      "lat": 52.272964,
+      "lng": 21.016812,
+      "address": "Jagiellońska 82B, 03-301 Warszawa",
+      "district": "Praga-Północ",
+      "googleUrl": "https://maps.google.com/?cid=297258991317458559",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "planetarium-centrum-nauki-kopernik-fiw6",
+      "name": "Planetarium Centrum Nauki Kopernik",
+      "category": "dates",
+      "tags": [
+        "planetarium",
+        "indoor"
+      ],
+      "lat": 52.24204,
+      "lng": 21.029425,
+      "address": "Wybrzeże Kościuszkowskie 20, 00-390 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=3440860368718673115",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "studio-sante-city-health-resort-nrcl",
+      "name": "Studio Sante City Health Resort",
+      "category": "dates",
+      "tags": [
+        "spa"
+      ],
+      "lat": 52.270108,
+      "lng": 21.016314,
+      "address": "Jagiellońska 55A, 03-301 Warszawa",
+      "district": "Praga-Północ",
+      "googleUrl": "https://maps.google.com/?cid=11227659021775537778",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "suntago-a3ta",
+      "name": "Suntago",
+      "category": "dates",
+      "tags": [
+        "aquapark",
+        "spa",
+        "outside-warsaw"
+      ],
+      "lat": 51.987838,
+      "lng": 20.459835,
+      "address": "Nowy Świat 1, 96-300 Wręcza",
+      "district": "Wręcza",
+      "googleUrl": "https://maps.google.com/?cid=1819271660294947991",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:02:36.731Z"
+    },
+    {
+      "id": "republika-wina-wine-bar-84ar",
+      "name": "Republika Wina Wine Bar",
+      "category": "bars",
+      "tags": [
+        "wine"
+      ],
+      "lat": 52.225818,
+      "lng": 21.015668,
+      "address": "Ks. Skorupki 5, 00-546 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=4311246400665246150",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:03:31.628Z"
+    },
+    {
+      "id": "cheers-sklep-i-winebar-browarna-6l46",
+      "name": "Cheers! Sklep i Winebar Browarna",
+      "category": "bars",
+      "tags": [
+        "wine"
+      ],
+      "lat": 52.24041,
+      "lng": 21.022932,
+      "address": "Browarna 4, 00-338 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=5217149002568465038",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:03:31.628Z"
+    },
+    {
+      "id": "quiz-game-warszawa-0q79",
+      "name": "Quiz Game Warszawa",
+      "category": "activities",
+      "tags": [
+        "quiz"
+      ],
+      "lat": 52.232805,
+      "lng": 21.01338,
+      "address": "Zgoda 5, 00-018 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=309121395647566240",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:03:31.628Z"
+    },
+    {
+      "id": "tepfactor-ofo0",
+      "name": "Tepfactor",
+      "category": "activities",
+      "tags": [
+        "games",
+        "team"
+      ],
+      "lat": 52.212519,
+      "lng": 20.95569,
+      "address": "Al. Jerozolimskie 179, 02-222 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=3190455942886054662",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:03:31.628Z"
+    },
+    {
+      "id": "zagrywki-00ju",
+      "name": "Zagrywki",
+      "category": "activities",
+      "tags": [
+        "board-games"
+      ],
+      "lat": 52.230427,
+      "lng": 21.022098,
+      "address": "Nowy Świat 4A, 00-496 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=935941185529431322",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T16:03:31.628Z"
     }
   ]
 }
