@@ -2407,6 +2407,23 @@
       "status": "want",
       "visits": [],
       "addedAt": "2026-12-20T16:03:31.628Z"
+    },
+    {
+      "id": "peaches-vefg",
+      "name": "Peaches",
+      "category": "other",
+      "tags": [
+        "vegan"
+      ],
+      "lat": 52.260914,
+      "lng": 21.043312,
+      "address": "Stalowa 36, 03-429 Warszawa",
+      "district": "Praga-Północ",
+      "googleUrl": "https://maps.google.com/?cid=13596462530786155675",
+      "status": "want",
+      "price": 3,
+      "visits": [],
+      "addedAt": "2026-12-20T17:34:59.393Z"
     }
   ]
 }
