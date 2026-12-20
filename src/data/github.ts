@@ -1,4 +1,5 @@
 import type { PlacesFile, Settings } from '../types';
+import { t } from '../i18n';
 
 const FILE_PATH = 'public/data/places.json';
 const API = 'https://api.github.com';
@@ -72,7 +73,7 @@ export async function putFile(
 
 export async function getLogin(s: Settings): Promise<string> {
   const r = await fetch(`${API}/user`, { headers: headers(s) });
-  if (!r.ok) throw new GithubError(r.status, r.status === 401 ? 'Invalid token' : `GitHub ${r.status}`);
+  if (!r.ok) throw new GithubError(r.status, r.status === 401 ? t.settings_.invalidToken : `GitHub ${r.status}`);
   return (await r.json()).login as string;
 }
 

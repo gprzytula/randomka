@@ -1,3 +1,5 @@
+import { locale } from '../i18n';
+
 export const BBOX = { south: 51.98, west: 20.55, north: 52.42, east: 21.36 };
 export const CENTER: [number, number] = [21.0122, 52.2297];
 export const MAX_BOUNDS: [[number, number], [number, number]] = [
@@ -19,6 +21,10 @@ export function inWarsaw(lat: number, lng: number): boolean {
   return lat >= BBOX.south && lat <= BBOX.north && lng >= BBOX.west && lng <= BBOX.east;
 }
 
+const nf1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+
 export function formatKm(km: number): string {
-  return km < 1 ? `${Math.round(km * 10) * 100} m`.replace(/^0 m$/, '< 100 m') : `${km.toFixed(km < 10 ? 1 : 0)} km`;
+  if (km < 1) return km < 0.05 ? '< 100 m' : `${Math.round(km * 10) * 100} m`;
+  return `${(km < 10 ? nf1 : nf0).format(km)} km`;
 }

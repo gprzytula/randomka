@@ -20,7 +20,7 @@ summer/winter activities). Installed on Android; hosted for free on GitHub Pages
 | One-time import | Node script: Google Takeout CSVs → Google Places API Text Search (New) if a key is set, otherwise Nominatim | About 100 places stays within the free monthly cap. A key is optional |
 | Backend | None. No Cloudflare Worker and no server | 100% free |
 | Scope | Warsaw metro area | Map bounds and geocoding are restricted to a Warsaw metro-area bbox |
-| UI language | English strings, kept in one `src/i18n.ts` object so they can be translated to Polish later | |
+| UI language | Polish by default, English selectable in Settings (language select). Strings live in `src/i18n.ts` (`pl` and `en` dictionaries) | |
 
 Warsaw metro-area bbox (used everywhere): `south 51.98, west 20.55, north 52.42, east 21.36`.
 Map center: `[21.0122, 52.2297]` (lng, lat), zoom 12. `maxBounds` = bbox padded by 0.03°.
@@ -252,4 +252,4 @@ Concurrency group `pages`, cancel-in-progress.
 
 ## 9. Out of scope for the MVP (later)
 Per-person ratings, offline vector tiles (PMTiles Warsaw extract), weather-aware random pick (Open-Meteo),
-opening hours / "open now", districts polygon overlay, marker clustering, Polish translation.
+opening hours / "open now", districts polygon overlay, marker clustering.

@@ -4,7 +4,7 @@ import { allTags, canEdit, categories, commit, navigate, showToast, updatePlace,
 import { googleDriveLink, googlePlaceLink, googleWalkLink, jakdojadeLink } from '../lib/links';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
-import { t } from '../i18n';
+import { t, formatDate } from '../i18n';
 
 const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in local tz
 
@@ -125,7 +125,7 @@ function Body({ place, edit, onClose }: { place: Place; edit: boolean; onClose: 
       <div class="field-label">{t.place.rating}</div>
       <div class="stars">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} disabled={!edit} class={(place.rating ?? 0) >= n ? 'on' : ''} onClick={() => setRating(n)} aria-label={`${n} stars`}>★</button>
+          <button key={n} disabled={!edit} class={(place.rating ?? 0) >= n ? 'on' : ''} onClick={() => setRating(n)} aria-label={t.aria.stars(n)}>★</button>
         ))}
       </div>
 
@@ -151,7 +151,7 @@ function Body({ place, edit, onClose }: { place: Place; edit: boolean; onClose: 
         {place.tags.map((tg) => (
           <span key={tg} class="chip on static">
             #{tg}
-            {edit && <button class="x" aria-label={`remove ${tg}`} onClick={() => updatePlace(place.id, { tags: place.tags.filter((x) => x !== tg) }, 'untag')}>×</button>}
+            {edit && <button class="x" aria-label={t.aria.removeTag(tg)} onClick={() => updatePlace(place.id, { tags: place.tags.filter((x) => x !== tg) }, 'untag')}>×</button>}
           </span>
         ))}
         {edit && (
@@ -169,7 +169,7 @@ function Body({ place, edit, onClose }: { place: Place; edit: boolean; onClose: 
       )}
 
       <div class="field-label">{t.place.visits}</div>
-      {place.visits.length ? <ul class="visits">{place.visits.map((v) => <li key={v}>{v}</li>)}</ul> : <div class="muted">{t.place.noVisits}</div>}
+      {place.visits.length ? <ul class="visits">{place.visits.map((v) => <li key={v}>{formatDate(v)}</li>)}</ul> : <div class="muted">{t.place.noVisits}</div>}
 
       <button class="btn danger block" disabled={!edit} onClick={del}>🗑 {t.place.delete}</button>
     </div>

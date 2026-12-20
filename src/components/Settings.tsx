@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { allPlaces, categories, commit, data, navigate, reload, settings, showToast } from '../state';
 import { getLogin, isConfigured } from '../data/github';
 import type { Category } from '../types';
-import { t } from '../i18n';
+import { t, lang, setLang, type Lang } from '../i18n';
 
 const PALETTE = ['#D7263D', '#C2338A', '#2B7BB9', '#2E9E6B', '#E07B1F', '#7B52C9', '#0F9CA8', '#8A6D3B'];
 const s_ = t.settings_;
@@ -66,7 +66,16 @@ export function Settings() {
 
   return (
     <div class="scroll form">
-      <div class="page-head"><button class="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate('#/map')} aria-label="Back">←</button><h2 class="page-title">{s_.title}</h2></div>
+      <div class="page-head"><button class="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate('#/map')} aria-label={t.aria.back}>←</button><h2 class="page-title">{s_.title}</h2></div>
+
+      <section class="card pad">
+        <label class="field"><span class="field-label">{s_.language}</span>
+          <select value={lang} onChange={(e) => setLang((e.target as HTMLSelectElement).value as Lang)}>
+            <option value="pl">Polski</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+      </section>
 
       <section class="card pad">
         <h3>{s_.github}</h3>

@@ -9,7 +9,7 @@ const TABS = [
 
 export function TabBar({ current }: { current: string }) {
   return (
-    <nav class="tabbar" aria-label="Main">
+    <nav class="tabbar" aria-label={t.aria.mainNav}>
       {TABS.map((tab) => (
         <a key={tab.id} href={`#/${tab.id}`} class={'tab' + (current === tab.id ? ' active' : '')} aria-current={current === tab.id ? 'page' : undefined}>
           <span class="tab-icon" aria-hidden="true">{tab.icon}</span>

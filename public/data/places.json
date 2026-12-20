@@ -3,55 +3,55 @@
   "categories": [
     {
       "id": "asian",
-      "name": "Asian",
+      "name": "Azjatyckie",
       "emoji": "🍜",
       "color": "#D7263D"
     },
     {
       "id": "italian",
-      "name": "Italian & pizza",
+      "name": "Włoskie i pizza",
       "emoji": "🍕",
       "color": "#2E9E6B"
     },
     {
       "id": "burgers",
-      "name": "Burgers & grill",
+      "name": "Burgery i grill",
       "emoji": "🍔",
       "color": "#E07B1F"
     },
     {
       "id": "georgian",
-      "name": "Georgian & Eastern",
+      "name": "Gruzińskie i wschodnie",
       "emoji": "🥟",
       "color": "#7B52C9"
     },
     {
       "id": "cafes",
-      "name": "Cafés & sweets",
+      "name": "Kawiarnie i słodycze",
       "emoji": "🍰",
       "color": "#C2338A"
     },
     {
       "id": "bars",
-      "name": "Bars",
+      "name": "Bary",
       "emoji": "🍸",
       "color": "#2B7BB9"
     },
     {
       "id": "other",
-      "name": "Other food",
+      "name": "Inne jedzenie",
       "emoji": "🍽️",
       "color": "#8A6D3B"
     },
     {
       "id": "dates",
-      "name": "Dates",
+      "name": "Randki",
       "emoji": "💕",
       "color": "#C2338A"
     },
     {
       "id": "activities",
-      "name": "Activities",
+      "name": "Aktywności",
       "emoji": "⛸️",
       "color": "#2B7BB9"
     }

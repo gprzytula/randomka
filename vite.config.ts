@@ -16,6 +16,7 @@ export default defineConfig({
         name: 'randomka',
         short_name: 'randomka',
         description: '🎲 Gdzie dziś? Our Warsaw spots, picked at random 💕',
+        lang: 'pl',
         start_url: './',
         scope: './',
         display: 'standalone',

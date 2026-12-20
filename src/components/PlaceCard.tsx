@@ -2,10 +2,11 @@ import type { Place } from '../types';
 import { categories, navigate, userLocation } from '../state';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
+import { t } from '../i18n';
 
 export function Stars({ n }: { n?: number }) {
   if (!n) return null;
-  return <span class="stars-ro" aria-label={`${n} of 5`}>{'★'.repeat(n)}<span class="dim">{'★'.repeat(5 - n)}</span></span>;
+  return <span class="stars-ro" aria-label={t.aria.starsOf(n)}>{'★'.repeat(n)}<span class="dim">{'★'.repeat(5 - n)}</span></span>;
 }
 
 export function PlaceCard({ place, onClick }: { place: Place; onClick?: () => void }) {
@@ -21,7 +22,7 @@ export function PlaceCard({ place, onClick }: { place: Place; onClick?: () => vo
         </span>
         <span class="card-meta">
           <Stars n={place.rating} />
-          {place.status !== 'want' && <span class={'status-pill s-' + place.status}>{place.status}</span>}
+          {place.status !== 'want' && <span class={'status-pill s-' + place.status}>{t.status[place.status]}</span>}
         </span>
       </span>
     </button>

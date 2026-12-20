@@ -10,6 +10,7 @@ A shared, public list of places in Warsaw: restaurants, date spots, and summer o
 
 ## Features
 
+- The app is in Polish, with English available in Settings
 - Categories with emoji and colour, plus free-form tags (`date`, `summer`, `rainy-day`, …)
 - "Surprise me" random pick, weighted by status, rating, distance and recency. Optional "date combo" (food + activity within 1.5 km)
 - Map of places (MapLibre + OpenFreeMap, no API key), with a "near me" button
