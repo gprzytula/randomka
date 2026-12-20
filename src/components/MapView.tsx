@@ -3,15 +3,40 @@ import type * as maplibregl from 'maplibre-gl';
 import { loadMaplibre, currentStyle, darkQuery, type ML } from '../lib/maplibre';
 import { categories, filteredPlaces, navigate, selectedPlaceId, startLocation, userLocation } from '../state';
 import { CENTER, MAX_BOUNDS } from '../lib/geo';
+import type { Category, Place } from '../types';
+
+const SRC = 'places';
+
+function toGeoJSON(places: Place[], cats: Category[]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: places.map((p) => {
+      const cat = cats.find((c) => c.id === p.category);
+      return {
+        type: 'Feature' as const,
+        geometry: { type: 'Point' as const, coordinates: [p.lng, p.lat] },
+        properties: {
+          id: p.id,
+          name: p.name,
+          category: p.category,
+          emoji: cat?.emoji ?? '📍',
+          color: cat?.color ?? '#888',
+          nope: p.status === 'nope',
+        },
+      };
+    }),
+  };
+}
 
 export function MapView({ active }: { active: boolean }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
-  const markers = useRef<maplibregl.Marker[]>([]);
+  const markers = useRef(new Map<string, maplibregl.Marker>());
+  const dataRef = useRef<any>({ type: 'FeatureCollection', features: [] });
+  const selectedRef = useRef<string | null>(null);
   const userMarker = useRef<maplibregl.Marker | null>(null);
   const lastFitKey = useRef('');
   const [ml, setMl] = useState<ML | null>(null);
-  const [styleN, setStyleN] = useState(0); // bumped on style swap so markers are re-added
 
   // create map once (maplibre is loaded lazily)
   useEffect(() => {
@@ -40,13 +65,128 @@ export function MapView({ active }: { active: boolean }) {
       const mq = darkQuery();
       const onScheme = () => {
         m.setStyle(currentStyle());
-        setStyleN((n) => n + 1);
       };
       mq.addEventListener('change', onScheme);
+
+      // HTML markers for unclustered points only
+      const sync = () => {
+        if (!m.getSource(SRC)) return;
+        const seen = new Map<string, any>();
+        for (const f of m.querySourceFeatures(SRC)) {
+          const pr = f.properties as any;
+          if (pr.point_count || pr.cluster) continue;
+          if (!seen.has(pr.id)) seen.set(pr.id, f);
+        }
+        for (const [id, mk] of markers.current) {
+          if (!seen.has(id)) {
+            mk.remove();
+            markers.current.delete(id);
+          }
+        }
+        for (const [id, f] of seen) {
+          if (markers.current.has(id)) continue;
+          const pr = f.properties;
+          const d = document.createElement('button');
+          d.className = 'map-pin' + (pr.nope === true || pr.nope === 'true' ? ' nope' : '') + (id === selectedRef.current ? ' sel' : '');
+          d.style.setProperty('--c', pr.color);
+          d.textContent = pr.emoji;
+          d.setAttribute('aria-label', pr.name ?? id);
+          d.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            navigate('#/place/' + encodeURIComponent(id));
+          });
+          markers.current.set(
+            id,
+            new lib.Marker({ element: d }).setLngLat(f.geometry.coordinates as [number, number]).addTo(m),
+          );
+        }
+      };
+
+      // source + layers; re-added on every style load (theme switch)
+      m.on('style.load', () => {
+        const dark = mq.matches;
+        m.addSource(SRC, { type: 'geojson', data: dataRef.current, cluster: true, clusterRadius: 45, clusterMaxZoom: 15 });
+        m.addLayer({
+          id: 'clusters',
+          type: 'circle',
+          source: SRC,
+          filter: ['has', 'point_count'],
+          paint: {
+            'circle-color': '#D7263D',
+            'circle-stroke-color': dark ? '#16130F' : '#ffffff',
+            'circle-stroke-width': 2.5,
+            'circle-radius': ['step', ['get', 'point_count'], 18, 10, 22, 25, 28],
+            'circle-opacity': 0.92,
+          },
+        });
+        m.addLayer({
+          id: 'cluster-count',
+          type: 'symbol',
+          source: SRC,
+          filter: ['has', 'point_count'],
+          layout: {
+            'text-field': ['get', 'point_count_abbreviated'],
+            'text-font': ['Noto Sans Bold'],
+            'text-size': 13,
+            'text-allow-overlap': true,
+          },
+          paint: { 'text-color': '#ffffff' },
+        });
+        markers.current.forEach((x) => x.remove());
+        markers.current.clear();
+        sync();
+      });
+
+      // fall back to the regular font if the bold glyphs fail to load
+      let fontFallback = false;
+      m.on('error', (e: any) => {
+        const txt = String(e?.error?.url ?? '') + String(e?.error?.message ?? '');
+        if (!fontFallback && /Noto(%20|\+| )Sans(%20|\+| )Bold/.test(txt) && m.getLayer('cluster-count')) {
+          fontFallback = true;
+          console.warn('[map] Noto Sans Bold failed to load, falling back to Regular:', txt);
+          m.setLayoutProperty('cluster-count', 'text-font', ['Noto Sans Regular']);
+        }
+      });
+
+      m.on('click', 'clusters', (e) => {
+        const f = m.queryRenderedFeatures(e.point, { layers: ['clusters'] })[0];
+        if (!f) return;
+        const src = m.getSource(SRC) as maplibregl.GeoJSONSource;
+        const center = (f.geometry as any).coordinates as [number, number];
+        Promise.resolve(src.getClusterExpansionZoom(f.properties!.cluster_id)).then((zoom) => {
+          m.easeTo({ center, zoom });
+        });
+      });
+      m.on('mouseenter', 'clusters', () => (m.getCanvas().style.cursor = 'pointer'));
+      m.on('mouseleave', 'clusters', () => (m.getCanvas().style.cursor = ''));
+
+      let last = 0;
+      let timer: number | undefined;
+      const throttled = () => {
+        const now = performance.now();
+        if (now - last >= 150) {
+          last = now;
+          sync();
+        } else if (timer === undefined) {
+          timer = window.setTimeout(() => {
+            timer = undefined;
+            last = performance.now();
+            sync();
+          }, 150);
+        }
+      };
+      m.on('sourcedata', (e: any) => {
+        if (e.sourceId === SRC) throttled();
+      });
+      m.on('moveend', throttled);
+      m.on('render', throttled);
+
       map.current = m;
       setMl(lib);
       cleanup = () => {
+        window.clearTimeout(timer);
         mq.removeEventListener('change', onScheme);
+        markers.current.clear();
         m.remove();
         map.current = null;
       };
@@ -57,29 +197,21 @@ export function MapView({ active }: { active: boolean }) {
     };
   }, []);
 
-  // markers + fit
+  // push filtered places into the clustered source
   const places = filteredPlaces.value;
   const cats = categories.value;
   const selected = selectedPlaceId.value;
   useEffect(() => {
-    const m = map.current;
-    if (!m || !ml) return;
-    markers.current.forEach((x) => x.remove());
-    markers.current = places.map((p) => {
-      const cat = cats.find((c) => c.id === p.category);
-      const d = document.createElement('button');
-      d.className = 'map-pin' + (p.status === 'nope' ? ' nope' : '') + (p.id === selected ? ' sel' : '');
-      d.style.setProperty('--c', cat?.color ?? '#888');
-      d.textContent = cat?.emoji ?? '📍';
-      d.setAttribute('aria-label', p.name);
-      d.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        navigate('#/place/' + encodeURIComponent(p.id));
-      });
-      // TODO: above ~150 places switch to a clustered GeoJSON source instead of HTML markers.
-      return new ml.Marker({ element: d }).setLngLat([p.lng, p.lat]).addTo(m);
-    });
-  }, [places, cats, selected, ml, styleN]);
+    dataRef.current = toGeoJSON(places, cats);
+    const src = map.current?.getSource(SRC) as maplibregl.GeoJSONSource | undefined;
+    src?.setData(dataRef.current);
+  }, [places, cats, ml]);
+
+  // highlight the selected marker
+  useEffect(() => {
+    selectedRef.current = selected;
+    markers.current.forEach((mk, id) => mk.getElement().classList.toggle('sel', id === selected));
+  }, [selected, ml]);
 
   // fit when the set of visible places changes (or the tab becomes active)
   useEffect(() => {
@@ -91,7 +223,11 @@ export function MapView({ active }: { active: boolean }) {
     lastFitKey.current = key;
     const b = new ml.LngLatBounds();
     places.forEach((p) => b.extend([p.lng, p.lat]));
-    m.fitBounds(b, { padding: { top: 70, bottom: 90, left: 50, right: 50 }, maxZoom: 15, duration: 600 });
+    m.fitBounds(b, {
+      padding: { top: 70, bottom: 90, left: 50, right: 50 },
+      maxZoom: places.length > 20 ? 11 : 15,
+      duration: 600,
+    });
   }, [places, active, ml]);
 
   // fly to selected place

@@ -188,9 +188,10 @@ Notes textarea (saves on blur, debounced), tags chip editor, visits list, Delete
 Each change is one `mutatePlaces` call.
 
 ### 4.8 Map
-- One HTML marker per place: a circle in the category color with the category emoji. Places with status `nope` are drawn at 50% opacity.
-  When there are more than 150 places, switch to a GeoJSON source with `cluster: true`. Not needed for MVP, but leave a TODO.
-- Only filtered places are shown. The map re-fits to the filtered set when filters change (with padding, max zoom 15).
+- Places come from a GeoJSON source `places` (properties `id`, `category`, `emoji`, `color`, `nope`) with `cluster: true`, `clusterRadius: 45`, `clusterMaxZoom: 15`. Filter/data changes call `setData`; nothing is recreated. The source and layers are re-added on `style.load` (light/dark switch).
+- Clusters are MapLibre layers: `clusters` (red `#D7263D` circle, 2.5 px white stroke, `#16130F` in dark; radius 18/22/28 px for <10 / 10–24 / 25+; opacity 0.92) and `cluster-count` (white 13 px `point_count_abbreviated`, Noto Sans Bold, falls back to Regular). Tapping a cluster eases to the `getClusterExpansionZoom` zoom, centred on it; pointer cursor on hover.
+- Unclustered points are HTML markers (category color circle + emoji; status `nope` at 50% opacity). On `sourcedata`/`moveend`/`render` (throttled) `querySourceFeatures('places')` is read and a `Map<id, Marker>` is diffed: markers are added for newly visible ids and removed for ids that are gone.
+- Only filtered places are shown. The map re-fits to the filtered set when filters change (with padding, max zoom 15; capped at zoom 11 when there are more than 20 places, so the first view shows clusters).
 - Tapping a marker selects the place and opens the PlaceSheet as a bottom sheet over the map.
 - A geolocate button (MapLibre `GeolocateControl`).
 
