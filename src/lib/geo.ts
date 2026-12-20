@@ -1,8 +1,8 @@
-export const BBOX = { south: 52.0977, west: 20.8516, north: 52.3681, east: 21.2711 };
+export const BBOX = { south: 51.98, west: 20.55, north: 52.42, east: 21.36 };
 export const CENTER: [number, number] = [21.0122, 52.2297];
 export const MAX_BOUNDS: [[number, number], [number, number]] = [
-  [BBOX.west - 0.05, BBOX.south - 0.05],
-  [BBOX.east + 0.05, BBOX.north + 0.05],
+  [BBOX.west - 0.03, BBOX.south - 0.03],
+  [BBOX.east + 0.03, BBOX.north + 0.03],
 ];
 
 export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {

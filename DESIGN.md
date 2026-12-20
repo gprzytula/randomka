@@ -19,11 +19,11 @@ summer/winter activities). Installed on Android; hosted for free on GitHub Pages
 | Geocoding in the app | Nominatim (OSM) from the browser, which allows CORS | Free, no key |
 | One-time import | Node script: Google Takeout CSVs → Google Places API Text Search (New) if a key is set, otherwise Nominatim | About 100 places stays within the free monthly cap. A key is optional |
 | Backend | None. No Cloudflare Worker and no server | 100% free |
-| Scope | Warsaw only | Map bounds and geocoding are restricted to a Warsaw bbox |
+| Scope | Warsaw metro area | Map bounds and geocoding are restricted to a Warsaw metro-area bbox |
 | UI language | English strings, kept in one `src/i18n.ts` object so they can be translated to Polish later | |
 
-Warsaw bbox (used everywhere): `south 52.0977, west 20.8516, north 52.3681, east 21.2711`.
-Map center: `[21.0122, 52.2297]` (lng, lat), zoom 12. `maxBounds` = bbox padded by 0.05°.
+Warsaw metro-area bbox (used everywhere): `south 51.98, west 20.55, north 52.42, east 21.36`.
+Map center: `[21.0122, 52.2297]` (lng, lat), zoom 12. `maxBounds` = bbox padded by 0.03°.
 
 ## 2. Tech stack
 

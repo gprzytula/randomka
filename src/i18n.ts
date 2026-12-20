@@ -80,7 +80,7 @@ export const t = {
     saving: 'Saving…',
     needName: 'Enter a name',
     needLocation: 'Choose a location',
-    outsideWarsaw: 'That point is outside Warsaw',
+    outsideWarsaw: 'That point is outside the Warsaw area',
     duplicate: (n: string) => `Looks like a duplicate of "${n}".`,
     saveAnyway: 'Save anyway',
     selected: 'Selected location',

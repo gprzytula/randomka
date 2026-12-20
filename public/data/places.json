@@ -1,78 +1,1852 @@
 {
   "version": 1,
   "categories": [
-    { "id": "restaurants", "name": "Restaurants", "emoji": "🍝", "color": "#D7263D" },
-    { "id": "dates", "name": "Dates", "emoji": "💕", "color": "#C2338A" },
-    { "id": "activities", "name": "Activities", "emoji": "⛸️", "color": "#2B7BB9" }
+    {
+      "id": "asian",
+      "name": "Asian",
+      "emoji": "🍜",
+      "color": "#D7263D"
+    },
+    {
+      "id": "italian",
+      "name": "Italian & pizza",
+      "emoji": "🍕",
+      "color": "#2E9E6B"
+    },
+    {
+      "id": "burgers",
+      "name": "Burgers & grill",
+      "emoji": "🍔",
+      "color": "#E07B1F"
+    },
+    {
+      "id": "georgian",
+      "name": "Georgian & Eastern",
+      "emoji": "🥟",
+      "color": "#7B52C9"
+    },
+    {
+      "id": "cafes",
+      "name": "Cafés & sweets",
+      "emoji": "🍰",
+      "color": "#C2338A"
+    },
+    {
+      "id": "bars",
+      "name": "Bars",
+      "emoji": "🍸",
+      "color": "#2B7BB9"
+    },
+    {
+      "id": "other",
+      "name": "Other food",
+      "emoji": "🍽️",
+      "color": "#8A6D3B"
+    },
+    {
+      "id": "dates",
+      "name": "Dates",
+      "emoji": "💕",
+      "color": "#C2338A"
+    },
+    {
+      "id": "activities",
+      "name": "Activities",
+      "emoji": "⛸️",
+      "color": "#2B7BB9"
+    }
   ],
   "places": [
     {
-      "id": "hala-koszyki-d3m1",
-      "name": "Hala Koszyki",
-      "category": "restaurants",
-      "tags": ["demo", "food", "rainy-day"],
-      "lat": 52.2237,
-      "lng": 21.0178,
-      "address": "Koszykowa 63, Warszawa",
+      "id": "oliana-m66i",
+      "name": "Oliana",
+      "category": "other",
+      "tags": [
+        "polish",
+        "outside-warsaw"
+      ],
+      "lat": 52.075199,
+      "lng": 20.699204,
+      "address": "Mazowiecka 93, 05-825 Książenice",
+      "district": "Książenice",
+      "googleUrl": "https://maps.google.com/?cid=14015338772533842832",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "roger-that-foods-3zds",
+      "name": "Roger That Foods",
+      "category": "burgers",
+      "tags": [
+        "burger"
+      ],
+      "lat": 52.204683,
+      "lng": 21.022577,
+      "address": "Puławska 34, 02-512 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=10206551244426422335",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "achiachi-mokotow-japanese-restaurant-ef2i",
+      "name": "AchiAchi Mokotów Japanese Restaurant",
+      "category": "asian",
+      "tags": [
+        "japanese",
+        "sushi"
+      ],
+      "lat": 52.213342,
+      "lng": 21.021101,
+      "address": "Pl. Unii Lubelskiej 1, 00-566 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=1417383391220209832",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "smakhao-4f6f",
+      "name": "Smakhao",
+      "category": "asian",
+      "tags": [
+        "thai"
+      ],
+      "lat": 52.209998,
+      "lng": 21.022003,
+      "address": "Puławska 17, 02-515 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=4318826008295145237",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "melio-pizzeria-0tx5",
+      "name": "MELIO PIZZERIA",
+      "category": "italian",
+      "tags": [
+        "pizza"
+      ],
+      "lat": 52.188512,
+      "lng": 20.99176,
+      "address": "Racjonalizacji 7, 02-673 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=13809709704212687691",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "guzar-garden-restauracja-uzbecka-grill-h-2ql3",
+      "name": "GUZAR GARDEN | Restauracja Uzbecka & Grill Halal",
+      "category": "georgian",
+      "tags": [
+        "uzbek"
+      ],
+      "lat": 52.244119,
+      "lng": 21.049718,
+      "address": "Aleja Zieleniecka 6/8, 03-727 Warszawa",
+      "district": "Praga-Południe",
+      "googleUrl": "https://maps.google.com/?cid=5188401294893851041",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "k-delights-korean-food-6vaa",
+      "name": "K-Delights Korean Food",
+      "category": "asian",
+      "tags": [
+        "korean"
+      ],
+      "lat": 52.232677,
+      "lng": 21.011229,
+      "address": "Złota 11, 00-019 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=12627797970906828604",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "tomo-sushi-0x9j",
+      "name": "Tomo Sushi",
+      "category": "asian",
+      "tags": [
+        "japanese",
+        "sushi"
+      ],
+      "lat": 52.226082,
+      "lng": 21.019091,
+      "address": "Krucza 16/22, 00-562 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=3869805339627122295",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "pijalnia-ziol-dary-natury-ivoi",
+      "name": "Pijalnia Ziół Dary Natury",
+      "category": "cafes",
+      "tags": [
+        "tea"
+      ],
+      "lat": 52.220474,
+      "lng": 21.017752,
+      "address": "ul. Mokotowska 19 WEJŚCIE od, Marszałkowska, 00-560 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=508805683758935538",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "same-fusy-tea-room-and-cafe-hqtu",
+      "name": "Same Fusy. Tea Room and Cafe",
+      "category": "cafes",
+      "tags": [
+        "tea",
+        "coffee"
+      ],
+      "lat": 52.250272,
+      "lng": 21.011089,
+      "address": "Nowomiejska 10, 00-271 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=13872249445464357637",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "halo-mian-ppag",
+      "name": "Halo Mian",
+      "category": "asian",
+      "tags": [
+        "chinese"
+      ],
+      "lat": 52.228344,
+      "lng": 20.983701,
+      "address": "Prosta 69E, 00-838 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=10607612969371185294",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "gulu-gulu-hotpot-kung-fu-ramen-je6e",
+      "name": "Gulu Gulu Hotpot & Kung-Fu Ramen",
+      "category": "asian",
+      "tags": [
+        "hotpot",
+        "ramen"
+      ],
+      "lat": 52.209434,
+      "lng": 20.961719,
+      "address": "Drawska 29A/lok. 89, 02-202 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=17997315447384146787",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "panska-85-pdg0",
+      "name": "Pańska 85",
+      "category": "other",
+      "tags": [
+        "polish"
+      ],
+      "lat": 52.230801,
+      "lng": 20.990387,
+      "address": "Pańska 85, 00-834 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=7684424085089191249",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "madame-thai-restaurant-pe50",
+      "name": "MADAMe THAI RESTAURANT",
+      "category": "asian",
+      "tags": [
+        "thai"
+      ],
+      "lat": 52.244704,
+      "lng": 20.991724,
+      "address": "Al. Jana Pawła II 52/54, 00-152 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=7269812311950245890",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "madame-thai-street-food-rbl5",
+      "name": "MADAMe Thai Street Food",
+      "category": "asian",
+      "tags": [
+        "thai"
+      ],
+      "lat": 52.243258,
+      "lng": 20.991812,
+      "address": "Al. Jana Pawła II 43A/lok. 25, 01-008 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=14666531921170733349",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "shuk-mezze-bar-ii7t",
+      "name": "SHUK mezze & bar",
+      "category": "other",
+      "tags": [
+        "middle-eastern"
+      ],
+      "lat": 52.206553,
+      "lng": 20.973444,
+      "address": "Grójecka 107, 02-101 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=7039950151829998941",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "exxy-by-muus-nmql",
+      "name": "EXXY by MUUS",
+      "category": "cafes",
+      "tags": [
+        "dessert"
+      ],
+      "lat": 52.22601,
+      "lng": 21.012495,
+      "address": "Hoża 54, 00-682 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=15323667734353936294",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "tiflisi-tykp",
+      "name": "Tiflisi",
+      "category": "georgian",
+      "tags": [
+        "georgian"
+      ],
+      "lat": 52.16144,
+      "lng": 21.213035,
+      "address": "Walcownicza 7, 04-921 Warszawa",
+      "district": "Wawer",
+      "googleUrl": "https://maps.google.com/?cid=8451800797576705541",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "papa-lee-s-taiwan-bistro-bakery-bubble-t-j2py",
+      "name": "Papa Lee's Taiwan Bistro | Bakery | Bubble Tea 台灣人的店",
+      "category": "asian",
+      "tags": [
+        "taiwanese",
+        "bubble-tea"
+      ],
+      "lat": 52.227823,
+      "lng": 21.012448,
+      "address": "Marszałkowska 87, 00-683 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=3093158293910962221",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "mala-pot-hotpot-ramen-sw9y",
+      "name": "MALA.POT 麻辣烫 · Hotpot · Ramen",
+      "category": "asian",
+      "tags": [
+        "chinese",
+        "hotpot",
+        "ramen"
+      ],
+      "lat": 52.238905,
+      "lng": 21.01985,
+      "address": "Oboźna 9, 00-332 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=17888426176312177297",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "takesan-ramen-warsaw-g3w1",
+      "name": "Takesan Ramen Warsaw",
+      "category": "asian",
+      "tags": [
+        "ramen",
+        "japanese"
+      ],
+      "lat": 52.22685,
+      "lng": 21.012988,
+      "address": "Marszałkowska 85, 00-683 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=14100543868191142457",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "ato-ramen-zgo7",
+      "name": "Ato Ramen",
+      "category": "asian",
+      "tags": [
+        "ramen",
+        "japanese"
+      ],
+      "lat": 52.229951,
+      "lng": 20.987202,
+      "address": "Wronia 10, 00-840 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=15452448085254060636",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "iki-izakaya-856o",
+      "name": "IKI izakaya",
+      "category": "asian",
+      "tags": [
+        "japanese"
+      ],
+      "lat": 52.228372,
+      "lng": 21.009292,
+      "address": "Nowogrodzka 44, 00-695 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=6166710997045817558",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "mimo-by-bbq-bar-k6pq",
+      "name": "MIMO by BBQ Bar",
+      "category": "burgers",
+      "tags": [
+        "bbq"
+      ],
+      "lat": 52.226877,
+      "lng": 21.015738,
+      "address": "Hoża 40, 00-516 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=12839562447715711019",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "mileo-express-5wi5",
+      "name": "Mileo Express",
+      "category": "other",
+      "tags": [
+        "polish"
+      ],
+      "lat": 52.23945,
+      "lng": 20.987007,
+      "address": "Al. Solidarności 153, 00-877 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=22293747058520320",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "paradox-cafe-jg8e",
+      "name": "Paradox Cafe",
+      "category": "cafes",
+      "tags": [
+        "coffee"
+      ],
+      "lat": 52.249396,
+      "lng": 20.997752,
+      "address": "Mordechaja Anielewicza 2, 00-157 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=12917193593432574919",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "mokuzai-sushi-ramen-z38v",
+      "name": "MOKUZAI SUSHI & RAMEN",
+      "category": "asian",
+      "tags": [
+        "japanese",
+        "sushi",
+        "ramen"
+      ],
+      "lat": 52.270549,
+      "lng": 21.041895,
+      "address": "Smoleńska 94, 03-546 Warszawa",
+      "district": "Targówek",
+      "googleUrl": "https://maps.google.com/?cid=16633012390833177673",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "uki-uki-fe7v",
+      "name": "UKI UKI",
+      "category": "asian",
+      "tags": [
+        "japanese"
+      ],
+      "lat": 52.227421,
+      "lng": 21.017631,
+      "address": "Krucza 23/m44, 00-521 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=8076270629987996088",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "bibenda-x5ht",
+      "name": "Bibenda",
+      "category": "bars",
+      "tags": [
+        "wine"
+      ],
+      "lat": 52.229751,
+      "lng": 21.016412,
+      "address": "Nowogrodzka 10, 00-511 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=9527280852215543868",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "smazalnia-ryb-u-stasia-lym4",
+      "name": "Smażalnia Ryb „U Stasia”",
+      "category": "other",
+      "tags": [
+        "polish",
+        "seafood",
+        "outside-warsaw"
+      ],
+      "lat": 52.06768,
+      "lng": 20.6133,
+      "address": "Radziejowicka 37, 05-825 Mościska",
+      "district": "Mościska",
+      "googleUrl": "https://maps.google.com/?cid=13845466551815199467",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "miska-pho-bubblefly-94wf",
+      "name": "Miska Pho & BubbleFly",
+      "category": "asian",
+      "tags": [
+        "vietnamese",
+        "bubble-tea"
+      ],
+      "lat": 52.233062,
+      "lng": 21.011406,
+      "address": "Złota 6, 00-019 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=8147399794853271796",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "karmello-chocolatier-36k8",
+      "name": "Karmello Chocolatier",
+      "category": "cafes",
+      "tags": [
+        "dessert"
+      ],
+      "lat": 52.236502,
+      "lng": 21.018287,
+      "address": "Nowy Świat 64, 00-357 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=2516364190936787322",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "k-food-jp9o",
+      "name": "K-Food",
+      "category": "asian",
+      "tags": [
+        "korean"
+      ],
+      "lat": 52.232863,
+      "lng": 21.067181,
+      "address": "Międzynarodowa 42, 03-922 Warszawa",
+      "district": "Praga-Południe",
+      "googleUrl": "https://maps.google.com/?cid=14431372775327008549",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "doenji-korean-food-3csb",
+      "name": "Doenji Korean Food",
+      "category": "asian",
+      "tags": [
+        "korean"
+      ],
+      "lat": 52.24061,
+      "lng": 20.980278,
+      "address": "Górczewska 62/64, 01-401 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=7552907466574838905",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "senor-lucas-0ruj",
+      "name": "Señor Lucas",
+      "category": "other",
+      "tags": [
+        "mexican",
+        "outside-warsaw"
+      ],
+      "lat": 52.027078,
+      "lng": 21.036298,
+      "address": "Pionierów 11/13, 05-540 Zalesie Górne",
+      "district": "Zalesie Górne",
+      "googleUrl": "https://maps.google.com/?cid=10750512583407864485",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "arigatorii-house-of-udon-3pw2",
+      "name": "Arigatorii House of Udon",
+      "category": "asian",
+      "tags": [
+        "japanese"
+      ],
+      "lat": 52.223134,
+      "lng": 21.011948,
+      "address": "Piękna 54/2A, 00-672 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=1605300585507513065",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "kawiarnia-symbioza-662r",
+      "name": "Kawiarnia Symbioza",
+      "category": "cafes",
+      "tags": [
+        "coffee"
+      ],
+      "lat": 52.2318,
+      "lng": 20.9876,
+      "address": "BioBazar, Fabryka Norblina, Żelazna 51/53, Warszawa",
+      "district": "Wola",
+      "status": "want",
+      "notes": "Moved from Hoża 51 to BioBazar at Fabryka Norblina (Thu–Sat)",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "bush-grill-bar-noh9",
+      "name": "Bush Grill & Bar",
+      "category": "burgers",
+      "tags": [
+        "bbq"
+      ],
+      "lat": 52.188065,
+      "lng": 20.908539,
+      "address": "Aleksandra Prystora 4/lok. U8, 02-497 Warszawa",
+      "district": "Ursus",
+      "googleUrl": "https://maps.google.com/?cid=6686928555242575031",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "restauracja-winogrono-p1ej",
+      "name": "Restauracja Winogrono",
+      "category": "other",
+      "tags": [
+        "polish",
+        "outside-warsaw"
+      ],
+      "lat": 52.099714,
+      "lng": 20.637374,
+      "address": "Mieszka I 1, 05-825 Grodzisk Mazowiecki",
+      "district": "Grodzisk Mazowiecki",
+      "googleUrl": "https://maps.google.com/?cid=13666513641467684961",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "restauracja-blue-63-2a4c",
+      "name": "Restauracja Blue 63",
+      "category": "other",
+      "tags": [
+        "polish",
+        "outside-warsaw"
+      ],
+      "lat": 52.101486,
+      "lng": 20.638823,
+      "address": "Nadarzyńska 63A, 05-825 Grodzisk Mazowiecki",
+      "district": "Grodzisk Mazowiecki",
+      "googleUrl": "https://maps.google.com/?cid=13360757565275377429",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "dal-toggi-o94c",
+      "name": "Dal Toggi",
+      "category": "asian",
+      "tags": [
+        "korean"
+      ],
+      "lat": 52.231315,
+      "lng": 21.053737,
+      "address": "03-936 Warszawa, Zwycięzców, Dal Toggi",
+      "district": "Praga-Południe",
+      "googleUrl": "https://maps.google.com/?cid=4097435195601410475",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "bar-pacyfik-xeyz",
+      "name": "Bar Pacyfik",
+      "category": "other",
+      "tags": [
+        "seafood"
+      ],
+      "lat": 52.224701,
+      "lng": 21.007818,
+      "address": "Hoża 61, 00-681 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=2854738445699253059",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "praski-butcher-grill-wine-vnzc",
+      "name": "Praski Butcher grill&wine",
+      "category": "burgers",
+      "tags": [
+        "bbq",
+        "wine"
+      ],
+      "lat": 52.249086,
+      "lng": 21.031094,
+      "address": "Stefana Okrzei 8, 03-710 Warszawa",
+      "district": "Praga-Północ",
+      "googleUrl": "https://maps.google.com/?cid=14231708676232737188",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "niigata-onigiri-ydxz",
+      "name": "Niigata Onigiri",
+      "category": "asian",
+      "tags": [
+        "onigiri",
+        "japanese"
+      ],
+      "lat": 52.219699,
+      "lng": 21.012991,
+      "address": "Polna 54, 00-644 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=1429485498788792230",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "genatsvale-restauracja-gruzinska-6qei",
+      "name": "Genatsvale Restauracja Gruzińska",
+      "category": "georgian",
+      "tags": [
+        "georgian"
+      ],
+      "lat": 52.221152,
+      "lng": 21.016021,
+      "address": "plac Konstytucji 1, 00-647 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=6399909911236116633",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "my-food-china-2o0p",
+      "name": "My Food China 湘味面馆",
+      "category": "asian",
+      "tags": [
+        "chinese"
+      ],
+      "lat": 52.187486,
+      "lng": 21.004046,
+      "address": "Garażowa 7/U2, 02-651 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=16939862770583246987",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "noodlani-fsoq",
+      "name": "Noodlani",
+      "category": "asian",
+      "tags": [
+        "noodles"
+      ],
+      "lat": 52.22763,
+      "lng": 21.011725,
+      "address": "Żurawia 45, 00-680 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=11694879534933385515",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "xinglong-china-bar-83fs",
+      "name": "Xinglong China Bar 兴隆小吃",
+      "category": "asian",
+      "tags": [
+        "chinese"
+      ],
+      "lat": 52.231994,
+      "lng": 20.975984,
+      "address": "Siedmiogrodzka 1A, 01-204 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=13147120705415128692",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "da-luciano-ristorante-pizzeria-warszawa-eotb",
+      "name": "da Luciano Ristorante Pizzeria - Warszawa Ursus",
+      "category": "italian",
+      "tags": [
+        "pizza"
+      ],
+      "lat": 52.206544,
+      "lng": 20.882159,
+      "address": "Herbu Oksza 24, 02-495 Warszawa",
+      "district": "Ursus",
+      "googleUrl": "https://maps.google.com/?cid=16224310137671000637",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "cuore-italian-street-food-omf7",
+      "name": "CUORE ITALIAN STREET FOOD",
+      "category": "italian",
+      "tags": [
+        "italian"
+      ],
+      "lat": 52.205926,
+      "lng": 21.031329,
+      "address": "Belwederska 17, 00-761 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=11628748331247359551",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "las-lokalna-atrakcja-stolicy-mgjg",
+      "name": "LAS - Lokalna Atrakcja Stolicy",
+      "category": "other",
+      "tags": [
+        "polish"
+      ],
+      "lat": 52.236042,
+      "lng": 21.032087,
+      "address": "Solec 44, 00-394 Warszawa",
       "district": "Śródmieście",
       "status": "want",
       "visits": [],
-      "addedAt": "2026-01-01T12:00:00.000Z"
+      "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "lazienki-krolewskie-a7k2",
-      "name": "Łazienki Królewskie",
-      "category": "dates",
-      "tags": ["demo", "date", "summer", "outdoor"],
-      "lat": 52.2150,
-      "lng": 21.0356,
-      "address": "Agrykoli 1, Warszawa",
+      "id": "mei-k14i",
+      "name": "MEI",
+      "category": "asian",
+      "tags": [
+        "noodles"
+      ],
+      "lat": 52.23393,
+      "lng": 21.031293,
+      "address": "Leona Kruczkowskiego (wejście), Solec, Warszawa",
       "district": "Śródmieście",
-      "status": "favorite",
-      "rating": 5,
-      "notes": "Sunset walk, peacocks near the Palace on the Isle.",
+      "googleUrl": "https://maps.google.com/?cid=3333777733170886388",
+      "status": "want",
       "visits": [],
-      "addedAt": "2026-01-01T12:01:00.000Z"
+      "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "pole-mokotowskie-q9x4",
-      "name": "Pole Mokotowskie",
-      "category": "dates",
-      "tags": ["demo", "date", "summer", "outdoor", "cheap"],
-      "lat": 52.2128,
-      "lng": 20.9962,
-      "address": "Pole Mokotowskie, Warszawa",
+      "id": "the-cool-cat-e49p",
+      "name": "The Cool Cat",
+      "category": "bars",
+      "tags": [
+        "cocktails"
+      ],
+      "lat": 52.235301,
+      "lng": 21.032841,
+      "address": "Solec 38, 00-394 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=16221465488133200869",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "meating-restaurant-xddb",
+      "name": "MEATing Restaurant",
+      "category": "burgers",
+      "tags": [
+        "bbq"
+      ],
+      "lat": 52.208406,
+      "lng": 21.021322,
+      "address": "Puławska 16, 02-512 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=15868392088806131622",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "ramenownia-r5zd",
+      "name": "RAMENOWNIA",
+      "category": "asian",
+      "tags": [
+        "ramen",
+        "japanese"
+      ],
+      "lat": 52.230367,
+      "lng": 20.975526,
+      "address": "Giełdowa 5, 01-211 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=17302001183308669819",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "kim-chi-ken-korean-fried-chicken-sxwm",
+      "name": "Kim Chi Ken - korean fried chicken",
+      "category": "asian",
+      "tags": [
+        "korean",
+        "chicken"
+      ],
+      "lat": 52.218401,
+      "lng": 21.018455,
+      "address": "Marszałkowska 27/35, 00-554 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=16310596849144590321",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "szum-qk0a",
+      "name": "SZUM",
+      "category": "asian",
+      "tags": [
+        "noodles"
+      ],
+      "lat": 52.23043,
+      "lng": 20.976726,
+      "address": "Giełdowa 1, 01-211 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=546723203596879888",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "dom-whisky-cocktail-bar-dohe",
+      "name": "Dom Whisky Cocktail Bar",
+      "category": "bars",
+      "tags": [
+        "cocktails",
+        "whisky"
+      ],
+      "lat": 52.233575,
+      "lng": 21.019545,
+      "address": "Nowy Świat 32, 00-373 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=17602804330035409311",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "siwy-dym-3roh",
+      "name": "Siwy Dym",
+      "category": "burgers",
+      "tags": [
+        "bbq"
+      ],
+      "lat": 52.134908,
+      "lng": 21.017273,
+      "address": "Puławska 378, 02-845 Warszawa",
+      "district": "Ursynów",
+      "googleUrl": "https://maps.google.com/?cid=1751547916287284331",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "bbq-bar-by-dj-macu-wwa-8gws",
+      "name": "BBQ BAR by Dj Macu WWA",
+      "category": "burgers",
+      "tags": [
+        "bbq"
+      ],
+      "lat": 52.130145,
+      "lng": 21.017334,
+      "address": "Puławska 406, 02-684 Warszawa",
+      "district": "Ursynów",
+      "googleUrl": "https://maps.google.com/?cid=17487758338288068642",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "onigiri-tokyo-xiow",
+      "name": "Onigiri Tokyo",
+      "category": "asian",
+      "tags": [
+        "onigiri",
+        "japanese"
+      ],
+      "lat": 52.231675,
+      "lng": 21.015648,
+      "address": "Krucza 51, 00-022 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=13290339430735087137",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "uki-uki-zgoda-qzgq",
+      "name": "UKI UKI Zgoda",
+      "category": "asian",
+      "tags": [
+        "japanese"
+      ],
+      "lat": 52.232652,
+      "lng": 21.013885,
+      "address": "Zgoda 3/lu6, 00-018 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=16435743463671907106",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "usagi-no-shima-a186",
+      "name": "Usagi No Shima",
+      "category": "asian",
+      "tags": [
+        "japanese"
+      ],
+      "lat": 52.225885,
+      "lng": 21.01583,
+      "address": "Księdza Ignacego Jana Skorupki 5, 00-546 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=8487225412582576270",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "ukim-puh1",
+      "name": "UKIM",
+      "category": "asian",
+      "tags": [
+        "japanese"
+      ],
+      "lat": 52.238016,
+      "lng": 20.991035,
+      "address": "Chłodna 2/18, 00-891 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=4111431202541099615",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "wloski-ogrod-klwj",
+      "name": "Włoski Ogród",
+      "category": "italian",
+      "tags": [
+        "italian",
+        "outside-warsaw"
+      ],
+      "lat": 52.171943,
+      "lng": 20.883899,
+      "address": "Raszyńska 20, 05-816 Michałowice",
+      "district": "Michałowice",
+      "googleUrl": "https://maps.google.com/?cid=11565211147141709770",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "bar-mleczny-lindleya-14-l6n1",
+      "name": "Bar Mleczny Lindleya 14",
+      "category": "other",
+      "tags": [
+        "milk-bar",
+        "polish"
+      ],
+      "lat": 52.225805,
+      "lng": 20.996516,
+      "address": "Williama Heerleina Lindleya 14, 02-013 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=2049432146021203137",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "zaklatek-enry",
+      "name": "Zaklątek",
+      "category": "other",
+      "tags": [
+        "polish"
+      ],
+      "lat": 52.249865,
+      "lng": 20.982009,
+      "address": "Smocza 27, 01-048 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=13747687815704232823",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "charlotte-bouillon-1qo6",
+      "name": "Charlotte Bouillon",
+      "category": "cafes",
+      "tags": [
+        "dessert",
+        "bakery"
+      ],
+      "lat": 52.230647,
+      "lng": 21.021972,
+      "address": "Centrum Bankowo Finansowe, Nowy Świat 6/12, 00-001 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=17822052182113434951",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "charlotte-plac-zbawiciela-lod1",
+      "name": "Charlotte plac Zbawiciela",
+      "category": "cafes",
+      "tags": [
+        "dessert",
+        "bakery"
+      ],
+      "lat": 52.220084,
+      "lng": 21.018639,
+      "address": "aleja Wyzwolenia 18/2U, 00-570 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=963753898740867524",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "winem-powisle-s42d",
+      "name": "Winem Powiśle",
+      "category": "bars",
+      "tags": [
+        "wine"
+      ],
+      "lat": 52.236724,
+      "lng": 21.024356,
+      "address": "Tamka 37, 00-355 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=7018303278088659619",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "chinczyk-na-estrady-ws7u",
+      "name": "Chińczyk na Estrady",
+      "category": "asian",
+      "tags": [
+        "chinese"
+      ],
+      "lat": 52.288754,
+      "lng": 20.876177,
+      "address": "Estrady 13D, 05-080 Warszawa",
+      "district": "Mościska",
+      "googleUrl": "https://maps.google.com/?cid=1182176134881335820",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "barn-burger-18ww",
+      "name": "Barn Burger",
+      "category": "burgers",
+      "tags": [
+        "burger"
+      ],
+      "lat": 52.232675,
+      "lng": 21.011417,
+      "address": "Złota 9, 00-019 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=794170858647587987",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "haechi-shop-5q1j",
+      "name": "Haechi Shop",
+      "category": "asian",
+      "tags": [
+        "korean"
+      ],
+      "lat": 52.230627,
+      "lng": 21.01343,
+      "address": "Widok 19/LU4, 00-026 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=5167167367336899075",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "lukullus-chmielna-ksws",
+      "name": "LUKULLUS | Chmielna",
+      "category": "cafes",
+      "tags": [
+        "dessert"
+      ],
+      "lat": 52.232027,
+      "lng": 21.012511,
+      "address": "Chmielna 32, 00-020 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=7045169360354974165",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "chalka-kawiarnia-bistro-0i7z",
+      "name": "Chałka Kawiarnia Bistro",
+      "category": "cafes",
+      "tags": [
+        "coffee"
+      ],
+      "lat": 52.232318,
+      "lng": 21.00587,
+      "address": "Francuska 14, 03-906 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=599077203067344422",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "rene-cucina-rh4y",
+      "name": "René cucina",
+      "category": "italian",
+      "tags": [
+        "italian"
+      ],
+      "lat": 52.235406,
+      "lng": 21.05304,
+      "address": "Francuska, 03-905 Warszawa",
+      "district": "Praga-Południe",
+      "googleUrl": "https://maps.google.com/?cid=6881639071668461718",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "pezzo-pizza-na-nozyczki-tl30",
+      "name": "Pezzo - pizza na nożyczki",
+      "category": "italian",
+      "tags": [
+        "pizza"
+      ],
+      "lat": 52.235116,
+      "lng": 21.053239,
+      "address": "Francuska 31, 03-905 Warszawa",
+      "district": "Praga-Południe",
+      "googleUrl": "https://maps.google.com/?cid=14965208555269144103",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "arigator-ramen-shop-4uzg",
+      "name": "Arigator Ramen Shop",
+      "category": "asian",
+      "tags": [
+        "ramen",
+        "japanese"
+      ],
+      "lat": 52.223101,
+      "lng": 21.012026,
+      "address": "Piękna 56/lok 2, 00-672 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=5161052879758863214",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "house-falafel-hummus-lto6",
+      "name": "House Falafel & Hummus",
+      "category": "other",
+      "tags": [
+        "middle-eastern"
+      ],
+      "lat": 52.234432,
+      "lng": 20.969452,
+      "address": "Wolska 50A/lokal numer 23, 01-187 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=17071532550255643256",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "roger-that-foods-takeaway-burger-ct79",
+      "name": "Roger That Foods - TAKEAWAY BURGER",
+      "category": "burgers",
+      "tags": [
+        "burger"
+      ],
+      "lat": 52.233664,
+      "lng": 20.956592,
+      "address": "al. Prymasa Tysiąclecia 60/62, 01-424 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=17238204516758294156",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "fluffy-nalesniki-japonskie-3af5",
+      "name": "Fluffy - Naleśniki Japońskie",
+      "category": "cafes",
+      "tags": [
+        "dessert",
+        "japanese"
+      ],
+      "lat": 52.23192,
+      "lng": 21.013395,
+      "address": "Chmielna 27/31, 00-021 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=6049757984460088068",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "rybarbar-76ds",
+      "name": "RybarBar",
+      "category": "other",
+      "tags": [
+        "seafood",
+        "outside-warsaw"
+      ],
+      "lat": 52.079749,
+      "lng": 20.659034,
+      "address": "Fiołkowa 2, 05-825 Szczęsne",
+      "district": "Opypy",
+      "googleUrl": "https://maps.google.com/?cid=14107238578925840275",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "burger-shop-sulejowek-qr1r",
+      "name": "Burger Shop Sulejówek",
+      "category": "burgers",
+      "tags": [
+        "burger",
+        "outside-warsaw"
+      ],
+      "lat": 52.244468,
+      "lng": 21.275294,
+      "address": "Ignacego Jana Paderewskiego 54, 05-070 Sulejówek",
+      "district": "Sulejówek",
+      "googleUrl": "https://maps.google.com/?cid=11974201282655466929",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "piekarnia-gruzinska-puri-piaseczno-8uvs",
+      "name": "Piekarnia Gruzińska PURI Piaseczno",
+      "category": "georgian",
+      "tags": [
+        "georgian",
+        "outside-warsaw"
+      ],
+      "lat": 52.076332,
+      "lng": 21.021064,
+      "address": "Szkolna, 05-500 Piaseczno",
+      "district": "Piaseczno",
+      "googleUrl": "https://maps.google.com/?cid=14801099582929015330",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "so-smashed-burger-k81j",
+      "name": "So Smashed Burger",
+      "category": "burgers",
+      "tags": [
+        "burger",
+        "outside-warsaw"
+      ],
+      "lat": 52.077019,
+      "lng": 21.010891,
+      "address": "Jarząbka 8, 05-500 Piaseczno",
+      "district": "Piaseczno",
+      "googleUrl": "https://maps.google.com/?cid=6815762593115357662",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "negai-sushi-yn3h",
+      "name": "Negai Sushi",
+      "category": "asian",
+      "tags": [
+        "japanese",
+        "sushi",
+        "outside-warsaw"
+      ],
+      "lat": 52.072705,
+      "lng": 21.027405,
+      "address": "Tadeusza Kościuszki 9, 05-500 Piaseczno",
+      "district": "Piaseczno",
+      "googleUrl": "https://maps.google.com/?cid=17106179479961284834",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "gaumarjos-restauracja-gruzinska-3qjt",
+      "name": "Gaumarjos Restauracja Gruzińska",
+      "category": "georgian",
+      "tags": [
+        "georgian",
+        "outside-warsaw"
+      ],
+      "lat": 52.071519,
+      "lng": 21.027659,
+      "address": "Sierakowskiego 29, 05-500 Piaseczno",
+      "district": "Piaseczno",
+      "googleUrl": "https://maps.google.com/?cid=12748731968716814692",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "domowa-kuchnia-syczuanska-r0ce",
+      "name": "Domowa Kuchnia Syczuanska喵呜家私房菜",
+      "category": "asian",
+      "tags": [
+        "chinese"
+      ],
+      "lat": 52.176849,
+      "lng": 20.993065,
+      "address": "Wynalazek 2, 02-677 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=17230510279507095491",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "thaisty-m076",
+      "name": "Thaisty",
+      "category": "asian",
+      "tags": [
+        "thai"
+      ],
+      "lat": 52.243357,
+      "lng": 21.003222,
+      "address": "plac Bankowy 4, 00-095 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=12735759823321284098",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "muus-tamka-cukiernia-cdbz",
+      "name": "MUUS Tamka | Cukiernia",
+      "category": "cafes",
+      "tags": [
+        "dessert",
+        "coffee",
+        "sernik"
+      ],
+      "lat": 52.237606,
+      "lng": 21.026048,
+      "address": "Tamka 22/24, 00-349 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=16301584095083209051",
+      "status": "want",
+      "notes": "Sernik",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "trzy-kruki-2cda",
+      "name": "Trzy Kruki",
+      "category": "cafes",
+      "tags": [
+        "dessert",
+        "coffee",
+        "sernik"
+      ],
+      "lat": 52.260331,
+      "lng": 21.029832,
+      "address": "plac Hallera 8, 03-464 Warszawa",
+      "district": "Praga-Północ",
+      "googleUrl": "https://maps.google.com/?cid=13203883994304472939",
+      "status": "want",
+      "notes": "Sernik",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "kawiarnia-patio-hoxr",
+      "name": "Kawiarnia Patio",
+      "category": "cafes",
+      "tags": [
+        "dessert",
+        "coffee",
+        "sernik"
+      ],
+      "lat": 52.249393,
+      "lng": 21.011258,
+      "address": "Piwna 40/42, 00-288 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=5907810970072300853",
+      "status": "want",
+      "notes": "Sernik",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "kukulka-mokotowska-vzcn",
+      "name": "Kukułka / Mokotowska",
+      "category": "other",
+      "tags": [
+        "polish"
+      ],
+      "lat": 52.22571,
+      "lng": 21.022078,
+      "address": "Mokotowska 52, 00-543 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=15290274919345961353",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "thai-me-up-fvtc",
+      "name": "Thai Me Up",
+      "category": "asian",
+      "tags": [
+        "thai"
+      ],
+      "lat": 52.233753,
+      "lng": 21.020554,
+      "address": "Foksal 16, 00-372 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=6105501258031472230",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "indigo-family-cafe-art-nalesniki-francus-ylnn",
+      "name": "Indigo Family Cafe&Art naleśniki francuskie",
+      "category": "cafes",
+      "tags": [
+        "dessert"
+      ],
+      "lat": 52.196997,
+      "lng": 20.984214,
+      "address": "Białej Floty 8/U1, 02-654 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=3637377235937359052",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "miau-grau-14-7jx7",
+      "name": "Miau Grau (14+)",
+      "category": "cafes",
+      "tags": [
+        "coffee"
+      ],
+      "lat": 52.226389,
+      "lng": 20.983306,
+      "address": "Kolejowa 47, 01-210 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=12929145151801522884",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "bydlo-i-powidlo-vfa3",
+      "name": "BYDŁO i POWIDŁO",
+      "category": "other",
+      "tags": [
+        "polish"
+      ],
+      "lat": 52.226382,
+      "lng": 20.983491,
+      "address": "Kolejowa 47/U25, 01-210 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=4039599342957492921",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "la-regina-pizzeria-19-dzielnica-dwva",
+      "name": "LA REGINA pizzeria 19 Dzielnica",
+      "category": "italian",
+      "tags": [
+        "pizza"
+      ],
+      "lat": 52.226284,
+      "lng": 20.980573,
+      "address": "Kolejowa 43/lok.U21, 01-210 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=1019444605360278250",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "pracownia-sushi-0ft0",
+      "name": "Pracownia Sushi",
+      "category": "asian",
+      "tags": [
+        "japanese",
+        "sushi"
+      ],
+      "lat": 52.225983,
+      "lng": 20.981618,
+      "address": "Kolejowa 45/U10, 01-210 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=235860856389536732",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "ciastko-z-dziurka-o0cm",
+      "name": "Ciastko z Dziurką",
+      "category": "cafes",
+      "tags": [
+        "dessert"
+      ],
+      "lat": 52.225447,
+      "lng": 21.017637,
+      "address": "Wilcza 26, 00-544 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=1690095118662415595",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "kawiarnia-przystanek-kamienica-jpy9",
+      "name": "Kawiarnia Przystanek Kamienica",
+      "category": "cafes",
+      "tags": [
+        "coffee"
+      ],
+      "lat": 52.243283,
+      "lng": 20.998649,
+      "address": "al. „Solidarności” 91, 00-144 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=6945710136233228290",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "sake-izakaya-hjl1",
+      "name": "Sake Izakaya",
+      "category": "asian",
+      "tags": [
+        "japanese"
+      ],
+      "lat": 52.16676,
+      "lng": 21.040974,
+      "address": "Aleja Komisji Edukacji Narodowej 55/U1, 02-797 Warszawa",
+      "district": "Ursynów",
+      "googleUrl": "https://maps.google.com/?cid=3556793338180685182",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "oma-ph0o",
+      "name": "OMA",
+      "category": "other",
+      "tags": [
+        "polish"
+      ],
+      "lat": 52.240771,
+      "lng": 21.023825,
+      "address": "Radna 13, 00-341 Warszawa",
       "district": "Śródmieście",
       "status": "want",
       "visits": [],
-      "addedAt": "2026-01-01T12:02:00.000Z"
+      "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "torwar-lodowisko-m2p8",
-      "name": "Torwar ice rink (Lodowisko Torwar)",
-      "category": "activities",
-      "tags": ["demo", "winter", "outdoor"],
-      "lat": 52.2170,
-      "lng": 21.0430,
-      "address": "Łazienkowska 6A, Warszawa",
-      "district": "Śródmieście",
+      "id": "villa-mamma-ra5o",
+      "name": "Villa Mamma",
+      "category": "other",
+      "tags": [
+        "polish",
+        "outside-warsaw"
+      ],
+      "lat": 52.103991,
+      "lng": 20.803617,
+      "address": "Pruszkowska 52, 05-830 Nadarzyn",
+      "district": "Nadarzyn",
+      "googleUrl": "https://maps.google.com/?cid=17654326537109364105",
       "status": "want",
       "visits": [],
-      "addedAt": "2026-01-01T12:03:00.000Z"
+      "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "bulwary-wislane-z5t6",
-      "name": "Vistula Boulevards (Bulwary Wiślane)",
-      "category": "activities",
-      "tags": ["demo", "summer", "outdoor", "date", "cheap"],
-      "lat": 52.2400,
-      "lng": 21.0300,
-      "address": "Wybrzeże Kościuszkowskie, Warszawa",
+      "id": "kwadratowy-pies-pizza-pdej",
+      "name": "Kwadratowy Pies Pizza",
+      "category": "italian",
+      "tags": [
+        "pizza"
+      ],
+      "lat": 52.232389,
+      "lng": 21.016541,
+      "address": "Chmielna 13A, 00-021 Warszawa",
       "district": "Śródmieście",
-      "status": "visited",
-      "rating": 4,
-      "visits": ["2025-08-15"],
-      "addedAt": "2026-01-01T12:04:00.000Z"
+      "googleUrl": "https://maps.google.com/?cid=4387001127075164072",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "sol-y-sombra-tapas-bar-9vym",
+      "name": "Sol y Sombra Tapas Bar",
+      "category": "other",
+      "tags": [
+        "spanish"
+      ],
+      "lat": 52.238018,
+      "lng": 21.00294,
+      "address": "Grzybowska 2/16, 00-131 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=1375900278403581940",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "santa-catrina-restaurant-nf6t",
+      "name": "Santa Catrina restaurant",
+      "category": "other",
+      "tags": [
+        "mexican"
+      ],
+      "lat": 52.240777,
+      "lng": 21.02321,
+      "address": "Radna 14, 00-341 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=12826818314265617182",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "kumo-to-yaki-r2c2",
+      "name": "Kumo To Yaki",
+      "category": "asian",
+      "tags": [
+        "japanese"
+      ],
+      "lat": 52.225434,
+      "lng": 20.983444,
+      "address": "Żelazna 51/53, 00-841 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=62483091664376211",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
+    },
+    {
+      "id": "milk-bar-elektrownia-khqh",
+      "name": "Milk Bar Elektrownia",
+      "category": "other",
+      "tags": [
+        "milk-bar",
+        "polish"
+      ],
+      "lat": 52.240385,
+      "lng": 21.026553,
+      "address": "Dobra 42, 00-312 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=8116304478270538468",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T15:44:09.532Z"
     }
   ]
 }

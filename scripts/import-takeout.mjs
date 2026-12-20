@@ -15,7 +15,7 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PLACES_PATH = path.resolve(SCRIPT_DIR, '..', 'public', 'data', 'places.json');
 const UNRESOLVED_PATH = path.resolve(SCRIPT_DIR, 'unresolved.json');
 
-const BBOX = { south: 52.0977, west: 20.8516, north: 52.3681, east: 21.2711 };
+const BBOX = { south: 51.98, west: 20.55, north: 52.42, east: 21.36 };
 const NOMINATIM_UA = 'randomka-import/1.0';
 const NOMINATIM_DELAY_MS = 1100;
 const PALETTE = ['#D7263D', '#F4B942', '#2E86AB', '#3BB273', '#8E44AD', '#E67E22', '#16A085', '#7F8C8D'];
