@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "categories": [
+    { "id": "restaurants", "name": "Restaurants", "emoji": "🍝", "color": "#D7263D" },
+    { "id": "dates", "name": "Dates", "emoji": "💕", "color": "#C2338A" },
+    { "id": "activities", "name": "Activities", "emoji": "⛸️", "color": "#2B7BB9" }
+  ],
+  "places": [
+    {
+      "id": "hala-koszyki-d3m1",
+      "name": "Hala Koszyki",
+      "category": "restaurants",
+      "tags": ["demo", "food", "rainy-day"],
+      "lat": 52.2237,
+      "lng": 21.0178,
+      "address": "Koszykowa 63, Warszawa",
+      "district": "Śródmieście",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-01-01T12:00:00.000Z"
+    },
+    {
+      "id": "lazienki-krolewskie-a7k2",
+      "name": "Łazienki Królewskie",
+      "category": "dates",
+      "tags": ["demo", "date", "summer", "outdoor"],
+      "lat": 52.2150,
+      "lng": 21.0356,
+      "address": "Agrykoli 1, Warszawa",
+      "district": "Śródmieście",
+      "status": "favorite",
+      "rating": 5,
+      "notes": "Sunset walk, peacocks near the Palace on the Isle.",
+      "visits": [],
+      "addedAt": "2026-01-01T12:01:00.000Z"
+    },
+    {
+      "id": "pole-mokotowskie-q9x4",
+      "name": "Pole Mokotowskie",
+      "category": "dates",
+      "tags": ["demo", "date", "summer", "outdoor", "cheap"],
+      "lat": 52.2128,
+      "lng": 20.9962,
+      "address": "Pole Mokotowskie, Warszawa",
+      "district": "Śródmieście",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-01-01T12:02:00.000Z"
+    },
+    {
+      "id": "torwar-lodowisko-m2p8",
+      "name": "Torwar ice rink (Lodowisko Torwar)",
+      "category": "activities",
+      "tags": ["demo", "winter", "outdoor"],
+      "lat": 52.2170,
+      "lng": 21.0430,
+      "address": "Łazienkowska 6A, Warszawa",
+      "district": "Śródmieście",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-01-01T12:03:00.000Z"
+    },
+    {
+      "id": "bulwary-wislane-z5t6",
+      "name": "Vistula Boulevards (Bulwary Wiślane)",
+      "category": "activities",
+      "tags": ["demo", "summer", "outdoor", "date", "cheap"],
+      "lat": 52.2400,
+      "lng": 21.0300,
+      "address": "Wybrzeże Kościuszkowskie, Warszawa",
+      "district": "Śródmieście",
+      "status": "visited",
+      "rating": 4,
+      "visits": ["2025-08-15"],
+      "addedAt": "2026-01-01T12:04:00.000Z"
+    }
+  ]
+}

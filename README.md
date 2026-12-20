@@ -1,0 +1,93 @@
+# randomka
+
+🎲 Gdzie dziś? Our Warsaw spots, picked at random 💕
+
+The name is wordplay: **random** + **-ka**, which sounds like *randka* (Polish for a date).
+
+Repo: https://github.com/gprzytula/randomka · Live app: https://gprzytula.github.io/randomka/
+
+A shared, public list of places in Warsaw: restaurants, date spots, and summer or winter activities. It is a mobile-first PWA with no backend. The data lives in `public/data/places.json` in this repo, and the app reads and writes it through the GitHub API. Hosting is GitHub Pages, so it costs nothing to run.
+
+## Features
+
+- Categories with emoji and colour, plus free-form tags (`date`, `summer`, `rainy-day`, …)
+- "Surprise me" random pick, weighted by status, rating, distance and recency. Optional "date combo" (food + activity within 1.5 km)
+- Map of places (MapLibre + OpenFreeMap, no API key), with a "near me" button
+- List view with filters (category, tag, status, district) and sorting
+- One-tap navigation: Drive, Walk, public transport (Jakdojade), or open in Google Maps
+- Per-place status (want / visited / favorite / nope), 1–5 star rating, notes, visit dates
+- Add places manually or by sharing a link from the Google Maps app (Android share target)
+- Import from Google Takeout with a one-time Node script
+
+## One-time setup
+
+1. Create a **public** GitHub repository (https://github.com/gprzytula/randomka) and push this project to its `main` branch.
+2. In the repo go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Push to `main` (or run the "Deploy to GitHub Pages" workflow manually). The site will be at `https://gprzytula.github.io/randomka/`.
+
+## Installing on Android
+
+1. Open the Pages URL in Chrome.
+2. Tap the menu (⋮) → **Add to Home screen** (or **Install app**).
+
+The app then opens full-screen from the home screen.
+
+## Connecting GitHub (for editing)
+
+Without a token the app is read-only. To edit:
+
+1. Create a **fine-grained personal access token** at GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
+2. Set **Repository access** to *Only select repositories* and pick this repo.
+3. Under **Repository permissions**, set **Contents** to **Read and write**. Nothing else is needed.
+4. In the app, open **Settings**, enter owner, repo, branch (`main`) and the token, then press "Test connection".
+
+Each person who edits the list makes their own token and is added as a collaborator on the repo (Settings → Collaborators). Every change is a commit, so the history shows who changed what.
+
+## Importing from Google Takeout
+
+The import script converts your Google Maps saved lists into `public/data/places.json`. It runs on your computer, not in the browser.
+
+1. Go to [takeout.google.com](https://takeout.google.com), click **Deselect all**, and select **Saved**.
+2. Export, then unzip the archive. The lists are in `Takeout/Saved/*.csv`. Each file becomes a category, named after the file.
+3. From the project folder, run a dry run first (writes nothing):
+   ```sh
+   node scripts/import-takeout.mjs "path/to/Takeout/Saved" --dry-run
+   ```
+4. Run it for real:
+   ```sh
+   node scripts/import-takeout.mjs "path/to/Takeout/Saved"
+   ```
+5. Commit and push `public/data/places.json`. Places that could not be located are written to `scripts/unresolved.json`; fix them by hand in the app.
+
+How locations are found:
+
+- **Without an API key:** OpenStreetMap Nominatim search, restricted to the Warsaw area. It is free, but slower (1.1 s per request) and less reliable for business names.
+- **With a Google Maps API key:** set `GOOGLE_MAPS_API_KEY` in the environment. The script then uses the Places API (New) Text Search first and falls back to Nominatim. The Places API needs a Google Cloud project with a billing account attached, but about 100 lookups fall well inside the free monthly usage. Create a key restricted to the Places API. The key is never printed.
+
+Re-running the script is safe: places whose Google Maps URL is already in `places.json` are skipped.
+
+## Adding places from Google Maps
+
+On a place in the Google Maps app, tap **Share** and choose **randomka**. The app opens the Add screen with the name, address and link filled in. Pick the category, check the location, and save.
+
+## Local development
+
+Requires Node 20 or newer.
+
+```sh
+npm install
+npm run dev        # dev server with hot reload
+npm run build      # production build into dist/
+```
+
+## Data model
+
+`public/data/places.json`:
+
+- `categories[]`: `{ id, name, emoji, color }`
+- `places[]`: `{ id, name, category, tags[], lat, lng, address?, district?, googleUrl?, googlePlaceId?, status, rating?, notes?, visits[], addedAt, addedBy? }`
+  - `status`: `want` | `visited` | `favorite` | `nope`
+  - `rating`: 1–5
+  - `visits`: ISO dates, newest first
+
+Full specification: `DESIGN.md`.

@@ -1,0 +1,254 @@
+# randomka — design spec
+
+🎲 Gdzie dziś? Our Warsaw spots, picked at random 💕
+
+Repo: https://github.com/gprzytula/randomka · Pages: https://gprzytula.github.io/randomka/
+
+A mobile-first PWA for a shared, public list of places in Warsaw (restaurants, date spots,
+summer/winter activities). Installed on Android; hosted for free on GitHub Pages.
+
+## 1. Constraints and decisions
+
+| Topic | Decision | Why |
+|---|---|---|
+| Platform | Android Chrome, installable PWA | Android supports the Web Share Target API |
+| Hosting | GitHub Pages, public repo | Free. The list is allowed to be public |
+| Data source of truth | `public/data/places.json` in the repo | Shared by everyone, versioned, no backend |
+| Editing | The app commits to the repo through the GitHub REST API, using a fine-grained PAT stored on the device | Free, and multi-user (each person uses their own token as a repo collaborator) |
+| Map | MapLibre GL JS + OpenFreeMap tiles (`https://tiles.openfreemap.org/styles/liberty` light, `/styles/dark` dark) | Free, no API key, no usage limits |
+| Geocoding in the app | Nominatim (OSM) from the browser, which allows CORS | Free, no key |
+| One-time import | Node script: Google Takeout CSVs → Google Places API Text Search (New) if a key is set, otherwise Nominatim | About 100 places stays within the free monthly cap. A key is optional |
+| Backend | None. No Cloudflare Worker and no server | 100% free |
+| Scope | Warsaw only | Map bounds and geocoding are restricted to a Warsaw bbox |
+| UI language | English strings, kept in one `src/i18n.ts` object so they can be translated to Polish later | |
+
+Warsaw bbox (used everywhere): `south 52.0977, west 20.8516, north 52.3681, east 21.2711`.
+Map center: `[21.0122, 52.2297]` (lng, lat), zoom 12. `maxBounds` = bbox padded by 0.05°.
+
+## 2. Tech stack
+
+- Vite + Preact + TypeScript (`@preact/preset-vite`)
+- `maplibre-gl`
+- `vite-plugin-pwa` (generateSW) + `@vite-pwa/assets-generator` (PNG icons from `public/icon.svg`)
+- No CSS framework: a single `src/styles.css` using CSS variables
+- No state library: Preact signals (`@preact/signals`) or plain hooks
+- Node ≥ 20 for scripts (uses built-in `fetch`; no extra dependencies for the import script)
+
+## 3. Data model (`public/data/places.json`)
+
+```ts
+interface PlacesFile {
+  version: 1;
+  categories: Category[];
+  places: Place[];
+}
+
+interface Category {
+  id: string;        // slug, e.g. "restaurants"
+  name: string;      // "Restaurants"
+  emoji: string;     // "🍝"
+  color: string;     // hex, used for map pins and chips
+}
+
+type Status = 'want' | 'visited' | 'favorite' | 'nope';
+
+interface Place {
+  id: string;              // slug of name + 4 random chars, stable
+  name: string;
+  category: string;        // Category.id
+  tags: string[];          // free-form, lowercase: "date", "summer", "winter", "rainy-day", "cheap", "outdoor"...
+  lat: number;
+  lng: number;
+  address?: string;
+  district?: string;       // Warsaw dzielnica, e.g. "Śródmieście"
+  googleUrl?: string;      // the original Google Maps URL (Takeout or share link)
+  googlePlaceId?: string;  // from Places API, when known
+  status: Status;          // default 'want'
+  rating?: 1 | 2 | 3 | 4 | 5;
+  notes?: string;
+  visits: string[];        // ISO dates 'YYYY-MM-DD', newest first
+  addedAt: string;         // ISO datetime
+  addedBy?: string;        // GitHub login of whoever added it
+}
+```
+
+Seed file: 3 categories (`restaurants` 🍝, `dates` 💕, `activities` ⛸️) and 5 demo places on well-known
+Warsaw landmarks. Each demo place has the tag `demo` so it is easy to delete later.
+
+## 4. App architecture
+
+```
+src/
+  main.tsx              mount + SW registration (vite-plugin-pwa virtual:pwa-register, autoUpdate)
+  App.tsx               layout, tab routing, global state wiring
+  i18n.ts               all UI strings
+  types.ts              interfaces above
+  state.ts              signals: data, filters, selectedPlaceId, userLocation, settings
+  data/
+    load.ts             loadPlaces(): GitHub API if a token is set (fresh), otherwise fetch BASE_URL+'data/places.json'
+    github.ts           getFile(), putFile(), mutatePlaces(fn) with retry on 409 conflict
+    settings.ts         localStorage: { owner, repo, branch, token, login }
+  lib/
+    filter.ts           applyFilters(places, filters, userLocation) → sorted list
+    random.ts           weightedPick(places, userLocation, excludeIds) → Place
+    links.ts            googlePlaceLink, googleDriveLink, googleWalkLink, jakdojadeLink
+    geo.ts              haversineKm, inWarsaw(lat,lng)
+    nominatim.ts        search(query) restricted to bbox; returns candidates incl. district
+    share.ts            parseShare(params) → { name?, address?, url? }
+  components/
+    TopBar.tsx          title, search box, filter toggle, settings gear
+    FilterPanel.tsx     category chips, tag chips, status chips, district select, sort select, "open filters" count badge
+    MapView.tsx         MapLibre map, category-colored emoji pins, user-location dot, tap pin → PlaceSheet
+    ListView.tsx        cards sorted by current sort, distance shown when location known
+    RandomView.tsx      big "Surprise me" button, slot animation, result card, Reroll, "Date combo" toggle
+    PlaceSheet.tsx      bottom sheet: details, nav buttons, status, rating, notes, tags, "Visited today", Delete
+    AddPlace.tsx        add flow (manual or from share target)
+    Settings.tsx        GitHub connection, categories editor, export JSON
+    TabBar.tsx          Map | List | Random | Add
+```
+
+### 4.1 Routing
+Hash routes: `#/map` (default), `#/list`, `#/random`, `#/add`, `#/settings`, `#/place/<id>`.
+Filters are shared by Map, List and Random.
+
+### 4.2 Loading and saving (GitHub)
+- Settings: `owner`, `repo`, `branch` (default `main`), `token` (fine-grained PAT with **Contents: read & write** on this repo only).
+  On save, call `GET /user` to validate the token and store `login`.
+- Read: if a token is set → `GET /repos/{o}/{r}/contents/public/data/places.json?ref={branch}`
+  (base64 → UTF-8 via TextDecoder). Otherwise → `fetch(BASE_URL + 'data/places.json', {cache:'no-cache'})`.
+- Write: `mutatePlaces(fn)`: GET the file (content + sha) → `next = fn(current)` → PUT with sha and
+  message `"<action>: <place name>"` (e.g. `"rate: Hala Koszyki"`). On 409/422 sha mismatch, retry up to 3×.
+  UTF-8 → base64 via TextEncoder. JSON stringified with 2-space indent and a trailing newline (readable diffs).
+- Optimistic UI: update the in-memory state immediately. On failure, revert and show a toast.
+- No token → read-only. Edit controls are disabled and show the hint "Connect GitHub in Settings to edit".
+- Pushing a commit redeploys Pages (about 1 min). The app does not wait for that, because it reads through the API.
+
+### 4.3 Filtering and sorting
+Filters: `text` (name/notes/address/tags, case- and diacritic-insensitive, `normalize('NFD')`),
+`categories[]` (OR), `tags[]` (AND), `statuses[]` (OR, default = all except `nope`), `district`.
+Sort: `distance` (when location is known, otherwise falls back), `rating`, `name`, `recent` (addedAt), `lastVisited`.
+Location: `navigator.geolocation.watchPosition`, started after the user taps the "📍 near me" button
+(no permission prompt on load).
+
+### 4.4 Random pick (weighted)
+Candidates = currently filtered places, minus `nope`, minus ids already shown in this reroll session.
+`weight = statusW * ratingW * distanceW * recencyW`
+- statusW: want 3, favorite 2, visited 1
+- ratingW: no rating 1, otherwise `0.6 + 0.2*rating` (1★=0.8 … 5★=1.6)
+- distanceW: `1 / (1 + km/3)` if location known, otherwise 1
+- recencyW: 0.2 if visited in the last 14 days, otherwise 1
+
+UI: a ~1.2 s "slot machine" cycling through random candidate names, then the result card
+(name, category, distance, rating, Drive / Open in Maps buttons). "Reroll" excludes the shown ones.
+**Date combo** toggle: pick a food place (category `restaurants`, or tag `food`) + an activity
+(any other category) where `haversine ≤ 1.5 km`. If no pair exists, say so.
+
+### 4.5 Links (`lib/links.ts`)
+- Open in Google Maps: `googleUrl` if present, otherwise
+  `https://www.google.com/maps/search/?api=1&query={enc(name + ', ' + (address ?? 'Warszawa'))}` + `&query_place_id={id}` when known.
+- Drive: `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=` +
+  (googlePlaceId ? `{enc(name)}&destination_place_id={id}` : address ? `{enc(name + ', ' + address)}` : `{lat},{lng}`).
+- Walk: same with `travelmode=walking`.
+- Public transport: `https://jakdojade.pl/warszawa/trasa/?tc={lat}:{lng}&tn={enc(name)}`.
+All links open with `target="_blank" rel="noopener"`. On Android this hands off to the Google Maps app.
+
+### 4.6 Add flow and Android share target
+Manifest `share_target`:
+```json
+{ "action": "./", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } }
+```
+On startup, if `location.search` has `title|text|url`: parse with `parseShare`, `history.replaceState` to
+strip the query, and open `#/add` prefilled.
+
+`parseShare`: collect all strings; extract the first `https?://` URL (prefer `maps.app.goo.gl` / `google.*/maps`)
+→ `url`. The remaining non-empty lines: the first is `name`, the rest joined is `address`. If `title` is present
+and is not a URL, it wins as `name`. Also try to read `@lat,lng` or `!3d<lat>!4d<lng>` from the URL.
+Coordinates found that way skip geocoding.
+
+Add screen:
+1. Fields: Name, Category (select), Tags (chip input with suggestions from existing tags).
+2. Location: auto-run `nominatim.search(address || name)` → list of up to 5 candidates inside Warsaw
+   (display name + district). Tapping one sets lat/lng/address/district.
+   Fallback "📍 Pick on map": a small map where tapping sets the location.
+3. A Google link field (prefilled from the share).
+4. Save → `mutatePlaces(add)` → navigate to the place.
+Duplicate guard: warn if the same `googleUrl`, or the same normalized name within 150 m, already exists.
+
+Nominatim: `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=pl&bounded=1&viewbox={west},{north},{east},{south}&q=...`.
+District = `address.city_district ?? address.suburb ?? address.borough`. Debounce 1 s and never send more than 1 req/s
+(usage policy).
+
+### 4.7 PlaceSheet (detail)
+Header: emoji, name, category chip, district, distance.
+Buttons row: **Drive** (primary), Walk, Transit (Jakdojade), Open in Maps.
+Status segmented control: Want to go · Visited · Favorite · Nope.
+Rating: 5 tappable stars (tap the current star again to clear).
+"✅ Visited today" → prepends today's date to `visits` and sets status `visited` if it was `want`.
+Notes textarea (saves on blur, debounced), tags chip editor, visits list, Delete (confirm dialog).
+Each change is one `mutatePlaces` call.
+
+### 4.8 Map
+- One HTML marker per place: a circle in the category color with the category emoji. Places with status `nope` are drawn at 50% opacity.
+  When there are more than 150 places, switch to a GeoJSON source with `cluster: true`. Not needed for MVP, but leave a TODO.
+- Only filtered places are shown. The map re-fits to the filtered set when filters change (with padding, max zoom 15).
+- Tapping a marker selects the place and opens the PlaceSheet as a bottom sheet over the map.
+- A geolocate button (MapLibre `GeolocateControl`).
+
+### 4.9 Settings
+- GitHub connection form, with a "Test connection" button and a link to the fine-grained token creation page.
+- Categories editor: add/rename/emoji/color/delete (delete is blocked while places use it). Saved via `mutatePlaces`.
+- "Export JSON" (download the current file) and "Reload data".
+- Show the app version (build time injected via `define`).
+
+## 5. Visual design
+- Mobile-first, max content width 640px. Light theme with automatic dark theme via `prefers-color-scheme`.
+- Palette: background `#FBF7F2` (warm cream) / dark `#16130F`; ink `#1F1A15`; accent **Warsaw red** `#D7263D`;
+  secondary `#F4B942` (mustard). Category colors from a fixed 8-color palette.
+- Font: the system stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`). Headings 700, 18–22px.
+- Bottom tab bar (64px, safe-area inset), large touch targets (≥ 44px), rounded 14px cards, soft shadows.
+- The bottom sheet slides up and can be dragged down to dismiss (a simple pointer-events implementation).
+- Icon: `public/icon.svg`, a red rounded square with a white map pin containing a fork. Generate PNGs 64/192/512 + maskable.
+
+## 6. PWA
+- `vite-plugin-pwa`: `registerType: 'autoUpdate'`. Manifest: name "randomka", short_name "randomka",
+  `start_url: './'`, `scope: './'`, `display: 'standalone'`, theme `#D7263D`, background `#FBF7F2`, `share_target` as above.
+- Workbox runtime caching:
+  - `data/places.json` → NetworkFirst
+  - `tiles.openfreemap.org` → StaleWhileRevalidate, max 3000 entries, 30 days
+  - `api.github.com` and `nominatim` → NetworkOnly
+- Vite `base`: `process.env.BASE_PATH ?? '/'`. CI sets it to `/<repo>/`.
+
+## 7. Import script (`scripts/import-takeout.mjs`)
+Usage: `node scripts/import-takeout.mjs <folder-with-takeout-csvs> [--dry-run]`.
+Env: `GOOGLE_MAPS_API_KEY` is optional.
+
+1. Read every `*.csv` in the folder. The category name is the file name without extension. Category id = slug.
+   Emoji: guess from keywords (restaur/food/jedzenie → 🍝, kaw/coffee → ☕, bar/drink/piwo → 🍻, date/randk → 💕,
+   ski/narty/winter/zima/łyżw → ⛷️, summer/lato/kajak/plaż → ☀️, otherwise 📍).
+   The color comes from the palette.
+2. CSV parser: RFC 4180 (quoted fields, escaped `""`, CRLF), with no dependency. Columns are looked up by header name:
+   `Title`, `Note`, `URL`, `Tags`, `Comment`. Skip rows without a Title.
+3. Skip a row if `googleUrl` already exists in `places.json` (idempotent re-runs).
+4. Resolve the location:
+   - With an API key: `POST https://places.googleapis.com/v1/places:searchText`, headers `X-Goog-Api-Key`,
+     `X-Goog-FieldMask: places.id,places.displayName,places.formattedAddress,places.location`,
+     body `{ textQuery: title, languageCode: 'pl', maxResultCount: 1, locationRestriction: { rectangle: { low:{latitude:S,longitude:W}, high:{latitude:N,longitude:E} } } }`.
+   - Without a key, or if Google finds nothing: Nominatim search (same params as the app, `User-Agent: randomka-import/1.0`), 1.1 s between calls.
+   - District: Nominatim reverse geocode (`zoom=14&addressdetails=1`), 1.1 s throttle.
+5. Note → `notes`, Tags column → `tags` (split on `,`), status `want`, `visits: []`, `addedAt` now.
+6. Write the merged `public/data/places.json`. Places that could not be resolved go to `scripts/unresolved.json`.
+   Print a summary: added / skipped / unresolved.
+`--dry-run` prints the result without writing anything.
+
+Takeout how-to (for the README): takeout.google.com → Deselect all → **Saved** (the lists) → Export → unzip →
+`Takeout/Saved/*.csv`.
+
+## 8. Deploy
+`.github/workflows/deploy.yml`: on push to `main` + manual dispatch. Steps: checkout → setup-node 22 (npm cache) →
+`npm ci` → `actions/configure-pages` (id: pages) → `npm run build` with `BASE_PATH: ${{ steps.pages.outputs.base_path }}/` →
+upload `dist` → `actions/deploy-pages`. Permissions: `pages: write, id-token: write, contents: read`.
+Concurrency group `pages`, cancel-in-progress.
+
+## 9. Out of scope for the MVP (later)
+Per-person ratings, offline vector tiles (PMTiles Warsaw extract), weather-aware random pick (Open-Meteo),
+opening hours / "open now", districts polygon overlay, marker clustering, Polish translation.
