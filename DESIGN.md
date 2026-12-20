@@ -65,6 +65,7 @@ interface Place {
   googlePlaceId?: string;  // from Places API, when known
   status: Status;          // default 'want'
   rating?: 1 | 2 | 3 | 4 | 5;
+  price?: 1 | 2 | 3 | 4;   // per person: 1 cheap <40 zł, 2 mid 40–80, 3 pricey 80–150, 4 very pricey 150+
   notes?: string;
   visits: string[];        // ISO dates 'YYYY-MM-DD', newest first
   addedAt: string;         // ISO datetime
@@ -83,7 +84,7 @@ src/
   App.tsx               layout, tab routing, global state wiring
   i18n.ts               all UI strings
   types.ts              interfaces above
-  state.ts              signals: data, filters, selectedPlaceId, userLocation, settings
+  state.ts              signals: data, filters, selectedPlaceId, userLocation, settings, modes (localStorage)
   data/
     load.ts             loadPlaces(): GitHub API if a token is set (fresh), otherwise fetch BASE_URL+'data/places.json'
     github.ts           getFile(), putFile(), mutatePlaces(fn) with retry on 409 conflict
@@ -97,7 +98,7 @@ src/
     share.ts            parseShare(params) → { name?, address?, url? }
   components/
     TopBar.tsx          title, search box, filter toggle, settings gear
-    FilterPanel.tsx     category chips, tag chips, status chips, district select, sort select, "open filters" count badge
+    FilterPanel.tsx     category chips, tag chips, price chips, status chips, district select, sort select, "open filters" count badge
     MapView.tsx         MapLibre map, category-colored emoji pins, user-location dot, tap pin → PlaceSheet
     ListView.tsx        cards sorted by current sort, distance shown when location known
     RandomView.tsx      big "Surprise me" button, slot animation, result card, Reroll, "Date combo" toggle
@@ -125,7 +126,7 @@ Filters are shared by Map, List and Random.
 
 ### 4.3 Filtering and sorting
 Filters: `text` (name/notes/address/tags, case- and diacritic-insensitive, `normalize('NFD')`),
-`categories[]` (OR), `tags[]` (AND), `statuses[]` (OR, default = all except `nope`), `district`.
+`categories[]` (OR), `tags[]` (AND), `prices[]` (OR; empty = any, and a non-empty list excludes places with no price), `statuses[]` (OR, default = all except `nope`), `district`.
 Sort: `distance` (when location is known, otherwise falls back), `rating`, `name`, `recent` (addedAt), `lastVisited`.
 Location: `navigator.geolocation.watchPosition`, started after the user taps the "📍 near me" button
 (no permission prompt on load).
@@ -137,6 +138,13 @@ Candidates = currently filtered places, minus `nope`, minus ids already shown in
 - ratingW: no rating 1, otherwise `0.6 + 0.2*rating` (1★=0.8 … 5★=1.6)
 - distanceW: `1 / (1 + km/3)` if location known, otherwise 1
 - recencyW: 0.2 if visited in the last 14 days, otherwise 1
+
+"What are we drawing from?" panel (between the hero and the button), bound to the same global `filters` signal as the list and map:
+- Category chips in a horizontally scrolling row: "Everything" (active when `categories` is empty, clears it) + one chip per category (toggle).
+- Price chips: "Any price" + 4 levels shown as "zł" … "zł zł zł zł" (toggle, `filters.prices`).
+- "In the pool: N places" = filtered places minus `nope`. At 0 the button is disabled and the "none" hint is shown.
+- If text, tags or district are active, a note "List filters are active too · Clear" (Clear resets only text, tags and district).
+- **Modes**: named presets `{id, name, categories[], prices[], tags[]}` in localStorage `randomka.modes.v1` (device-local, none seeded). Tapping a mode sets categories/prices/tags and clears text and district; a mode is highlighted when the filters match it exactly. "＋ Save as mode" appears when categories, prices or tags are set and no mode matches; it opens an inline name input (default name built from the selection, e.g. "Asian · Pricey") with Save/Cancel. An "Edit" toggle shows ✕ on each mode to delete it.
 
 UI: a ~1.2 s "slot machine" cycling through random candidate names, then the result card
 (name, category, distance, rating, Drive / Open in Maps buttons). "Reroll" excludes the shown ones.
@@ -183,6 +191,7 @@ Header: emoji, name, category chip, district, distance.
 Buttons row: **Drive** (primary), Walk, Transit (Jakdojade), Open in Maps.
 Status segmented control: Want to go · Visited · Favorite · Nope.
 Rating: 5 tappable stars (tap the current star again to clear).
+Price: 4 segments "zł" … "zł zł zł zł" (aria-label = level name; tap the active one to clear), saved through the same `updatePlace` path as rating (`price: …` commit). Price also shows as "zł zł" in the PlaceCard and Random result meta lines when set.
 "✅ Visited today" → prepends today's date to `visits` and sets status `visited` if it was `want`.
 Notes textarea (saves on blur, debounced), tags chip editor, visits list, Delete (confirm dialog).
 Each change is one `mutatePlaces` call.

@@ -2,6 +2,7 @@ import type { Place } from '../types';
 import { categories, navigate, userLocation } from '../state';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
+import { priceSymbol } from '../lib/price';
 import { t } from '../i18n';
 
 export function Stars({ n }: { n?: number }) {
@@ -18,7 +19,7 @@ export function PlaceCard({ place, onClick }: { place: Place; onClick?: () => vo
       <span class="card-body">
         <span class="card-title">{place.name}</span>
         <span class="card-meta">
-          {cat?.name}{place.district ? ` · ${place.district}` : ''}{km !== null ? ` · ${formatKm(km)}` : ''}
+          {cat?.name}{place.district ? ` · ${place.district}` : ''}{km !== null ? ` · ${formatKm(km)}` : ''}{place.price ? ` · ${priceSymbol(place.price)}` : ''}
         </span>
         <span class="card-meta">
           <Stars n={place.rating} />

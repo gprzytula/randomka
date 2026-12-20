@@ -1,6 +1,7 @@
 import { allDistricts, allTags, categories, filters } from '../state';
 import { DEFAULT_STATUSES, defaultFilters } from '../lib/filter';
 import type { SortKey, Status } from '../types';
+import { priceSymbol } from '../lib/price';
 import { t } from '../i18n';
 
 function toggle<T>(arr: T[], v: T): T[] {
@@ -29,6 +30,16 @@ export function FilterPanel({ onClose }: { onClose: () => void }) {
           {allTags.value.map((tg) => (
             <button key={tg} class={'chip' + (f.tags.includes(tg) ? ' on' : '')} onClick={() => set({ tags: toggle(f.tags, tg) })}>
               #{tg}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section>
+        <h3>{t.filterPanel.price}</h3>
+        <div class="chips">
+          {[1, 2, 3, 4].map((n) => (
+            <button key={n} class={'chip' + (f.prices.includes(n) ? ' on' : '')} title={t.price.hints[n - 1]} onClick={() => set({ prices: toggle(f.prices, n) })}>
+              {priceSymbol(n)} · {t.price.levels[n - 1]}
             </button>
           ))}
         </div>

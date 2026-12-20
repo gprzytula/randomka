@@ -26,6 +26,8 @@ export interface Place {
   googlePlaceId?: string;
   status: Status;
   rating?: 1 | 2 | 3 | 4 | 5;
+  /** Price per person: 1 <40 zł, 2 40–80, 3 80–150, 4 150+. */
+  price?: 1 | 2 | 3 | 4;
   notes?: string;
   visits: string[];
   addedAt: string;
@@ -38,9 +40,18 @@ export interface Filters {
   text: string;
   categories: string[];
   tags: string[];
+  prices: number[];
   statuses: Status[];
   district: string;
   sort: SortKey;
+}
+
+export interface Mode {
+  id: string;
+  name: string;
+  categories: string[];
+  prices: number[];
+  tags: string[];
 }
 
 export interface UserLocation {

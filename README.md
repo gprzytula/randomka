@@ -86,9 +86,10 @@ npm run build      # production build into dist/
 `public/data/places.json`:
 
 - `categories[]`: `{ id, name, emoji, color }`
-- `places[]`: `{ id, name, category, tags[], lat, lng, address?, district?, googleUrl?, googlePlaceId?, status, rating?, notes?, visits[], addedAt, addedBy? }`
+- `places[]`: `{ id, name, category, tags[], lat, lng, address?, district?, googleUrl?, googlePlaceId?, status, rating?, price?, notes?, visits[], addedAt, addedBy? }`
   - `status`: `want` | `visited` | `favorite` | `nope`
   - `rating`: 1–5
+  - `price`: 1–4, per person (1 <40 zł, 2 40–80, 3 80–150, 4 150+)
   - `visits`: ISO dates, newest first
 
 Full specification: `DESIGN.md`.

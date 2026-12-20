@@ -12,13 +12,14 @@ export const norm = (s: string) =>
 export const DEFAULT_STATUSES: Filters['statuses'] = ['want', 'visited', 'favorite'];
 
 export function defaultFilters(): Filters {
-  return { text: '', categories: [], tags: [], statuses: [...DEFAULT_STATUSES], district: '', sort: 'recent' };
+  return { text: '', categories: [], tags: [], prices: [], statuses: [...DEFAULT_STATUSES], district: '', sort: 'recent' };
 }
 
 export function activeFilterCount(f: Filters): number {
   let n = 0;
   if (f.categories.length) n++;
   if (f.tags.length) n++;
+  if (f.prices.length) n++;
   if (f.district) n++;
   const d = DEFAULT_STATUSES;
   if (f.statuses.length !== d.length || !d.every((s) => f.statuses.includes(s))) n++;
@@ -34,6 +35,7 @@ export function applyFilters(places: Place[], f: Filters, loc: UserLocation | nu
   const out = places.filter((p) => {
     if (f.categories.length && !f.categories.includes(p.category)) return false;
     if (f.tags.length && !f.tags.every((t) => p.tags.includes(t))) return false;
+    if (f.prices.length && !(p.price && f.prices.includes(p.price))) return false;
     if (f.statuses.length && !f.statuses.includes(p.status)) return false;
     if (f.district && p.district !== f.district) return false;
     if (q) {

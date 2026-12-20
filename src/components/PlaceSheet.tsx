@@ -4,6 +4,7 @@ import { allTags, canEdit, categories, commit, navigate, showToast, updatePlace,
 import { googleDriveLink, googlePlaceLink, googleWalkLink, jakdojadeLink } from '../lib/links';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
+import { priceSymbol } from '../lib/price';
 import { t, formatDate } from '../i18n';
 
 const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in local tz
@@ -65,6 +66,8 @@ function Body({ place, edit, onClose }: { place: Place; edit: boolean; onClose: 
   const setStatus = (s: Status) => updatePlace(place.id, { status: s }, 'status');
   const setRating = (n: number) =>
     updatePlace(place.id, { rating: (place.rating === n ? undefined : n) as Place['rating'] }, 'rate');
+  const setPrice = (n: number) =>
+    updatePlace(place.id, { price: (place.price === n ? undefined : n) as Place['price'] }, 'price');
   const visitedToday = () => {
     const d = today();
     updatePlace(
@@ -126,6 +129,15 @@ function Body({ place, edit, onClose }: { place: Place; edit: boolean; onClose: 
       <div class="stars">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} disabled={!edit} class={(place.rating ?? 0) >= n ? 'on' : ''} onClick={() => setRating(n)} aria-label={t.aria.stars(n)}>★</button>
+        ))}
+      </div>
+
+      <div class="field-label">{t.price.label}</div>
+      <div class="price-seg" role="group" aria-label={t.price.label}>
+        {[1, 2, 3, 4].map((n) => (
+          <button key={n} disabled={!edit} class={place.price === n ? 'on' : ''} aria-pressed={place.price === n} aria-label={t.price.levels[n - 1]} title={`${t.price.levels[n - 1]} (${t.price.hints[n - 1]})`} onClick={() => setPrice(n)}>
+            {priceSymbol(n)}
+          </button>
         ))}
       </div>
 

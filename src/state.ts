@@ -1,5 +1,5 @@
 import { computed, effect, signal } from '@preact/signals';
-import type { Category, Filters, Place, PlacesFile, Settings, UserLocation } from './types';
+import type { Category, Filters, Mode, Place, PlacesFile, Settings, UserLocation } from './types';
 import { loadSettings, saveSettings } from './data/settings';
 import { loadPlaces } from './data/load';
 import { isConfigured, mutatePlaces } from './data/github';
@@ -16,6 +16,34 @@ export const settings = signal<Settings>(loadSettings());
 export const toast = signal<{ msg: string; kind: 'ok' | 'err' } | null>(null);
 export const route = signal<string>(location.hash || '#/map');
 export const sharePrefill = signal<import('./lib/share').ParsedShare | null>(null);
+
+const MODES_KEY = 'randomka.modes.v1';
+function loadModes(): Mode[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(MODES_KEY) ?? '[]');
+    return Array.isArray(v)
+      ? v
+          .filter((m) => m && typeof m.id === 'string' && typeof m.name === 'string')
+          .map((m) => ({
+            id: m.id,
+            name: m.name,
+            categories: Array.isArray(m.categories) ? m.categories : [],
+            prices: Array.isArray(m.prices) ? m.prices : [],
+            tags: Array.isArray(m.tags) ? m.tags : [],
+          }))
+      : [];
+  } catch {
+    return [];
+  }
+}
+export const modes = signal<Mode[]>(loadModes());
+effect(() => {
+  try {
+    localStorage.setItem(MODES_KEY, JSON.stringify(modes.value));
+  } catch {
+    /* storage unavailable */
+  }
+});
 
 export const canEdit = computed(() => isConfigured(settings.value));
 export const categories = computed<Category[]>(() => data.value?.categories ?? []);
