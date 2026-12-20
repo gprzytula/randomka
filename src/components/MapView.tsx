@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type * as maplibregl from 'maplibre-gl';
 import { loadMaplibre, currentStyle, darkQuery, type ML } from '../lib/maplibre';
-import { categories, filteredPlaces, navigate, selectedPlaceId, startLocation, userLocation } from '../state';
+import { categories, filteredPlaces, filters, navigate, selectedPlaceId, startLocation, userLocation } from '../state';
+import { loadDistricts } from '../lib/districts';
+import { t } from '../i18n';
 import { CENTER, MAX_BOUNDS } from '../lib/geo';
 import type { Category, Place } from '../types';
 
 const SRC = 'places';
+const DSRC = 'districts';
+const DFILL = 'districts-fill';
+const DLINE = 'districts-line';
+const OVERLAY_KEY = 'randomka.districts';
 
 function toGeoJSON(places: Place[], cats: Category[]) {
   return {
@@ -37,6 +43,11 @@ export function MapView({ active }: { active: boolean }) {
   const userMarker = useRef<maplibregl.Marker | null>(null);
   const lastFitKey = useRef('');
   const [ml, setMl] = useState<ML | null>(null);
+  const [overlay, setOverlay] = useState(() => localStorage.getItem(OVERLAY_KEY) === '1');
+  const overlayRef = useRef(overlay);
+  overlayRef.current = overlay;
+  const applyDistricts = useRef<() => void>(() => {});
+  const district = filters.value.district;
 
   // create map once (maplibre is loaded lazily)
   useEffect(() => {
@@ -67,6 +78,38 @@ export function MapView({ active }: { active: boolean }) {
         m.setStyle(currentStyle());
       };
       mq.addEventListener('change', onScheme);
+
+      // district polygons: lazy-loaded, drawn under the clusters, re-applied after every style load
+      const paintDistricts = () => {
+        if (!m.getLayer(DFILL)) return;
+        const sel = filters.value.district;
+        m.setPaintProperty(DFILL, 'fill-color', ['case', ['==', ['get', 'name'], sel], '#D7263D', '#2B7BB9']);
+        m.setPaintProperty(DFILL, 'fill-opacity', ['case', ['==', ['get', 'name'], sel], 0.2, 0.07]);
+        m.setPaintProperty(DLINE, 'line-color', ['case', ['==', ['get', 'name'], sel], '#D7263D', mq.matches ? '#8fb8de' : '#2B7BB9']);
+      };
+      const syncDistricts = async () => {
+        if (!m.getStyle()) return;
+        if (!overlayRef.current) {
+          for (const id of [DFILL, DLINE]) if (m.getLayer(id)) m.removeLayer(id);
+          if (m.getSource(DSRC)) m.removeSource(DSRC);
+          return;
+        }
+        if (m.getSource(DSRC)) return paintDistricts();
+        const geo = await loadDistricts();
+        if (!geo || !overlayRef.current || m.getSource(DSRC) || !m.getStyle()) return;
+        m.addSource(DSRC, { type: 'geojson', data: geo });
+        const before = m.getLayer('clusters') ? 'clusters' : undefined;
+        m.addLayer({ id: DFILL, type: 'fill', source: DSRC, paint: { 'fill-color': '#2B7BB9', 'fill-opacity': 0.07 } }, before);
+        m.addLayer({ id: DLINE, type: 'line', source: DSRC, paint: { 'line-color': '#2B7BB9', 'line-width': 1.5, 'line-opacity': 0.75 } }, before);
+        paintDistricts();
+      };
+      applyDistricts.current = () => void syncDistricts();
+      m.on('click', DFILL, (e) => {
+        if (m.getLayer('clusters') && m.queryRenderedFeatures(e.point, { layers: ['clusters'] }).length) return;
+        const name = e.features?.[0]?.properties?.name as string | undefined;
+        if (!name) return;
+        filters.value = { ...filters.value, district: filters.value.district === name ? '' : name };
+      });
 
       // HTML markers for unclustered points only
       const sync = () => {
@@ -135,6 +178,7 @@ export function MapView({ active }: { active: boolean }) {
         markers.current.forEach((x) => x.remove());
         markers.current.clear();
         sync();
+        void syncDistricts();
       });
 
       // fall back to the regular font if the bold glyphs fail to load
@@ -207,6 +251,12 @@ export function MapView({ active }: { active: boolean }) {
     src?.setData(dataRef.current);
   }, [places, cats, ml]);
 
+  // overlay toggle / district filter changes
+  useEffect(() => {
+    try { localStorage.setItem(OVERLAY_KEY, overlay ? '1' : '0'); } catch { /* storage unavailable */ }
+    applyDistricts.current();
+  }, [overlay, district, ml]);
+
   // highlight the selected marker
   useEffect(() => {
     selectedRef.current = selected;
@@ -249,5 +299,19 @@ export function MapView({ active }: { active: boolean }) {
     } else userMarker.current.setLngLat([loc.lng, loc.lat]);
   }, [loc, ml]);
 
-  return <div ref={el} class="map" />;
+  return (
+    <>
+      <div ref={el} class="map" />
+      <div class="map-tools">
+        <button class={'map-tool' + (overlay ? ' on' : '')} aria-pressed={overlay} title={overlay ? t.map.districtsOn : t.map.districtsOff} onClick={() => setOverlay(!overlay)}>
+          🗺 {t.map.districts}
+        </button>
+        {district && (
+          <button class="map-tool on" onClick={() => (filters.value = { ...filters.value, district: '' })} aria-label={t.filterPanel.allDistricts}>
+            {district} ✕
+          </button>
+        )}
+      </div>
+    </>
+  );
 }

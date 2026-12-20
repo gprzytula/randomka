@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Place } from '../types';
-import { allPlaces, categories, filteredPlaces, filters, modes, navigate, userLocation } from '../state';
+import { allPlaces, categories, filteredPlaces, filters, modes, navigate, pickHistory, recordPick, saveModes, shakeEnabled, userLocation, weatherDefault } from '../state';
+import { onShake } from '../lib/shake';
+import { locale } from '../i18n';
 import { pickCombo, weightedPick } from '../lib/random';
+import { contextReasons, contextualPool, fetchWeather, seasonOf, weatherKind, type PickContext, type WeatherInfo } from '../lib/weather';
+import { CENTER } from '../lib/geo';
 import { googleDriveLink, googlePlaceLink } from '../lib/links';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
@@ -16,6 +20,10 @@ const modeMatches = (m: Mode) => {
   const f = filters.value;
   return sameSet(m.categories, f.categories) && sameSet(m.prices, f.prices) && sameSet(m.tags, f.tags);
 };
+const DIET = [
+  { tag: 'vegan', label: t.filterPanel.vegan },
+  { tag: 'gluten-free', label: t.filterPanel.glutenFree },
+];
 const toggleIn = <T,>(arr: T[], v: T): T[] => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
 function defaultModeName(): string {
@@ -44,12 +52,12 @@ function Picker() {
   const saveMode = () => {
     const n = name.trim();
     if (!n) return;
-    modes.value = [...modes.value, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: n, categories: [...f.categories], prices: [...f.prices], tags: [...f.tags] }];
+    void saveModes([...modes.value, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: n, categories: [...f.categories], prices: [...f.prices], tags: [...f.tags] }], 'add mode: ' + n);
     setNaming(false);
   };
   const delMode = (id: string) => {
     const next = modes.value.filter((m) => m.id !== id);
-    modes.value = next;
+    void saveModes(next, 'delete mode');
     if (!next.length) setEditing(false);
   };
 
@@ -77,6 +85,11 @@ function Picker() {
           </button>
         ))}
       </div>
+      <div class="chip-row" role="group" aria-label={t.filterPanel.diet}>
+        {DIET.map((d) => (
+          <button key={d.tag} class={'chip' + (f.diet.includes(d.tag) ? ' on' : '')} aria-pressed={f.diet.includes(d.tag)} onClick={() => set({ diet: toggleIn(f.diet, d.tag) })}>{d.label}</button>
+        ))}
+      </div>
       <div class="chip-row">
         <button class={'chip' + (f.prices.length === 0 ? ' on' : '')} onClick={() => set({ prices: [] })}>{t.price.any}</button>
         {[1, 2, 3, 4].map((n) => (
@@ -84,6 +97,9 @@ function Picker() {
             {priceSymbol(n)}
           </button>
         ))}
+      </div>
+      <div class="chip-row" role="group" aria-label={t.filterPanel.openNowTitle}>
+        <button class={'chip' + (f.openNow ? ' on' : '')} aria-pressed={f.openNow} title={t.filterPanel.openNowHint} onClick={() => set({ openNow: !f.openNow })}>{t.filterPanel.openNow}</button>
       </div>
       {canSave && !naming && <button class="btn ghost save-mode" onClick={startNaming}>{t.random.saveMode}</button>}
       {naming && (
@@ -130,31 +146,86 @@ function Result({ place }: { place: Place }) {
   );
 }
 
+function History() {
+  const list = pickHistory.value;
+  if (!list.length) return null;
+  const fmt = (iso: string) => new Date(iso).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return (
+    <section class="history">
+      <div class="history-head">
+        <h3>{t.random.history}</h3>
+        <button class="link-btn" onClick={() => (pickHistory.value = [])}>{t.random.clearHistory}</button>
+      </div>
+      <ul>
+        {list.map((e) => (
+          <li key={e.at}>
+            <span class="muted">{fmt(e.at)}</span>
+            <span class="history-places">
+              {e.places.map((p) => {
+                const cat = categories.value.find((c) => c.id === p.category);
+                const exists = allPlaces.value.some((x) => x.id === p.id);
+                return exists
+                  ? <button key={p.id} class="link-btn" onClick={() => navigate('#/place/' + encodeURIComponent(p.id))}>{cat?.emoji} {p.name}</button>
+                  : <span key={p.id}>{cat?.emoji} {p.name}</span>;
+              })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function RandomView() {
   const [combo, setCombo] = useState(false);
   const [spinName, setSpinName] = useState<string | null>(null);
   const [result, setResult] = useState<Place[] | null>(null);
   const [msg, setMsg] = useState('');
+  const [weatherOn, setWeatherOn] = useState(weatherDefault.value);
+  const [seasonOn, setSeasonOn] = useState(true);
+  const [weather, setWeather] = useState<WeatherInfo | null>(null);
+  const [weatherLoading, setWeatherLoading] = useState(false);
   const seen = useRef(new Set<string>());
+  const loc = userLocation.value;
+  const lat = loc?.lat ?? CENTER[1];
+  const lng = loc?.lng ?? CENTER[0];
+  useEffect(() => {
+    if (!weatherOn) return;
+    let dead = false;
+    setWeatherLoading(true);
+    fetchWeather(lat, lng).then((w) => {
+      if (dead) return;
+      setWeather(w);
+      setWeatherLoading(false);
+    });
+    return () => { dead = true; };
+  }, [weatherOn, Math.round(lat * 50), Math.round(lng * 50)]);
+  const now = new Date();
+  const ctx: PickContext = {
+    categories: categories.value,
+    weather: weatherOn ? weatherKind(weather, now.getHours()) : null,
+    season: seasonOn ? seasonOf(now.getMonth()) : null,
+  };
+  const reasons = contextReasons(ctx);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => clearInterval(timer.current), []);
 
-  const pool = filteredPlaces.value;
+  const pool = contextualPool(filteredPlaces.value, ctx);
 
   function draw(): Place[] | null {
     if (combo) {
-      let pair = pickCombo(pool, allPlaces.value, categories.value, userLocation.value, 1.5, seen.current);
+      let pair = pickCombo(pool, allPlaces.value, categories.value, userLocation.value, 1.5, seen.current, ctx);
       if (!pair && seen.current.size) {
         seen.current.clear();
-        pair = pickCombo(pool, allPlaces.value, categories.value, userLocation.value);
+        pair = pickCombo(pool, allPlaces.value, categories.value, userLocation.value, 1.5, [], ctx);
       }
       return pair;
     }
-    let p = weightedPick(pool, userLocation.value, seen.current);
+    let p = weightedPick(pool, userLocation.value, seen.current, ctx);
     if (!p && seen.current.size) {
       seen.current.clear();
       setMsg(t.random.exhausted);
-      p = weightedPick(pool, userLocation.value, seen.current);
+      p = weightedPick(pool, userLocation.value, seen.current, ctx);
     }
     return p ? [p] : null;
   }
@@ -175,12 +246,21 @@ export function RandomView() {
         clearInterval(timer.current);
         setSpinName(null);
         final.forEach((p) => seen.current.add(p.id));
+        recordPick(final);
         setResult(final);
       } else setSpinName(live[Math.floor(Math.random() * live.length)].name);
     }, 80);
   }
 
   const live = pool.filter((p) => p.status !== 'nope');
+  const goRef = useRef(go);
+  goRef.current = go;
+  const spinningRef = useRef(false);
+  spinningRef.current = spinName !== null;
+  useEffect(() => {
+    if (!shakeEnabled.value) return;
+    return onShake(() => { if (!spinningRef.current) goRef.current(); });
+  }, [shakeEnabled.value]);
   const spinning = spinName !== null;
   return (
     <div class="scroll random-view">
@@ -189,6 +269,16 @@ export function RandomView() {
         <p>{t.random.subtitle}</p>
       </div>
       <Picker />
+      <div class="chip-row ctx-row" role="group">
+        <button class={'chip small' + (weatherOn ? ' on' : '')} aria-pressed={weatherOn} title={t.random.weatherHint} onClick={() => setWeatherOn(!weatherOn)}>{t.random.weather}</button>
+        <button class={'chip small' + (seasonOn ? ' on' : '')} aria-pressed={seasonOn} title={t.random.seasonHint} onClick={() => setSeasonOn(!seasonOn)}>{t.random.season}</button>
+      </div>
+      {weatherOn && weatherLoading && !weather && <div class="muted ctx-badge">{t.random.weatherLoading}</div>}
+      {reasons.length > 0 && (
+        <div class="ctx-badges">
+          {reasons.map((r) => <span key={r} class="ctx-badge">{t.random[('reason' + r[0].toUpperCase() + r.slice(1)) as 'reasonRain']}</span>)}
+        </div>
+      )}
       <div class="pool-line">{t.random.pool(live.length)}</div>
       {live.length === 0 && <div class="hint">{t.random.none}</div>}
       <button class={'surprise' + (spinning ? ' spin' : '')} onClick={go} disabled={spinning || live.length === 0}>
@@ -198,6 +288,7 @@ export function RandomView() {
         <input type="checkbox" checked={combo} onChange={(e) => { setCombo((e.target as HTMLInputElement).checked); setResult(null); setMsg(''); }} />
         <span>{t.random.dateCombo}</span>
       </label>
+      {shakeEnabled.value && <div class="muted">📳 {t.random.shakeHint}</div>}
       {msg && <div class="hint">{msg}</div>}
       {!spinning && result && result.map((p, i) => (
         <div key={p.id}>
@@ -205,6 +296,7 @@ export function RandomView() {
           <Result place={p} />
         </div>
       ))}
+      <History />
     </div>
   );
 }

@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "icons": "pwa-assets-generator",
-    "import": "node scripts/import-takeout.mjs"
+    "import": "node scripts/import-takeout.mjs",
+    "sync": "node scripts/sync-maps-list.mjs"
   },
   "dependencies": {
     "@preact/signals": "^2.12.0",

@@ -308,6 +308,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=7269812311950245890",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -481,6 +482,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=12839562447715711019",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -706,6 +708,7 @@
       "district": "Wola",
       "status": "want",
       "notes": "Moved from Hoża 51 to BioBazar at Fabryka Norblina (Thu–Sat)",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -861,6 +864,7 @@
       "district": "Mokotów",
       "googleUrl": "https://maps.google.com/?cid=16939862770583246987",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -944,6 +948,7 @@
       "address": "Solec 44, 00-394 Warszawa",
       "district": "Śródmieście",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1098,6 +1103,7 @@
       "district": "Ursynów",
       "googleUrl": "https://maps.google.com/?cid=17487758338288068642",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1115,6 +1121,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=13290339430735087137",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1218,6 +1225,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=13747687815704232823",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1253,6 +1261,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=963753898740867524",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1320,6 +1329,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=5167167367336899075",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1776,6 +1786,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=235860856389536732",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1841,6 +1852,7 @@
       "address": "Radna 13, 00-341 Warszawa",
       "district": "Śródmieście",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -2231,6 +2243,7 @@
       "lng": 21.010878,
       "address": "H. Albera 2, 02-591 Warszawa",
       "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=13760687124342027360",
       "status": "want",
       "visits": [],
       "addedAt": "2026-12-20T16:02:36.731Z"

@@ -10,13 +10,14 @@ import { RandomView } from './components/RandomView';
 import { PlaceSheet } from './components/PlaceSheet';
 import { AddPlace } from './components/AddPlace';
 import { Settings } from './components/Settings';
+import { Stats } from './components/Stats';
 
-type Tab = 'map' | 'list' | 'random' | 'add' | 'settings';
+type Tab = 'map' | 'list' | 'random' | 'add' | 'settings' | 'stats';
 
 function parseRoute(h: string): { tab: Tab; placeId: string | null } {
   const m = h.replace(/^#\/?/, '').split('/');
   if (m[0] === 'place' && m[1]) return { tab: 'map', placeId: decodeURIComponent(m[1]) };
-  if (m[0] === 'list' || m[0] === 'random' || m[0] === 'add' || m[0] === 'settings') return { tab: m[0], placeId: null };
+  if (m[0] === 'list' || m[0] === 'random' || m[0] === 'add' || m[0] === 'settings' || m[0] === 'stats') return { tab: m[0], placeId: null };
   return { tab: 'map', placeId: null };
 }
 
@@ -63,13 +64,14 @@ export function App() {
             {bgTab === 'random' && <RandomView />}
             {bgTab === 'add' && <AddPlace />}
             {bgTab === 'settings' && <Settings />}
+            {bgTab === 'stats' && <Stats />}
           </>
         )}
       </main>
       {r.placeId && data.value && (
         <PlaceSheet place={place} onClose={() => navigate('#/' + lastTab.current)} />
       )}
-      <TabBar current={bgTab === 'settings' ? 'settings' : bgTab} />
+      <TabBar current={bgTab === 'settings' || bgTab === 'stats' ? 'settings' : bgTab} />
       {toast.value && <div class={'toast ' + toast.value.kind} role="status">{toast.value.msg}</div>}
     </div>
   );

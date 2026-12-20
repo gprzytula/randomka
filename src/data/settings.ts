@@ -2,7 +2,7 @@ import type { Settings } from '../types';
 
 const KEY = 'randomka.settings.v1';
 
-const DEFAULTS: Settings = { owner: '', repo: '', branch: 'main', token: '', login: '' };
+const DEFAULTS: Settings = { owner: '', repo: '', branch: 'main', token: '', login: '', name: '' };
 
 export function loadSettings(): Settings {
   try {

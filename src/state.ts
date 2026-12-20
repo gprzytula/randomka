@@ -18,7 +18,7 @@ export const route = signal<string>(location.hash || '#/map');
 export const sharePrefill = signal<import('./lib/share').ParsedShare | null>(null);
 
 const MODES_KEY = 'randomka.modes.v1';
-function loadModes(): Mode[] {
+function loadLocalModes(): Mode[] {
   try {
     const v = JSON.parse(localStorage.getItem(MODES_KEY) ?? '[]');
     return Array.isArray(v)
@@ -36,10 +36,88 @@ function loadModes(): Mode[] {
     return [];
   }
 }
-export const modes = signal<Mode[]>(loadModes());
+function saveLocalModes(v: Mode[]) {
+  try {
+    if (v.length) localStorage.setItem(MODES_KEY, JSON.stringify(v));
+    else localStorage.removeItem(MODES_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+/** Device-local fallback, used when places.json has no `modes` key (or no PAT to write it). */
+const localModes = signal<Mode[]>(loadLocalModes());
+/** Shared modes from places.json, falling back to the local ones. */
+export const modes = computed<Mode[]>(() => data.value?.modes ?? localModes.value);
+
+/** Save the whole modes list: to places.json when writable, otherwise to this device only. */
+export async function saveModes(next: Mode[], action: string): Promise<boolean> {
+  if (!isConfigured(settings.value) || !data.value) {
+    localModes.value = next;
+    saveLocalModes(next);
+    return true;
+  }
+  const ok = await commit(action, (f) => ({ ...f, modes: next }));
+  if (ok) {
+    localModes.value = [];
+    saveLocalModes([]);
+  }
+  return ok;
+}
+
+// One-time migration of device-local modes into the shared file (needs a PAT).
+let migrationTried = false;
+effect(() => {
+  const d = data.value;
+  const local = localModes.value;
+  if (!d || d.modes !== undefined || !local.length || migrationTried || !isConfigured(settings.value)) return;
+  migrationTried = true;
+  void saveModes(local, 'migrate modes');
+});
+
+/** Random-pick history (device-local, newest first). */
+const HISTORY_KEY = 'randomka.history.v1';
+export interface PickEntry {
+  at: string;
+  places: { id: string; name: string; category: string }[];
+}
+function loadHistory(): PickEntry[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((e) => e && typeof e.at === 'string' && Array.isArray(e.places)).slice(0, 20) : [];
+  } catch {
+    return [];
+  }
+}
+export const pickHistory = signal<PickEntry[]>(loadHistory());
 effect(() => {
   try {
-    localStorage.setItem(MODES_KEY, JSON.stringify(modes.value));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(pickHistory.value));
+  } catch {
+    /* storage unavailable */
+  }
+});
+export function recordPick(places: Place[]) {
+  const entry: PickEntry = { at: new Date().toISOString(), places: places.map((p) => ({ id: p.id, name: p.name, category: p.category })) };
+  pickHistory.value = [entry, ...pickHistory.value].slice(0, 20);
+}
+
+/** Shake-to-pick toggle (device-local). */
+const SHAKE_KEY = 'randomka.shake';
+export const shakeEnabled = signal<boolean>(localStorage.getItem(SHAKE_KEY) === '1');
+effect(() => {
+  try {
+    localStorage.setItem(SHAKE_KEY, shakeEnabled.value ? '1' : '0');
+  } catch {
+    /* storage unavailable */
+  }
+});
+
+/** Weather-aware random pick: device-local default (the random panel can still switch it per visit). */
+const WEATHER_KEY = 'randomka.weather';
+export const weatherDefault = signal<boolean>(localStorage.getItem(WEATHER_KEY) !== '0');
+effect(() => {
+  try {
+    localStorage.setItem(WEATHER_KEY, weatherDefault.value ? '1' : '0');
   } catch {
     /* storage unavailable */
   }
