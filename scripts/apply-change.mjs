@@ -114,6 +114,7 @@ const SETTINGS = ['indoor', 'outdoor', 'both'];
 const STATUSES = ['want', 'visited', 'favorite', 'nope'];
 const SEASONS = ['summer', 'winter'];
 const GOOGLE_URL = /^https:\/\/maps\.google\.com\/\?cid=\d{1,25}$/;
+const SHORT_GOOGLE_URL = /^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9_-]{4,40}$/;
 const PLACE_ID_RE = /^[A-Za-z0-9_-]{1,200}$/;
 const PLACE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*-[a-z0-9]{4}$/;
 
@@ -124,9 +125,12 @@ const FIELD = {
   address: (v) => str(v, 'address', 200),
   district: (v) => str(v, 'district', 60),
   googleUrl: (v) => {
-    const s = str(v, 'googleUrl', 100);
-    if (!GOOGLE_URL.test(s)) fail('googleUrl must look like https://maps.google.com/?cid=<digits>.');
-    return s;
+    const raw = str(v, 'googleUrl', 200);
+    if (GOOGLE_URL.test(raw)) return raw;
+    // Short share links can't be resolved to a cid in the browser: accept them, minus tracking query/hash.
+    const short = raw.replace(/[?#].*$/, '').replace(/\/$/, '');
+    if (SHORT_GOOGLE_URL.test(short)) return short;
+    return fail('googleUrl must look like https://maps.google.com/?cid=<digits> or https://maps.app.goo.gl/<id>.');
   },
   googlePlaceId: (v) => {
     const s = str(v, 'googlePlaceId', 200);

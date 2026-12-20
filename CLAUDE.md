@@ -38,7 +38,7 @@ Hash routes: `#/map` `#/list` `#/random` `#/add` `#/settings` `#/place/<id>`.
 - Current category ids: `asian, italian, burgers, georgian, cafes, bars, other, dates, activities, outdoor`. Check the file for the current list.
 - Each category has a `kind` (`food` | `activity`), which the date combo uses. New categories must set it.
 - Place id = `slug(name)` + `-` + 4 random lowercase alphanumeric chars. `status` defaults to `"want"`, `visits` = `[]`, `addedAt` is an ISO timestamp.
-- `googleUrl` = `https://maps.google.com/?cid=` + decimal CID. The CID is the second hex part of a `0x…:0x…` feature id, converted with `BigInt.asUintN(64, BigInt(...))`.
+- `googleUrl` = `https://maps.google.com/?cid=` + decimal CID. The CID is the second hex part of a `0x…:0x…` feature id, converted with `BigInt.asUintN(64, BigInt(...))`. Places added through the app may instead carry a short share link `https://maps.app.goo.gl/<id>` (the Action strips the tracking query; the browser can't resolve it to a CID). Convert those to the CID form when convenient.
 - `price` = 1|2|3|4 per person. Take the midpoint of Google's range: <40 zł → 1, <80 → 2, <150 → 3, otherwise 4. Omit the key when unknown and never write `null`.
 - Coordinates must be inside the Warsaw metro bbox: south 51.98, west 20.40, north 52.55, east 21.36 (`src/lib/geo.ts` `BBOX`; `scripts/import-takeout.mjs` and `scripts/apply-change.mjs` have copies). Keep all three in sync.
 - `district` = Warsaw dzielnica.
