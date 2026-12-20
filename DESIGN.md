@@ -73,8 +73,7 @@ interface Place {
 }
 ```
 
-Seed file: 3 categories (`restaurants` 🍝, `dates` 💕, `activities` 🎳) and 5 demo places on well-known
-Warsaw landmarks. Each demo place has the tag `demo` so it is easy to delete later.
+The live file has 10 categories (`asian`, `italian`, `burgers`, `georgian`, `cafes`, `bars`, `other`, `dates`, `activities`, `outdoor`), imported from the owner's Google Maps lists.
 
 ## 4. App architecture
 
@@ -261,4 +260,6 @@ Concurrency group `pages`, cancel-in-progress.
 
 ## 9. Out of scope for the MVP (later)
 Per-person ratings, offline vector tiles (PMTiles Warsaw extract), weather-aware random pick (Open-Meteo),
-opening hours / "open now", districts polygon overlay, marker clustering.
+opening hours / "open now", districts polygon overlay.
+
+See ROADMAP.md for the current plan.

@@ -1,0 +1,67 @@
+# CLAUDE.md
+
+Guidance for Claude Code sessions in this repo.
+
+## What it is
+
+**randomka** is a mobile-first Android PWA for a shared, public list of Warsaw places. It can pick a place at random, show a custom map, and hand off to Google Maps for navigation. It is hosted free on GitHub Pages and has no backend. See `DESIGN.md` for the full spec and `ROADMAP.md` for planned work.
+
+## Commands
+
+- `npm run dev`: Vite dev server on port 5173
+- `npm run build`: `tsc --noEmit` + `vite build`. It must pass before pushing
+- `npm run icons`: regenerate PWA PNG icons from `public/icon.svg`
+- `npm run import`: Google Takeout CSV importer (`scripts/import-takeout.mjs`)
+
+Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml` (~1 min).
+
+## Stack and layout
+
+Vite + Preact + TypeScript, `@preact/signals`, `maplibre-gl` (lazy-loaded; its worker is loaded via `?worker&url` + `setWorkerUrl`), OpenFreeMap tiles, `vite-plugin-pwa` (generateSW, autoUpdate).
+
+```
+src/
+  state.ts        signals: data, filters, selection, location, settings, modes
+  i18n.ts         all UI strings (pl + en)
+  data/           load.ts, github.ts (contents API write-back), settings.ts
+  lib/            filter, random, geo, links, nominatim, share, price, maplibre
+  components/     MapView, ListView, RandomView, AddPlace, PlaceSheet, Settings, ...
+public/data/places.json   the data
+scripts/import-takeout.mjs
+```
+
+Hash routes: `#/map` `#/list` `#/random` `#/add` `#/settings` `#/place/<id>`.
+
+## Data rules (important)
+
+- `public/data/places.json` is the single source of truth (`version`, `categories`, `places`). The app writes to it through the GitHub contents API with a PAT stored on the device. Use a 2-space indent and a trailing newline.
+- Current category ids: `asian, italian, burgers, georgian, cafes, bars, other, dates, activities, outdoor`. Check the file for the current list.
+- Place id = `slug(name)` + `-` + 4 random lowercase alphanumeric chars. `status` defaults to `"want"`, `visits` = `[]`, `addedAt` is an ISO timestamp.
+- `googleUrl` = `https://maps.google.com/?cid=` + decimal CID. The CID is the second hex part of a `0x…:0x…` feature id, converted with `BigInt.asUintN(64, BigInt(...))`.
+- `price` = 1|2|3|4 per person. Take the midpoint of Google's range: <40 zł → 1, <80 → 2, <150 → 3, otherwise 4. Omit the key when unknown and never write `null`.
+- Coordinates must be inside the Warsaw metro bbox: south 51.98, west 20.40, north 52.55, east 21.36 (`src/lib/geo.ts` `BBOX`; `scripts/import-takeout.mjs` has a copy). Keep both in sync.
+- `district` = Warsaw dzielnica.
+- Check for duplicates by name and `googleUrl` before adding.
+
+## i18n
+
+Polish is the default; English is selectable in Settings. Every UI string goes in `src/i18n.ts` in both `pl` and `en`. Use the `plural()` helper for counts.
+
+## Privacy (PUBLIC repo)
+
+Never commit personal data, tokens, Takeout exports, CSVs, `.env` or raw scrape dumps. Keep temporary files outside the repo (`.gitignore` already covers `Takeout/`, `*.csv`, `.env*`, `scripts/unresolved.json`, `.claude/`). Before committing data, grep for emails, `ghp_`, `github_pat_` and `AIza`.
+
+## Working style (the owner's instruction)
+
+The main agent does design, review and verification only. Implementation and mechanical data work go to cheaper subagents: Sonnet for feature work, Haiku for simple or mechanical tasks such as scraping or data entry. Verify subagent output (diff, build, data checks) before pushing. End commit messages with the Co-Authored-By trailer the harness provides.
+
+## Verifying UI
+
+`.claude/launch.json` (gitignored) defines `randomka-dev` (`npx vite --port 5173 --strictPort`). Check in the browser pane at a 375 px mobile width, in both light and dark themes. Service-worker registration fails in the pane; that is expected.
+
+## Google Maps data tips
+
+- Google Maps only renders the place panel when the browser pane is visible. Take a screenshot after navigating to force a render, then read the page.
+- Price appears as aria-label `Między X zł a Y zł` or as `X–Y zł za osobę`.
+- Shared lists (`maps.app.goo.gl/...`): the getlist response is in `d[0][8]`. Each item `x` has: `x[2]` name, `x[3]` note, `x[1][4]` address, `x[1][5][2]`/`[3]` lat/lng, `x[1][6][1]` CID.
+- Nominatim: at most 1 request/s, and send a User-Agent.
