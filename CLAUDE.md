@@ -34,15 +34,19 @@ Hash routes: `#/map` `#/list` `#/random` `#/add` `#/settings` `#/place/<id>`.
 
 ## Data rules (important)
 
-- `public/data/places.json` is the single source of truth (`version`, `categories`, `places`). The app writes to it through the GitHub contents API with a PAT stored on the device. Use a 2-space indent and a trailing newline.
+- `public/data/places.json` is the single source of truth (`version`, `categories`, `places`). Use a 2-space indent and a trailing newline.
 - Current category ids: `asian, italian, burgers, georgian, cafes, bars, other, dates, activities, outdoor`. Check the file for the current list.
 - Each category has a `kind` (`food` | `activity`), which the date combo uses. New categories must set it.
 - Place id = `slug(name)` + `-` + 4 random lowercase alphanumeric chars. `status` defaults to `"want"`, `visits` = `[]`, `addedAt` is an ISO timestamp.
 - `googleUrl` = `https://maps.google.com/?cid=` + decimal CID. The CID is the second hex part of a `0x…:0x…` feature id, converted with `BigInt.asUintN(64, BigInt(...))`.
 - `price` = 1|2|3|4 per person. Take the midpoint of Google's range: <40 zł → 1, <80 → 2, <150 → 3, otherwise 4. Omit the key when unknown and never write `null`.
-- Coordinates must be inside the Warsaw metro bbox: south 51.98, west 20.40, north 52.55, east 21.36 (`src/lib/geo.ts` `BBOX`; `scripts/import-takeout.mjs` has a copy). Keep both in sync.
+- Coordinates must be inside the Warsaw metro bbox: south 51.98, west 20.40, north 52.55, east 21.36 (`src/lib/geo.ts` `BBOX`; `scripts/import-takeout.mjs` and `scripts/apply-change.mjs` have copies). Keep all three in sync.
 - `district` = Warsaw dzielnica.
 - Check for duplicates by name and `googleUrl` before adding.
+
+## Write path (issues → Action)
+
+The app never holds a token. Adding/editing opens a prefilled GitHub issue titled `[randomka] ...` whose body has one ```` ```randomka-change ```` JSON block (`{v:1, by, ops:[...]}`; ops: `add-place`, `update-place`, `delete-place`, `rate`, `set-categories`, `set-modes`). `.github/workflows/apply-change.yml` runs `scripts/apply-change.mjs` (strict validation, `applyChange(file, change, {trusted})`), commits `public/data/places.json` as github-actions[bot], dispatches `deploy.yml`, then comments and closes the issue. `add-place` and `rate` are applied for anyone; other ops need author_association OWNER/MEMBER/COLLABORATOR or the `approved` label (mixed issues are all-or-nothing). Rejections close the issue as not planned. Issue content is untrusted: never interpolate it into shell.
 
 ## i18n
 

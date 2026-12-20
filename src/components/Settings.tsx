@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { allPlaces, categories, commit, data, navigate, reload, settings, shakeEnabled, showToast, weatherDefault } from '../state';
 import { requestShakePermission, shakeSupported } from '../lib/shake';
-import { getLogin, isConfigured } from '../data/github';
+import { clearPending, pendingCount } from '../data/pending';
 import type { Category, Setting } from '../types';
 import { settingOf } from '../lib/weather';
 import { t, lang, setLang, type Lang } from '../i18n';
@@ -14,33 +14,6 @@ const slugify = (s: string) =>
 export function Settings() {
   const cur = settings.value;
   const [f, setF] = useState(cur);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const connected = isConfigured(cur) && !!cur.login;
-
-  async function test() {
-    setBusy(true);
-    setMsg(null);
-    const next = { ...f, owner: f.owner.trim(), repo: f.repo.trim(), branch: f.branch.trim() || 'main', token: f.token.trim() };
-    try {
-      const login = await getLogin(next);
-      settings.value = { ...next, login };
-      setF({ ...next, login });
-      setMsg({ ok: true, text: s_.connected(login) });
-      reload(true);
-    } catch (e) {
-      setMsg({ ok: false, text: (e as Error).message });
-    }
-    setBusy(false);
-  }
-  function disconnect() {
-    const n = { ...cur, token: '', login: '' };
-    settings.value = n;
-    setF(n);
-    setMsg(null);
-  }
-
-  const edit = isConfigured(cur);
   const [newName, setNewName] = useState('');
   const [newEmoji, setNewEmoji] = useState('📍');
   const [newKind, setNewKind] = useState<'food' | 'activity'>('food');
@@ -86,12 +59,6 @@ export function Settings() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  const field = (k: 'owner' | 'repo' | 'branch' | 'token', label: string, type: 'text' | 'password' = 'text') => (
-    <label class="field"><span class="field-label">{label}</span>
-      <input type={type as 'text'} autocomplete="off" autocapitalize="off" value={f[k]} onInput={(e) => setF({ ...f, [k]: (e.target as HTMLInputElement).value })} />
-    </label>
-  );
-
   return (
     <div class="scroll form">
       <div class="page-head"><button class="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate('#/map')} aria-label={t.aria.back}>←</button><h2 class="page-title">{s_.title}</h2></div>
@@ -124,61 +91,51 @@ export function Settings() {
       </section>
 
       <section class="card pad">
-        <h3>{s_.github}</h3>
-        {connected && <div class="hint ok">{s_.connected(cur.login)}</div>}
-        {field('owner', s_.owner)}
-        {field('repo', s_.repo)}
-        {field('branch', s_.branch)}
-        {field('token', s_.token, 'password')}
-        <small class="muted">{s_.tokenHelp}</small>
-        <a class="link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">{s_.createToken} ↗</a>
-        {msg && <div class={'hint ' + (msg.ok ? 'ok' : 'err')}>{msg.text}</div>}
-        <div class="btn-row">
-          <button class="btn primary" disabled={busy || !f.token || !f.owner || !f.repo} onClick={test}>{busy ? s_.testing : s_.test}</button>
-          {cur.token && <button class="btn ghost" onClick={disconnect}>{s_.disconnect}</button>}
-        </div>
-      </section>
-
-      <section class="card pad">
         <h3>{s_.categories}</h3>
-        {!edit && <div class="hint">{t.readOnlyHint}</div>}
+        <small class="muted">{s_.categoriesHelp}</small>
         {categories.value.map((c) => {
           const used = allPlaces.value.some((p) => p.category === c.id);
           return (
             <div class="cat-row" key={c.id}>
-              <input class="emoji-in" value={c.emoji} disabled={!edit} maxLength={4} onChange={(e) => upCat(c.id, { emoji: (e.target as HTMLInputElement).value || '📍' })} />
-              <input class="name-in" value={c.name} disabled={!edit} onChange={(e) => upCat(c.id, { name: (e.target as HTMLInputElement).value.trim() || c.name })} />
-              <select class="kind-in" value={c.kind ?? 'activity'} disabled={!edit} aria-label={s_.kind} onChange={(e) => upCat(c.id, { kind: (e.target as HTMLSelectElement).value as 'food' | 'activity' })}>
+              <input class="emoji-in" value={c.emoji} maxLength={4} onChange={(e) => upCat(c.id, { emoji: (e.target as HTMLInputElement).value || '📍' })} />
+              <input class="name-in" value={c.name} onChange={(e) => upCat(c.id, { name: (e.target as HTMLInputElement).value.trim() || c.name })} />
+              <select class="kind-in" value={c.kind ?? 'activity'} aria-label={s_.kind} onChange={(e) => upCat(c.id, { kind: (e.target as HTMLSelectElement).value as 'food' | 'activity' })}>
                 <option value="food">{s_.kindFood}</option>
                 <option value="activity">{s_.kindActivity}</option>
               </select>
-              <select class="setting-in" value={c.setting ?? ''} disabled={!edit} aria-label={s_.setting} onChange={(e) => upCat(c.id, { setting: ((e.target as HTMLSelectElement).value || undefined) as Setting | undefined })}>
+              <select class="setting-in" value={c.setting ?? ''} aria-label={s_.setting} onChange={(e) => upCat(c.id, { setting: ((e.target as HTMLSelectElement).value || undefined) as Setting | undefined })}>
                 <option value="">↺ {({ indoor: s_.settingIndoor, outdoor: s_.settingOutdoor, both: s_.settingBoth })[settingOf({ category: c.id } as any, categories.value)]}</option>
                 <option value="indoor">{s_.settingIndoor}</option>
                 <option value="outdoor">{s_.settingOutdoor}</option>
                 <option value="both">{s_.settingBoth}</option>
               </select>
-              <select class="color-in" value={c.color} disabled={!edit} style={{ background: c.color }} onChange={(e) => upCat(c.id, { color: (e.target as HTMLSelectElement).value })}>
+              <select class="color-in" value={c.color} style={{ background: c.color }} onChange={(e) => upCat(c.id, { color: (e.target as HTMLSelectElement).value })}>
                 {PALETTE.map((p) => <option key={p} value={p} style={{ background: p }}>{p}</option>)}
                 {!PALETTE.includes(c.color) && <option value={c.color}>{c.color}</option>}
               </select>
-              <button class="icon-btn" disabled={!edit || used} title={used ? s_.deleteBlocked : t.place.delete} onClick={() => delCat(c)}>🗑</button>
+              <button class="icon-btn" disabled={used} title={used ? s_.deleteBlocked : t.place.delete} onClick={() => delCat(c)}>🗑</button>
             </div>
           );
         })}
         <div class="cat-add">
-          <input class="emoji-in" value={newEmoji} disabled={!edit} maxLength={4} aria-label="emoji" onInput={(e) => setNewEmoji((e.target as HTMLInputElement).value)} />
-          <input class="name-in" value={newName} disabled={!edit} placeholder={s_.categoryName} onInput={(e) => setNewName((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') addCat(); }} />
-          <select class="kind-in" value={newKind} disabled={!edit} aria-label={s_.kind} onChange={(e) => setNewKind((e.target as HTMLSelectElement).value as 'food' | 'activity')}>
+          <input class="emoji-in" value={newEmoji} maxLength={4} aria-label="emoji" onInput={(e) => setNewEmoji((e.target as HTMLInputElement).value)} />
+          <input class="name-in" value={newName} placeholder={s_.categoryName} onInput={(e) => setNewName((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') addCat(); }} />
+          <select class="kind-in" value={newKind} aria-label={s_.kind} onChange={(e) => setNewKind((e.target as HTMLSelectElement).value as 'food' | 'activity')}>
             <option value="food">{s_.kindFood}</option>
             <option value="activity">{s_.kindActivity}</option>
           </select>
         </div>
-        <button class="btn" disabled={!edit || !newName.trim()} onClick={addCat}>＋ {s_.addCategory}</button>
+        <button class="btn" disabled={!newName.trim()} onClick={addCat}>＋ {s_.addCategory}</button>
       </section>
 
       <section class="card pad">
         <h3>{s_.data}</h3>
+        {pendingCount.value > 0 && (
+          <>
+            <div class="hint">{s_.pending(pendingCount.value)}</div>
+            <button class="btn ghost" onClick={() => { clearPending(); reload(true); }}>{s_.clearPending}</button>
+          </>
+        )}
         <div class="btn-row">
           <button class="btn" onClick={exportJson}>{s_.export}</button>
           <button class="btn" onClick={() => reload()}>{s_.reload}</button>

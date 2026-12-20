@@ -1,8 +1,8 @@
 import type { PersonRating, Place, Settings } from '../types';
 
-/** Who is rating: GitHub login when connected, otherwise the free name from Settings. */
-export function raterName(s: Pick<Settings, 'login' | 'name'>): string {
-  return (s.login || s.name || '').trim();
+/** Who is rating: the display name from Settings. */
+export function raterName(s: Pick<Settings, 'name'>): string {
+  return (s.name || '').trim();
 }
 
 export function ratingEntries(p: Place): [string, PersonRating][] {

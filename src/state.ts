@@ -2,7 +2,9 @@ import { computed, effect, signal } from '@preact/signals';
 import type { Category, Filters, Mode, Place, PlacesFile, Settings, UserLocation } from './types';
 import { loadSettings, saveSettings } from './data/settings';
 import { loadPlaces } from './data/load';
-import { isConfigured, mutatePlaces } from './data/github';
+import { addPending } from './data/pending';
+import { openChangeIssue } from './data/issue';
+import { diffToOps } from './lib/changes';
 import { applyFilters, defaultFilters } from './lib/filter';
 import { t } from './i18n';
 
@@ -44,35 +46,23 @@ function saveLocalModes(v: Mode[]) {
     /* storage unavailable */
   }
 }
-/** Device-local fallback, used when places.json has no `modes` key (or no PAT to write it). */
+/** Device-local fallback, used when places.json has no `modes` key . */
 const localModes = signal<Mode[]>(loadLocalModes());
 /** Shared modes from places.json, falling back to the local ones. */
 export const modes = computed<Mode[]>(() => data.value?.modes ?? localModes.value);
 
-/** Save the whole modes list: to places.json when writable, otherwise to this device only. */
+/**
+ * Save the whole modes list. If places.json already has a shared `modes` key, the change goes
+ * through an issue (set-modes); otherwise it stays on this device only.
+ */
 export async function saveModes(next: Mode[], action: string): Promise<boolean> {
-  if (!isConfigured(settings.value) || !data.value) {
+  if (!data.value?.modes) {
     localModes.value = next;
     saveLocalModes(next);
     return true;
   }
-  const ok = await commit(action, (f) => ({ ...f, modes: next }));
-  if (ok) {
-    localModes.value = [];
-    saveLocalModes([]);
-  }
-  return ok;
+  return commit(action, (f) => ({ ...f, modes: next }));
 }
-
-// One-time migration of device-local modes into the shared file (needs a PAT).
-let migrationTried = false;
-effect(() => {
-  const d = data.value;
-  const local = localModes.value;
-  if (!d || d.modes !== undefined || !local.length || migrationTried || !isConfigured(settings.value)) return;
-  migrationTried = true;
-  void saveModes(local, 'migrate modes');
-});
 
 /** Random-pick history (device-local, newest first). */
 const HISTORY_KEY = 'randomka.history.v1';
@@ -123,7 +113,6 @@ effect(() => {
   }
 });
 
-export const canEdit = computed(() => isConfigured(settings.value));
 export const categories = computed<Category[]>(() => data.value?.categories ?? []);
 export const allPlaces = computed<Place[]>(() => data.value?.places ?? []);
 export const filteredPlaces = computed(() =>
@@ -143,10 +132,10 @@ export const allDistricts = computed(() =>
 effect(() => saveSettings(settings.value));
 
 let toastTimer: number | undefined;
-export function showToast(msg: string, kind: 'ok' | 'err' = 'ok') {
+export function showToast(msg: string, kind: 'ok' | 'err' = 'ok', ms = 3200) {
   toast.value = { msg, kind };
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => (toast.value = null), 3200);
+  toastTimer = window.setTimeout(() => (toast.value = null), ms);
 }
 
 export function navigate(hash: string) {
@@ -166,30 +155,30 @@ export async function reload(silent = false) {
 }
 
 /**
- * Optimistic update: apply `fn` locally right away, push to GitHub, revert on failure.
+ * Optimistic update: apply `fn` locally right away, turn the difference into change ops and open a
+ * prefilled GitHub issue; a GitHub Action validates it and commits places.json. The ops are kept
+ * as pending (re-applied on every load) until the deployed file reflects them.
+ * Must be called synchronously from a user gesture so the browser allows the new tab.
  */
 export async function commit(
   message: string,
   fn: (f: PlacesFile) => PlacesFile,
   okMsg?: string,
 ): Promise<boolean> {
-  const s = settings.value;
-  if (!isConfigured(s) || !data.value) {
-    showToast(t.readOnlyHint, 'err');
-    return false;
-  }
   const before = data.value;
-  data.value = fn(structuredClone(before));
-  try {
-    data.value = await mutatePlaces(s, message, fn);
-    if (okMsg) showToast(okMsg);
-    return true;
-  } catch (e) {
-    console.error(e);
+  if (!before) return false;
+  const after = fn(structuredClone(before));
+  const ops = diffToOps(before, after);
+  if (!ops.length) return true;
+  data.value = after;
+  if (!openChangeIssue(message, settings.value.name.trim(), ops, t.toast.pasteBody)) {
     data.value = before;
     showToast(t.toast.failed, 'err');
     return false;
   }
+  addPending(ops);
+  showToast(okMsg ?? t.toast.submitted, 'ok', 8000);
+  return true;
 }
 
 export function updatePlace(id: string, patch: Partial<Place>, action: string) {

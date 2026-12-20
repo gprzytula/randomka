@@ -1,0 +1,82 @@
+name: Apply change from issue
+
+# Issues titled "[randomka] ..." carry a `randomka-change` block that is validated by
+# scripts/apply-change.mjs and committed to public/data/places.json.
+# Issue content is untrusted: it is only read from the event file, never interpolated
+# into shell commands.
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: apply-change
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: startsWith(github.event.issue.title, '[randomka] ')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate and apply change
+        id: apply
+        run: node scripts/apply-change.mjs
+
+      - name: Commit and push
+        id: push
+        if: steps.apply.outputs.status == 'applied'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/places.json
+          git commit -F "${{ steps.apply.outputs.commit_file }}"
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase origin main
+          done
+          echo "push failed after retries" >&2
+          exit 1
+
+      - name: Trigger deploy
+        if: steps.push.outcome == 'success'
+        run: gh workflow run deploy.yml --ref main
+
+      - name: Comment and close (applied)
+        if: steps.push.outcome == 'success'
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body-file "${{ steps.apply.outputs.message_file }}"
+          gh issue close "$ISSUE_NUMBER" --reason completed
+
+      - name: Comment and close (no change)
+        if: steps.apply.outputs.status == 'nochange'
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body-file "${{ steps.apply.outputs.message_file }}"
+          gh issue close "$ISSUE_NUMBER" --reason "not planned"
+
+      - name: Comment and close (rejected)
+        if: steps.apply.outputs.status == 'rejected'
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body-file "${{ steps.apply.outputs.message_file }}"
+          gh issue close "$ISSUE_NUMBER" --reason "not planned"
+
+      - name: Comment (needs approval)
+        if: steps.apply.outputs.status == 'needs-approval'
+        run: gh issue comment "$ISSUE_NUMBER" --body-file "${{ steps.apply.outputs.message_file }}"

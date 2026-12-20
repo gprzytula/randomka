@@ -49,7 +49,7 @@ export interface Place {
   seasons?: Season[];
   /** OSM opening_hours syntax, e.g. "Mo-Fr 08:00-20:00; Sa,Su 10:00-18:00". */
   hours?: string;
-  /** Per-person ratings keyed by GitHub login (or free name). */
+  /** Per-person ratings keyed by the rater's display name. */
   ratings?: Record<string, PersonRating>;
   visits: string[];
   addedAt: string;
@@ -86,12 +86,7 @@ export interface UserLocation {
 }
 
 export interface Settings {
-  owner: string;
-  repo: string;
-  branch: string;
-  token: string;
-  login: string;
-  /** Free display name used for ratings when not connected to GitHub. */
+  /** Display name: used for ratings and as the issue author tag. */
   name: string;
 }
 

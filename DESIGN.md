@@ -14,7 +14,7 @@ summer/winter activities). Installed on Android; hosted for free on GitHub Pages
 | Platform | Android Chrome, installable PWA | Android supports the Web Share Target API |
 | Hosting | GitHub Pages, public repo | Free. The list is allowed to be public |
 | Data source of truth | `public/data/places.json` in the repo | Shared by everyone, versioned, no backend |
-| Editing | The app commits to the repo through the GitHub REST API, using a fine-grained PAT stored on the device | Free, and multi-user (each person uses their own token as a repo collaborator) |
+| Editing | The app opens a prefilled GitHub issue; a GitHub Action validates it and commits `places.json` | Free, no secrets on the device; anyone with a GitHub account can propose changes |
 | Map | MapLibre GL JS + OpenFreeMap tiles (`https://tiles.openfreemap.org/styles/liberty` light, `/styles/dark` dark) | Free, no API key, no usage limits |
 | Geocoding in the app | Nominatim (OSM) from the browser, which allows CORS | Free, no key |
 | One-time import | Node script: Google Takeout CSVs → Google Places API Text Search (New) if a key is set, otherwise Nominatim | About 100 places stays within the free monthly cap. A key is optional |
@@ -86,9 +86,10 @@ src/
   types.ts              interfaces above
   state.ts              signals: data, filters, selectedPlaceId, userLocation, settings, modes (localStorage)
   data/
-    load.ts             loadPlaces(): GitHub API if a token is set (fresh), otherwise fetch BASE_URL+'data/places.json'
-    github.ts           getFile(), putFile(), mutatePlaces(fn) with retry on 409 conflict
-    settings.ts         localStorage: { owner, repo, branch, token, login }
+    load.ts             loadPlaces(): fetch BASE_URL+'data/places.json' (no-cache), then re-apply pending ops
+    issue.ts, repo.ts   build the prefilled issue URL (title `[randomka] …`, one `randomka-change` block); repo constants
+    pending.ts          localStorage `randomka.pending.v1`: submitted ops re-applied until the deployed file reflects them (max 3 days)
+    settings.ts         localStorage: { name } (old token/owner/repo fields are dropped on load)
   lib/
     filter.ts           applyFilters(places, filters, userLocation) → sorted list
     random.ts           weightedPick(places, userLocation, excludeIds) → Place
@@ -104,7 +105,7 @@ src/
     RandomView.tsx      big "Surprise me" button, slot animation, result card, Reroll, "Date combo" toggle
     PlaceSheet.tsx      bottom sheet: details, nav buttons, status, rating, notes, tags, "Visited today", Delete
     AddPlace.tsx        add flow (manual or from share target)
-    Settings.tsx        GitHub connection, categories editor, export JSON
+    Settings.tsx        display name, categories editor, pending changes, export JSON
     TabBar.tsx          Map | List | Random | Add
 ```
 
@@ -112,17 +113,17 @@ src/
 Hash routes: `#/map` (default), `#/list`, `#/random`, `#/add`, `#/settings`, `#/place/<id>`.
 Filters are shared by Map, List and Random.
 
-### 4.2 Loading and saving (GitHub)
-- Settings: `owner`, `repo`, `branch` (default `main`), `token` (fine-grained PAT with **Contents: read & write** on this repo only).
-  On save, call `GET /user` to validate the token and store `login`.
-- Read: if a token is set → `GET /repos/{o}/{r}/contents/public/data/places.json?ref={branch}`
-  (base64 → UTF-8 via TextDecoder). Otherwise → `fetch(BASE_URL + 'data/places.json', {cache:'no-cache'})`.
-- Write: `mutatePlaces(fn)`: GET the file (content + sha) → `next = fn(current)` → PUT with sha and
-  message `"<action>: <place name>"` (e.g. `"rate: Hala Koszyki"`). On 409/422 sha mismatch, retry up to 3×.
-  UTF-8 → base64 via TextEncoder. JSON stringified with 2-space indent and a trailing newline (readable diffs).
-- Optimistic UI: update the in-memory state immediately. On failure, revert and show a toast.
-- No token → read-only. Edit controls are disabled and show the hint "Connect GitHub in Settings to edit".
-- Pushing a commit redeploys Pages (about 1 min). The app does not wait for that, because it reads through the API.
+### 4.2 Loading and saving (GitHub issues)
+- Read: `fetch(BASE_URL + 'data/places.json', {cache:'no-cache'})`, then pending ops are re-applied on top.
+- Write: `commit(message, fn)` applies `fn` optimistically, `diffToOps(before, after)` turns the change into ops
+  (`add-place`, `update-place`, `delete-place`, `rate`, `set-categories`, `set-modes`) and the app opens
+  `issues/new?title=[randomka] …&body=…` (body: one description line + one `randomka-change` JSON block).
+  If the URL exceeds ~7000 chars the body goes to the clipboard and the form asks the user to paste it.
+- The user needs a GitHub account and must press "Submit new issue". An Action validates the issue and commits
+  `places.json`; edits, deletes and category changes from non-collaborators wait for maintainer approval.
+- Pending ops live in localStorage (`randomka.pending.v1`) and are dropped once the loaded file reflects them or after 3 days.
+  Settings shows a count with a "clear pending" button.
+- Modes: device-local unless `places.json` already has a `modes` key (then `set-modes` via issue).
 
 ### 4.3 Filtering and sorting
 Filters: `text` (name/notes/address/tags, case- and diacritic-insensitive, `normalize('NFD')`),
@@ -182,7 +183,7 @@ Add screen:
    (display name + district). Tapping one sets lat/lng/address/district.
    Fallback "📍 Pick on map": a small map where tapping sets the location.
 3. A Google link field (prefilled from the share).
-4. Save → `mutatePlaces(add)` → navigate to the place.
+4. Save → `commit(add)` → navigate to the place.
 Duplicate guard: warn if the same `googleUrl`, or the same normalized name within 150 m, already exists.
 
 Nominatim: `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=pl&bounded=1&viewbox={west},{north},{east},{south}&q=...`.
@@ -197,7 +198,7 @@ Rating: 5 tappable stars (tap the current star again to clear).
 Price: 4 segments "zł" … "zł zł zł zł" (aria-label = level name; tap the active one to clear), saved through the same `updatePlace` path as rating (`price: …` commit). Price also shows as "zł zł" in the PlaceCard and Random result meta lines when set.
 "✅ Visited today" → prepends today's date to `visits` and sets status `visited` if it was `want`.
 Notes textarea (saves on blur, debounced), tags chip editor, visits list, Delete (confirm dialog).
-Each change is one `mutatePlaces` call.
+Each change is one `commit` call (one issue).
 
 ### 4.8 Map
 - Places come from a GeoJSON source `places` (properties `id`, `category`, `emoji`, `color`, `nope`) with `cluster: true`, `clusterRadius: 45`, `clusterMaxZoom: 15`. Filter/data changes call `setData`; nothing is recreated. The source and layers are re-added on `style.load` (light/dark switch).
@@ -208,8 +209,8 @@ Each change is one `mutatePlaces` call.
 - A geolocate button (MapLibre `GeolocateControl`).
 
 ### 4.9 Settings
-- GitHub connection form, with a "Test connection" button and a link to the fine-grained token creation page.
-- Categories editor: add/rename/emoji/color/delete (delete is blocked while places use it). Saved via `mutatePlaces`.
+- Display name (used for ratings and `addedBy`) and a pending-changes count with a clear button.
+- Categories editor: add/rename/emoji/color/delete (delete is blocked while places use it). Saved through `commit` (an issue).
 - "Export JSON" (download the current file) and "Reload data".
 - Show the app version (build time injected via `define`).
 

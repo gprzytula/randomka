@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type * as maplibregl from 'maplibre-gl';
 import { loadMaplibre, currentStyle, type ML } from '../lib/maplibre';
 import type { Place } from '../types';
-import { allPlaces, allTags, canEdit, categories, commit, navigate, settings, sharePrefill, showToast } from '../state';
+import { allPlaces, allTags, categories, commit, navigate, settings, sharePrefill, showToast } from '../state';
 import { search, reverseDistrict, type Candidate } from '../lib/nominatim';
 import { CENTER, MAX_BOUNDS, haversineKm, inWarsaw } from '../lib/geo';
 import { norm } from '../lib/filter';
@@ -45,7 +45,6 @@ function PickMap({ onPick, point }: { onPick: (lat: number, lng: number) => void
 
 export function AddPlace() {
   const share = useRef(sharePrefill.value).current;
-  const edit = canEdit.value;
   const cats = categories.value;
   const [name, setName] = useState(share?.name ?? '');
   const [category, setCategory] = useState(cats[0]?.id ?? '');
@@ -128,7 +127,7 @@ export function AddPlace() {
       ...(loc.district ? { district: loc.district } : {}),
       ...(googleUrl.trim() ? { googleUrl: googleUrl.trim() } : {}),
       status: 'want', visits: [], addedAt: new Date().toISOString(),
-      ...(settings.value.login ? { addedBy: settings.value.login } : {}),
+      ...(settings.value.name.trim() ? { addedBy: settings.value.name.trim() } : {}),
     };
     const ok = await commit(`add: ${place.name}`, (f) => ({ ...f, places: [...f.places, place] }), t.toast.added);
     setSaving(false);
@@ -140,7 +139,6 @@ export function AddPlace() {
   return (
     <div class="scroll form">
       <h2 class="page-title">{t.add.title}</h2>
-      {!edit && <div class="hint">{t.readOnlyHint}</div>}
       {share && <div class="hint ok">{t.add.fromShare}{share.lat !== undefined ? ` · ${t.add.coordsFromLink}` : ''}</div>}
 
       <label class="field"><span class="field-label">{t.add.name}</span>
@@ -196,7 +194,7 @@ export function AddPlace() {
           </div>
         </div>
       )}
-      <button class="btn primary block" disabled={!edit || saving} onClick={() => save()}>{saving ? t.add.saving : t.add.save}</button>
+      <button class="btn primary block" disabled={saving} onClick={() => save()}>{saving ? t.add.saving : t.add.save}</button>
     </div>
   );
 }
