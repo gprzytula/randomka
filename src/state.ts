@@ -4,6 +4,7 @@ import { loadSettings, saveSettings } from './data/settings';
 import { loadPlaces } from './data/load';
 import { addPending } from './data/pending';
 import { openChangeIssue } from './data/issue';
+import { newRef } from './lib/issueMatch';
 import { diffToOps } from './lib/changes';
 import { applyFilters, defaultFilters } from './lib/filter';
 import { t } from './i18n';
@@ -171,12 +172,13 @@ export async function commit(
   const ops = diffToOps(before, after);
   if (!ops.length) return true;
   data.value = after;
-  if (!openChangeIssue(message, settings.value.name.trim(), ops, t.toast.pasteBody)) {
+  const ref = newRef();
+  if (!openChangeIssue(message, settings.value.name.trim(), ops, t.toast.pasteBody, ref)) {
     data.value = before;
     showToast(t.toast.failed, 'err');
     return false;
   }
-  addPending(ops);
+  addPending(ops, ref, message);
   showToast(okMsg ?? t.toast.submitted, 'ok', 8000);
   return true;
 }

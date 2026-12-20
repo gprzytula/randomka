@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { allPlaces, categories, commit, data, navigate, reload, settings, shakeEnabled, showToast, weatherDefault } from '../state';
+import { Notices } from './Notices';
 import { requestShakePermission, shakeSupported } from '../lib/shake';
 import { clearPending, pendingCount } from '../data/pending';
 import type { Category, Setting } from '../types';
@@ -130,6 +131,7 @@ export function Settings() {
 
       <section class="card pad">
         <h3>{s_.data}</h3>
+        <Notices />
         {pendingCount.value > 0 && (
           <>
             <div class="hint">{s_.pending(pendingCount.value)}</div>

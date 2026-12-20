@@ -8,6 +8,8 @@ const MAX_AGE_MS = 3 * 24 * 3600 * 1000;
 interface Entry {
   op: Op;
   at: number;
+  ref?: string;
+  summary?: string;
 }
 
 function read(): Entry[] {
@@ -31,9 +33,27 @@ function write(list: Entry[]) {
 /** Number of submitted changes that have not shown up in places.json yet. */
 export const pendingCount = signal<number>(read().length);
 
-export function addPending(ops: Op[]) {
+export function addPending(ops: Op[], ref?: string, summary?: string) {
   const at = Date.now();
-  write([...read(), ...ops.map((op) => ({ op, at }))]);
+  write([...read(), ...ops.map((op) => ({ op, at, ...(ref ? { ref, summary } : {}) }))]);
+}
+
+/** Distinct refs of pending entries (old entries without a ref are never checked). */
+export function pendingRefs(): { ref: string; summary: string }[] {
+  const m = new Map<string, string>();
+  for (const e of read()) if (e.ref && !m.has(e.ref)) m.set(e.ref, e.summary ?? '');
+  return [...m].map(([ref, summary]) => ({ ref, summary }));
+}
+export function oldestPendingAt(): number | null {
+  const ts = read().filter((e) => e.ref).map((e) => e.at);
+  return ts.length ? Math.min(...ts) : null;
+}
+export function newestPendingAt(): number | null {
+  const ts = read().filter((e) => e.ref).map((e) => e.at);
+  return ts.length ? Math.max(...ts) : null;
+}
+export function removePendingRef(ref: string) {
+  write(read().filter((e) => e.ref !== ref));
 }
 
 export function clearPending() {

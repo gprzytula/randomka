@@ -350,8 +350,10 @@ function opSetModes(file, op) {
  */
 export function applyChange(file, change, { trusted = false, now } = {}) {
   if (!isObj(change)) fail('The change must be a JSON object.');
-  checkKeys(change, ['v', 'by', 'ops'], 'change');
+  checkKeys(change, ['v', 'by', 'ref', 'ops'], 'change');
   if (change.v !== 1) fail('Unsupported change version (expected "v": 1).');
+  // `ref` is an opaque client-side id so the app can find its issue again; it is not stored.
+  if (change.ref !== undefined && !/^[a-z0-9]{6,16}$/.test(String(change.ref))) fail('"ref" must be 6-16 lowercase letters or digits.');
   let by = '';
   if (change.by !== undefined && change.by !== '') by = str(change.by, 'by', 40);
   if (!Array.isArray(change.ops) || !change.ops.length) fail('"ops" must be a non-empty array.');

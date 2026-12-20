@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { allPlaces, data, loadError, navigate, reload, route, selectedPlaceId, sharePrefill, toast } from './state';
+import { allPlaces, data, loadError, navigate, reload, route, selectedPlaceId, sharePrefill, showToast, toast } from './state';
 import { parseShare } from './lib/share';
 import { t } from './i18n';
 import { TopBar } from './components/TopBar';
@@ -11,6 +11,8 @@ import { PlaceSheet } from './components/PlaceSheet';
 import { AddPlace } from './components/AddPlace';
 import { Settings } from './components/Settings';
 import { Stats } from './components/Stats';
+import { Notices } from './components/Notices';
+import { startIssueWatcher } from './data/issueStatus';
 
 type Tab = 'map' | 'list' | 'random' | 'add' | 'settings' | 'stats';
 
@@ -40,6 +42,10 @@ export function App() {
 
   useEffect(() => {
     reload(true);
+    startIssueWatcher(() => {
+      reload(true);
+      showToast(t.issue.rejectedToast, 'err', 9000);
+    });
   }, []);
 
   const showBar = bgTab === 'map' || bgTab === 'list' || bgTab === 'random';
@@ -47,6 +53,7 @@ export function App() {
 
   return (
     <div class="app">
+      {bgTab !== 'settings' && <Notices />}
       {showBar && <TopBar />}
       <main class="main">
         {!data.value && !loadError.value && <div class="center-msg">{t.loading}</div>}

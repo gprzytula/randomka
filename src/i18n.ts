@@ -241,6 +241,14 @@ export const pl = {
     totalVisits: (n: number) => `${n} ${plural(n, 'wizyta', 'wizyty', 'wizyt')}`,
     lastVisit: (d: string) => `ostatnio ${d}`,
   },
+  issue: {
+    rejected: 'Zgłoszenie odrzucone',
+    rejectedToast: 'Jedna ze zgłoszonych zmian została odrzucona — szczegóły u góry.',
+    noReason: 'bez podanego powodu',
+    open: 'Otwórz zgłoszenie',
+    dismiss: 'Zamknij',
+    awaiting: 'czeka na zatwierdzenie opiekuna',
+  },
   toast: {
     saved: 'Zapisano',
     failed: 'Nie udało się otworzyć GitHuba, zmiana cofnięta',
@@ -455,6 +463,14 @@ export const en: Dict = {
     none: 'Nothing to show',
     totalVisits: (n: number) => `${n} visit${n === 1 ? '' : 's'}`,
     lastVisit: (d: string) => `last ${d}`,
+  },
+  issue: {
+    rejected: 'Request rejected',
+    rejectedToast: 'One of your submitted changes was rejected — details at the top.',
+    noReason: 'no reason given',
+    open: 'Open issue',
+    dismiss: 'Dismiss',
+    awaiting: 'waiting for maintainer approval',
   },
   toast: {
     saved: 'Saved',
