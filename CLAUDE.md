@@ -36,6 +36,7 @@ Hash routes: `#/map` `#/list` `#/random` `#/add` `#/settings` `#/place/<id>`.
 
 - `public/data/places.json` is the single source of truth (`version`, `categories`, `places`). The app writes to it through the GitHub contents API with a PAT stored on the device. Use a 2-space indent and a trailing newline.
 - Current category ids: `asian, italian, burgers, georgian, cafes, bars, other, dates, activities, outdoor`. Check the file for the current list.
+- Each category has a `kind` (`food` | `activity`), which the date combo uses. New categories must set it.
 - Place id = `slug(name)` + `-` + 4 random lowercase alphanumeric chars. `status` defaults to `"want"`, `visits` = `[]`, `addedAt` is an ISO timestamp.
 - `googleUrl` = `https://maps.google.com/?cid=` + decimal CID. The CID is the second hex part of a `0x…:0x…` feature id, converted with `BigInt.asUintN(64, BigInt(...))`.
 - `price` = 1|2|3|4 per person. Take the midpoint of Google's range: <40 zł → 1, <80 → 2, <150 → 3, otherwise 4. Omit the key when unknown and never write `null`.

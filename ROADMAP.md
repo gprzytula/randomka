@@ -8,7 +8,7 @@ MVP (map, list, random pick, add flow); GitHub write-back; Android share target;
 
 ## Fixes and tech debt (do first)
 
-- [ ] **Date combo is broken.** `lib/random.ts` treats food as category `restaurants` or tag `food`, but the `restaurants` category no longer exists. Food should be asian/italian/burgers/georgian/cafes/other; the activity should be bars/dates/activities/outdoor. Ideally add a per-category `kind` flag (`food` | `activity`) in `places.json` instead of hard-coded ids.
+- [x] **Date combo is broken.** (Fixed: categories now have a `kind` of `food` or `activity`, and the combo uses it.) `lib/random.ts` treats food as category `restaurants` or tag `food`, but the `restaurants` category no longer exists. Food should be asian/italian/burgers/georgian/cafes/other; the activity should be bars/dates/activities/outdoor. Ideally add a per-category `kind` flag (`food` | `activity`) in `places.json` instead of hard-coded ids.
 - [ ] **Categories editor in Settings** (add/rename/emoji/color/delete; delete blocked while the category is in use). It is in DESIGN §4.9 but not built. Saves through `mutatePlaces`.
 - [ ] **Missing price levels.** About 27 food/bar places have none. Fill them manually or with a retry scrape. Kumo To Yaki needs a manual check because the scrape matched the wrong place.
 - [ ] **WaWa Golf Club has no `googleUrl`** (its CID was redacted in the shared list). Look it up manually.

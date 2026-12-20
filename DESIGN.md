@@ -48,6 +48,7 @@ interface Category {
   name: string;      // "Restaurants"
   emoji: string;     // "🍝"
   color: string;     // hex, used for map pins and chips
+  kind?: 'food' | 'activity'; // used by the date combo; new categories must set it
 }
 
 type Status = 'want' | 'visited' | 'favorite' | 'nope';
@@ -147,8 +148,11 @@ Candidates = currently filtered places, minus `nope`, minus ids already shown in
 
 UI: a ~1.2 s "slot machine" cycling through random candidate names, then the result card
 (name, category, distance, rating, Drive / Open in Maps buttons). "Reroll" excludes the shown ones.
-**Date combo** toggle: pick a food place (category `restaurants`, or tag `food`) + an activity
-(any other category) where `haversine ≤ 1.5 km`. If no pair exists, say so.
+**Date combo** toggle: pick a food place + an activity where `haversine ≤ 1.5 km`.
+A place's kind is its category's `kind` (`food` | `activity`); without it, tag `food` → food, else activity.
+Each side is drawn from the filtered pool if the pool has places of that kind, otherwise from all non-`nope`
+places. So selecting "asian" gives an Asian dinner + any nearby activity, and "dates" gives any food + a date
+spot. Pairs are weighted by `weight(food) * weight(activity)`; Reroll excludes shown places. If no pair exists, say so.
 
 ### 4.5 Links (`lib/links.ts`)
 - Open in Google Maps: `googleUrl` if present, otherwise

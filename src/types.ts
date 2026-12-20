@@ -9,6 +9,8 @@ export interface Category {
   name: string;
   emoji: string;
   color: string;
+  /** Used by the date combo: food side or activity side. */
+  kind?: 'food' | 'activity';
 }
 
 export type Status = 'want' | 'visited' | 'favorite' | 'nope';

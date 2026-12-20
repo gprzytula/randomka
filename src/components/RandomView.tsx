@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Place } from '../types';
-import { categories, filteredPlaces, filters, modes, navigate, userLocation } from '../state';
+import { allPlaces, categories, filteredPlaces, filters, modes, navigate, userLocation } from '../state';
 import { pickCombo, weightedPick } from '../lib/random';
 import { googleDriveLink, googlePlaceLink } from '../lib/links';
 import { distanceTo } from '../lib/filter';
@@ -143,8 +143,12 @@ export function RandomView() {
 
   function draw(): Place[] | null {
     if (combo) {
-      const pair = pickCombo(pool, userLocation.value);
-      return pair ? pair : null;
+      let pair = pickCombo(pool, allPlaces.value, categories.value, userLocation.value, 1.5, seen.current);
+      if (!pair && seen.current.size) {
+        seen.current.clear();
+        pair = pickCombo(pool, allPlaces.value, categories.value, userLocation.value);
+      }
+      return pair;
     }
     let p = weightedPick(pool, userLocation.value, seen.current);
     if (!p && seen.current.size) {

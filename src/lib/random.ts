@@ -1,4 +1,4 @@
-import type { Place, UserLocation } from '../types';
+import type { Category, Place, UserLocation } from '../types';
 import { haversineKm } from './geo';
 
 const STATUS_W = { want: 3, favorite: 2, visited: 1, nope: 0 } as const;
@@ -33,19 +33,37 @@ export function weightedPick(
   return cands[cands.length - 1];
 }
 
-/** Pick a food place and an activity within maxKm of each other. */
+export function kindOf(p: Place, categories: Category[]): 'food' | 'activity' {
+  const k = categories.find((c) => c.id === p.category)?.kind;
+  if (k) return k;
+  return p.tags.includes('food') ? 'food' : 'activity';
+}
+
+/**
+ * Pick a food place and an activity within maxKm of each other.
+ * Each side comes from the pool when the pool has places of that kind, otherwise from all live places.
+ */
 export function pickCombo(
-  places: Place[],
+  pool: Place[],
+  allPlaces: Place[],
+  categories: Category[],
   loc: UserLocation | null,
   maxKm = 1.5,
+  excludeIds: Iterable<string> = [],
 ): [Place, Place] | null {
-  const live = places.filter((p) => p.status !== 'nope');
-  const food = live.filter((p) => p.category === 'restaurants' || p.tags.includes('food'));
-  const acts = live.filter((p) => !food.includes(p));
+  const ex = new Set(excludeIds);
+  const live = (xs: Place[]) => xs.filter((p) => p.status !== 'nope' && !ex.has(p.id));
+  const side = (kind: 'food' | 'activity') => {
+    const inPool = live(pool).filter((p) => kindOf(p, categories) === kind);
+    return inPool.length ? inPool : live(allPlaces).filter((p) => kindOf(p, categories) === kind);
+  };
+  if (!live(pool).length) return null;
+  const food = side('food');
+  const acts = side('activity');
   const pairs: { pair: [Place, Place]; w: number }[] = [];
   for (const f of food)
     for (const a of acts)
-      if (haversineKm(f, a) <= maxKm) pairs.push({ pair: [f, a], w: weightOf(f, loc) * weightOf(a, loc) });
+      if (f.id !== a.id && haversineKm(f, a) <= maxKm) pairs.push({ pair: [f, a], w: weightOf(f, loc) * weightOf(a, loc) });
   if (!pairs.length) return null;
   let r = Math.random() * pairs.reduce((s, x) => s + x.w, 0);
   for (const x of pairs) {

@@ -5,61 +5,71 @@
       "id": "asian",
       "name": "Azjatyckie",
       "emoji": "🍜",
-      "color": "#D7263D"
+      "color": "#D7263D",
+      "kind": "food"
     },
     {
       "id": "italian",
       "name": "Włoskie i pizza",
       "emoji": "🍕",
-      "color": "#2E9E6B"
+      "color": "#2E9E6B",
+      "kind": "food"
     },
     {
       "id": "burgers",
       "name": "Burgery i grill",
       "emoji": "🍔",
-      "color": "#E07B1F"
+      "color": "#E07B1F",
+      "kind": "food"
     },
     {
       "id": "georgian",
       "name": "Gruzińskie i wschodnie",
       "emoji": "🥟",
-      "color": "#7B52C9"
+      "color": "#7B52C9",
+      "kind": "food"
     },
     {
       "id": "cafes",
       "name": "Kawiarnie i słodycze",
       "emoji": "🍰",
-      "color": "#C2338A"
+      "color": "#C2338A",
+      "kind": "food"
     },
     {
       "id": "bars",
       "name": "Bary",
       "emoji": "🍸",
-      "color": "#2B7BB9"
+      "color": "#2B7BB9",
+      "kind": "activity"
     },
     {
       "id": "other",
       "name": "Inne jedzenie",
       "emoji": "🍽️",
-      "color": "#8A6D3B"
+      "color": "#8A6D3B",
+      "kind": "food"
     },
     {
       "id": "dates",
       "name": "Randki",
       "emoji": "💕",
-      "color": "#C2338A"
+      "color": "#C2338A",
+      "kind": "activity"
     },
     {
       "id": "activities",
       "name": "Aktywności",
       "emoji": "🎳",
-      "color": "#2B7BB9"
+      "color": "#2B7BB9",
+      "kind": "activity"
     },
     {
       "id": "outdoor",
       "name": "Na świeżym powietrzu",
       "emoji": "🌳",
-      "color": "#3A8F3A"
+      "color": "#3A8F3A",
+      "kind": "activity"
     }
   ],
   "places": [
