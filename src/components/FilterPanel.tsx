@@ -1,7 +1,7 @@
 import { allDistricts, allTags, categories, filters } from '../state';
-import { DEFAULT_STATUSES, defaultFilters } from '../lib/filter';
-import type { SortKey, Status } from '../types';
-import { priceSymbol } from '../lib/price';
+import { defaultFilters } from '../lib/filter';
+import type { SortKey } from '../types';
+import { priceLabel } from '../lib/price';
 import { t } from '../i18n';
 
 const DIET_TAGS = ['vegan', 'gluten-free'];
@@ -12,7 +12,6 @@ function toggle<T>(arr: T[], v: T): T[] {
 export function FilterPanel({ onClose }: { onClose: () => void }) {
   const f = filters.value;
   const set = (p: Partial<typeof f>) => (filters.value = { ...filters.value, ...p });
-  const statuses: Status[] = ['want', 'visited', 'favorite', 'nope'];
   return (
     <div class="filter-panel">
       <section>
@@ -48,7 +47,7 @@ export function FilterPanel({ onClose }: { onClose: () => void }) {
         <div class="chips">
           {[1, 2, 3, 4].map((n) => (
             <button key={n} class={'chip' + (f.prices.includes(n) ? ' on' : '')} title={t.price.hints[n - 1]} onClick={() => set({ prices: toggle(f.prices, n) })}>
-              {priceSymbol(n)} · {t.price.levels[n - 1]}
+              {priceLabel(n)}
             </button>
           ))}
         </div>
@@ -59,16 +58,6 @@ export function FilterPanel({ onClose }: { onClose: () => void }) {
           <button class={'chip' + (f.openNow ? ' on' : '')} aria-pressed={f.openNow} title={t.filterPanel.openNowHint} onClick={() => set({ openNow: !f.openNow })}>{t.filterPanel.openNow}</button>
         </div>
         <small class="muted">{t.filterPanel.openNowHint}</small>
-      </section>
-      <section>
-        <h3>{t.filterPanel.status}</h3>
-        <div class="chips">
-          {statuses.map((s) => (
-            <button key={s} class={'chip' + (f.statuses.includes(s) ? ' on' : '')} onClick={() => set({ statuses: toggle(f.statuses, s) })}>
-              {t.status[s]}
-            </button>
-          ))}
-        </div>
       </section>
       <section class="grid2">
         <label>
@@ -86,7 +75,7 @@ export function FilterPanel({ onClose }: { onClose: () => void }) {
         </label>
       </section>
       <div class="row-end">
-        <button class="btn ghost" onClick={() => (filters.value = { ...defaultFilters(), text: f.text, sort: f.sort, statuses: [...DEFAULT_STATUSES] })}>{t.filterPanel.reset}</button>
+        <button class="btn ghost" onClick={() => (filters.value = { ...defaultFilters(), text: f.text, sort: f.sort })}>{t.filterPanel.reset}</button>
         <button class="btn primary" onClick={onClose}>{t.filterPanel.done}</button>
       </div>
     </div>

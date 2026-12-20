@@ -111,7 +111,6 @@ function randSuffix() {
 // ---------- place field validators ----------
 
 const SETTINGS = ['indoor', 'outdoor', 'both'];
-const STATUSES = ['want', 'visited', 'favorite', 'nope'];
 const SEASONS = ['summer', 'winter'];
 const GOOGLE_URL = /^https:\/\/maps\.google\.com\/\?cid=\d{1,25}$/;
 const SHORT_GOOGLE_URL = /^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9_-]{4,40}$/;
@@ -137,8 +136,8 @@ const FIELD = {
     if (!PLACE_ID_RE.test(s)) fail('googlePlaceId has invalid characters.');
     return s;
   },
-  status: (v) => oneOf(v, 'status', STATUSES),
   price: (v) => intIn(v, 'price', 1, 4),
+  description: (v) => str(v, 'description', 200),
   notes: (v) => str(v, 'notes', 500, { multiline: true }),
   setting: (v) => oneOf(v, 'setting', SETTINGS),
   seasons: (v) => {
@@ -150,16 +149,16 @@ const FIELD = {
 
 const ADD_KEYS = [
   'id', 'name', 'category', 'tags', 'lat', 'lng', 'address', 'district', 'googleUrl',
-  'googlePlaceId', 'status', 'price', 'notes', 'setting', 'seasons', 'hours',
+  'googlePlaceId', 'status', 'price', 'description', 'notes', 'setting', 'seasons', 'hours',
   'visits', 'addedAt', 'addedBy',
 ];
 const UPDATE_KEYS = [
   'name', 'category', 'tags', 'lat', 'lng', 'address', 'district', 'googleUrl',
-  'googlePlaceId', 'status', 'price', 'notes', 'setting', 'seasons', 'hours', 'rating',
+  'googlePlaceId', 'status', 'price', 'description', 'notes', 'setting', 'seasons', 'hours', 'rating',
 ];
 // Fields that may be removed by `unset` (required ones may not).
 const UNSETTABLE = [
-  'address', 'district', 'googleUrl', 'googlePlaceId', 'price', 'notes', 'setting',
+  'address', 'district', 'googleUrl', 'googlePlaceId', 'price', 'description', 'notes', 'setting',
   'seasons', 'hours', 'rating',
 ];
 
@@ -204,8 +203,8 @@ function opAddPlace(file, op, ctx) {
   for (const k of ['address', 'district']) if (p[k] !== undefined) out[k] = FIELD[k](p[k]);
   if (googleUrl) out.googleUrl = googleUrl;
   if (p.googlePlaceId !== undefined) out.googlePlaceId = FIELD.googlePlaceId(p.googlePlaceId);
-  out.status = p.status !== undefined ? FIELD.status(p.status) : 'want';
-  for (const k of ['price', 'notes', 'setting', 'seasons', 'hours']) if (p[k] !== undefined) out[k] = FIELD[k](p[k]);
+  // `status` is legacy: accepted in old issues but ignored.
+  for (const k of ['price', 'description', 'notes', 'setting', 'seasons', 'hours']) if (p[k] !== undefined) out[k] = FIELD[k](p[k]);
   out.visits = [];
   out.addedAt = ctx.now;
   if (ctx.by) out.addedBy = ctx.by;
@@ -243,6 +242,7 @@ function opUpdatePlace(file, op) {
     } else if (k === 'lat') next.lat = coord(v, 'lat', BBOX.south, BBOX.north);
     else if (k === 'lng') next.lng = coord(v, 'lng', BBOX.west, BBOX.east);
     else if (k === 'rating') next.rating = intIn(v, 'rating', 1, 5);
+    else if (k === 'status') { /* legacy, ignored */ }
     else next[k] = FIELD[k](v);
   }
   for (const k of unset) delete next[k];

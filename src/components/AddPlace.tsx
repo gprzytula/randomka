@@ -27,7 +27,10 @@ function PickMap({ onPick, point }: { onPick: (lat: number, lng: number) => void
         container: el.current, style: currentStyle(),
         center: point ? [point.lng, point.lat] : CENTER, zoom: point ? 15 : 11, maxBounds: MAX_BOUNDS,
         attributionControl: { compact: true },
+        dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0,
       });
+      m.touchZoomRotate.disableRotation();
+      m.keyboard.disableRotation();
       m.on('click', (e) => onPick(e.lngLat.lat, e.lngLat.lng));
       map.current = m;
       setMl(lib);
@@ -47,6 +50,7 @@ export function AddPlace() {
   const share = useRef(sharePrefill.value).current;
   const cats = categories.value;
   const [name, setName] = useState(share?.name ?? '');
+  const [description, setDescription] = useState('');
   const [category, setCategory] = useState(cats[0]?.id ?? '');
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
@@ -126,7 +130,8 @@ export function AddPlace() {
       ...(loc.address ? { address: loc.address } : {}),
       ...(loc.district ? { district: loc.district } : {}),
       ...(googleUrl.trim() ? { googleUrl: googleUrl.trim() } : {}),
-      status: 'want', visits: [], addedAt: new Date().toISOString(),
+      ...(description.trim() ? { description: description.trim() } : {}),
+      visits: [], addedAt: new Date().toISOString(),
       ...(settings.value.name.trim() ? { addedBy: settings.value.name.trim() } : {}),
     };
     const ok = await commit(`add: ${place.name}`, (f) => ({ ...f, places: [...f.places, place] }), t.toast.added);
@@ -179,6 +184,10 @@ export function AddPlace() {
           <div class="selected-loc">✔ {t.add.selected}: {loc.address ?? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}`}{loc.district ? ` · ${loc.district}` : ''}</div>
         )}
       </div>
+
+      <label class="field"><span class="field-label">{t.place.description}</span>
+        <input value={description} maxLength={200} placeholder={t.place.descriptionPlaceholder} onInput={(e) => setDescription((e.target as HTMLInputElement).value)} />
+      </label>
 
       <label class="field"><span class="field-label">{t.add.googleLink}</span>
         <input type="url" inputMode="url" value={googleUrl} placeholder="https://maps.app.goo.gl/…" onInput={(e) => setGoogleUrl((e.target as HTMLInputElement).value)} />

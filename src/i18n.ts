@@ -66,7 +66,6 @@ export const pl = {
   filterPanel: {
     categories: 'Kategorie',
     tags: 'Tagi',
-    status: 'Status',
     price: 'Cena',
     district: 'Dzielnica',
     allDistricts: 'Wszystkie dzielnice',
@@ -93,7 +92,6 @@ export const pl = {
     recent: 'Ostatnio dodane',
     lastVisited: 'Ostatnio odwiedzone',
   },
-  status: { want: 'Do odwiedzenia', visited: 'Odwiedzone', favorite: 'Ulubione', nope: 'Nie, dzięki' },
   random: {
     title: 'Gdzie dziś?',
     subtitle: 'Niech los zdecyduje, dokąd teraz.',
@@ -139,6 +137,8 @@ export const pl = {
     transit: 'Komunikacją',
     openMaps: 'Otwórz w Mapach',
     rating: 'Ocena',
+    description: 'Opis',
+    descriptionPlaceholder: 'Krótki opis miejsca…',
     notes: 'Notatki',
     notesPlaceholder: 'Dodaj notatkę…',
     tags: 'Tagi',
@@ -289,7 +289,6 @@ export const en: Dict = {
   filterPanel: {
     categories: 'Categories',
     tags: 'Tags',
-    status: 'Status',
     price: 'Price',
     district: 'District',
     allDistricts: 'All districts',
@@ -316,7 +315,6 @@ export const en: Dict = {
     recent: 'Recently added',
     lastVisited: 'Last visited',
   },
-  status: { want: 'Want to go', visited: 'Visited', favorite: 'Favorite', nope: 'Nope' },
   random: {
     title: 'Feeling lucky?',
     subtitle: 'Let fate choose where to go next.',
@@ -362,6 +360,8 @@ export const en: Dict = {
     transit: 'Transit',
     openMaps: 'Open in Maps',
     rating: 'Rating',
+    description: 'Description',
+    descriptionPlaceholder: 'A short blurb about the place…',
     notes: 'Notes',
     notesPlaceholder: 'Add a note…',
     tags: 'Tags',

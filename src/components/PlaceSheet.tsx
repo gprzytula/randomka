@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Place, Season, Setting, Status } from '../types';
+import type { Place, Season, Setting } from '../types';
 import { allTags, categories, commit, navigate, settings, showToast, updatePlace, userLocation } from '../state';
 import { isOpenNow, parseOpeningHours } from '../lib/openingHours';
 import { averageRating, ratingEntries, raterName, withRating } from '../lib/ratings';
@@ -7,7 +7,7 @@ import { settingOf } from '../lib/weather';
 import { googleDriveLink, googlePlaceLink, googleWalkLink, jakdojadeLink } from '../lib/links';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
-import { priceSymbol } from '../lib/price';
+import { priceLabel } from '../lib/price';
 import { t, formatDate } from '../i18n';
 
 const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in local tz
@@ -51,6 +51,12 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
   const cat = categories.value.find((c) => c.id === place.category);
   const km = distanceTo(place, userLocation.value);
   const [notes, setNotes] = useState(place.notes ?? '');
+  const [desc, setDesc] = useState(place.description ?? '');
+  const saveDesc = () => {
+    const v = desc.trim();
+    if ((place.description ?? '') === v) return;
+    updatePlace(place.id, { description: v || undefined }, 'description');
+  };
   const [tagInput, setTagInput] = useState('');
   const saveTimer = useRef<number | undefined>(undefined);
   const dirty = useRef(false);
@@ -90,7 +96,6 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
   notesRef.current = saveNotes;
   useEffect(() => () => notesRef.current(), []);
 
-  const setStatus = (s: Status) => updatePlace(place.id, { status: s }, 'status');
   const setRating = (n: number) =>
     updatePlace(place.id, { rating: (place.rating === n ? undefined : n) as Place['rating'] }, 'rate');
   const setPrice = (n: number) =>
@@ -99,10 +104,7 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
     const d = today();
     updatePlace(
       place.id,
-      {
-        visits: [d, ...place.visits.filter((v) => v !== d)],
-        status: place.status === 'want' ? 'visited' : place.status,
-      },
+      { visits: [d, ...place.visits.filter((v) => v !== d)] },
       'visit',
     ).then((ok) => ok && showToast(t.toast.visited));
   };
@@ -132,6 +134,7 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
             {km !== null && <span>{t.place.away(formatKm(km))}</span>}
           </div>
           {place.address && <div class="card-meta">{place.address}</div>}
+          {place.description && <div class="sheet-desc muted">{place.description}</div>}
         </div>
       </header>
 
@@ -143,14 +146,6 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
       </div>
 
 
-      <div class="seg" role="radiogroup">
-        {(['want', 'visited', 'favorite', 'nope'] as Status[]).map((s) => (
-          <button key={s} role="radio" aria-checked={place.status === s} data-s={s} class={place.status === s ? 'on' : ''} onClick={() => setStatus(s)}>
-            {t.status[s]}
-          </button>
-        ))}
-      </div>
-
       <div class="field-label">{t.place.rating}</div>
       <div class="stars">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -161,8 +156,8 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
       <div class="field-label">{t.price.label}</div>
       <div class="price-seg" role="group" aria-label={t.price.label}>
         {[1, 2, 3, 4].map((n) => (
-          <button key={n} class={place.price === n ? 'on' : ''} aria-pressed={place.price === n} aria-label={t.price.levels[n - 1]} title={`${t.price.levels[n - 1]} (${t.price.hints[n - 1]})`} onClick={() => setPrice(n)}>
-            {priceSymbol(n)}
+          <button key={n} class={place.price === n ? 'on' : ''} aria-pressed={place.price === n} aria-label={`${t.price.levels[n - 1]} (${priceLabel(n)})`} title={t.price.levels[n - 1]} onClick={() => setPrice(n)}>
+            {priceLabel(n)}
           </button>
         ))}
       </div>
@@ -232,6 +227,17 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
       </div>
 
       <button class="btn block" onClick={visitedToday}>{t.place.visitedToday}</button>
+
+      <div class="field-label">{t.place.description}</div>
+      <input
+        value={desc}
+        maxLength={200}
+        placeholder={t.place.descriptionPlaceholder}
+        aria-label={t.place.description}
+        onInput={(e) => setDesc((e.target as HTMLInputElement).value)}
+        onBlur={saveDesc}
+        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+      />
 
       <div class="field-label">{t.place.notes}</div>
       <textarea

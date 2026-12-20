@@ -25,8 +25,6 @@ export interface PersonRating {
   note?: string;
 }
 
-export type Status = 'want' | 'visited' | 'favorite' | 'nope';
-
 export interface Place {
   id: string;
   name: string;
@@ -38,10 +36,13 @@ export interface Place {
   district?: string;
   googleUrl?: string;
   googlePlaceId?: string;
-  status: Status;
+  /** Legacy, ignored. */
+  status?: string;
   rating?: 1 | 2 | 3 | 4 | 5;
   /** Price per person: 1 <40 zł, 2 40–80, 3 80–150, 4 150+. */
   price?: 1 | 2 | 3 | 4;
+  /** Short blurb about the place (max 200 chars). */
+  description?: string;
   notes?: string;
   /** Per-place override of the category's indoor/outdoor setting. */
   setting?: Setting;
@@ -65,7 +66,6 @@ export interface Filters {
   /** Dietary tags (AND), e.g. vegan, gluten-free. */
   diet: string[];
   prices: number[];
-  statuses: Status[];
   district: string;
   /** Only places known to be open right now (needs `hours`). */
   openNow: boolean;

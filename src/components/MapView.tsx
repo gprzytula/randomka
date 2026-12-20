@@ -27,7 +27,6 @@ function toGeoJSON(places: Place[], cats: Category[]) {
           category: p.category,
           emoji: cat?.emoji ?? '📍',
           color: cat?.color ?? '#888',
-          nope: p.status === 'nope',
         },
       };
     }),
@@ -62,7 +61,14 @@ export function MapView({ active }: { active: boolean }) {
         zoom: 12,
         maxBounds: MAX_BOUNDS,
         attributionControl: { compact: true },
+        // always north-up: no rotate/tilt gestures
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+        maxPitch: 0,
       });
+      m.touchZoomRotate.disableRotation();
+      m.keyboard.disableRotation();
       const geo = new lib.GeolocateControl({
         positionOptions: { enableHighAccuracy: true },
         trackUserLocation: false,
@@ -130,7 +136,7 @@ export function MapView({ active }: { active: boolean }) {
           if (markers.current.has(id)) continue;
           const pr = f.properties;
           const d = document.createElement('button');
-          d.className = 'map-pin' + (pr.nope === true || pr.nope === 'true' ? ' nope' : '') + (id === selectedRef.current ? ' sel' : '');
+          d.className = 'map-pin' + "" + (id === selectedRef.current ? ' sel' : '');
           d.style.setProperty('--c', pr.color);
           d.textContent = pr.emoji;
           d.setAttribute('aria-label', pr.name ?? id);

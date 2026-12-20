@@ -3,7 +3,7 @@ import type { Place } from '../types';
 import { formatDate, locale, t } from '../i18n';
 
 const s_ = t.stats;
-const isVisited = (p: Place) => p.visits.length > 0 || p.status === 'visited' || p.status === 'favorite';
+const isVisited = (p: Place) => p.visits.length > 0;
 const lastVisit = (p: Place) => [...p.visits].sort().pop() ?? '';
 
 function PlaceRows({ items, sub }: { items: Place[]; sub: (p: Place) => string }) {
@@ -26,7 +26,7 @@ function PlaceRows({ items, sub }: { items: Place[]; sub: (p: Place) => string }
 }
 
 export function Stats() {
-  const places = allPlaces.value.filter((p) => p.status !== 'nope');
+  const places = allPlaces.value;
 
   const perCat = categories.value
     .map((c) => {
@@ -49,7 +49,7 @@ export function Stats() {
   const totalVisits = places.reduce((n, p) => n + p.visits.length, 0);
 
   const never = places
-    .filter((p) => p.visits.length === 0 && p.status !== 'visited' && p.status !== 'favorite')
+    .filter((p) => p.visits.length === 0)
     .sort((a, b) => a.addedAt.localeCompare(b.addedAt))
     .slice(0, 10);
   const longAgo = places

@@ -30,6 +30,27 @@
       "kind": "food"
     },
     {
+      "id": "polish",
+      "name": "Kuchnia polska",
+      "emoji": "🥔",
+      "color": "#9C4A1A",
+      "kind": "food"
+    },
+    {
+      "id": "seafood",
+      "name": "Ryby i owoce morza",
+      "emoji": "🦐",
+      "color": "#0F7B8A",
+      "kind": "food"
+    },
+    {
+      "id": "world",
+      "name": "Kuchnia świata",
+      "emoji": "🌍",
+      "color": "#D9A404",
+      "kind": "food"
+    },
+    {
       "id": "cafes",
       "name": "Kawiarnie i słodycze",
       "emoji": "🍰",
@@ -44,24 +65,34 @@
       "kind": "activity"
     },
     {
-      "id": "other",
-      "name": "Inne jedzenie",
-      "emoji": "🍽️",
-      "color": "#8A6D3B",
-      "kind": "food"
+      "id": "games",
+      "name": "Gry i rozrywka",
+      "emoji": "🎮",
+      "color": "#6A4C93",
+      "kind": "activity",
+      "setting": "indoor"
+    },
+    {
+      "id": "sport",
+      "name": "Sport i ruch",
+      "emoji": "🏃",
+      "color": "#E4572E",
+      "kind": "activity",
+      "setting": "both"
+    },
+    {
+      "id": "wellness",
+      "name": "Spa i relaks",
+      "emoji": "🧖",
+      "color": "#4FB0C6",
+      "kind": "activity",
+      "setting": "indoor"
     },
     {
       "id": "dates",
       "name": "Randki",
       "emoji": "💕",
-      "color": "#C2338A",
-      "kind": "activity"
-    },
-    {
-      "id": "activities",
-      "name": "Aktywności",
-      "emoji": "🎳",
-      "color": "#2B7BB9",
+      "color": "#E0457B",
       "kind": "activity"
     },
     {
@@ -76,7 +107,7 @@
     {
       "id": "oliana-m66i",
       "name": "Oliana",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish",
         "outside-warsaw"
@@ -85,6 +116,7 @@
       "lng": 20.699204,
       "address": "Mazowiecka 93, 05-825 Książenice",
       "district": "Książenice",
+      "description": "Polska restauracja w Książenicach, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=14015338772533842832",
       "status": "want",
       "visits": [],
@@ -101,6 +133,7 @@
       "lng": 21.022577,
       "address": "Puławska 34, 02-512 Warszawa",
       "district": "Mokotów",
+      "description": "Burgerownia na Mokotowie z klasycznymi, sycącymi burgerami.",
       "googleUrl": "https://maps.google.com/?cid=10206551244426422335",
       "status": "want",
       "price": 2,
@@ -119,6 +152,7 @@
       "lng": 21.021101,
       "address": "Pl. Unii Lubelskiej 1, 00-566 Warszawa",
       "district": "Śródmieście",
+      "description": "Japońska restauracja z sushi w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=1417383391220209832",
       "status": "want",
       "price": 2,
@@ -136,6 +170,7 @@
       "lng": 21.022003,
       "address": "Puławska 17, 02-515 Warszawa",
       "district": "Mokotów",
+      "description": "Tajska restauracja na Mokotowie, z daniami kuchni tajskiej.",
       "googleUrl": "https://maps.google.com/?cid=4318826008295145237",
       "status": "want",
       "price": 2,
@@ -153,6 +188,7 @@
       "lng": 20.99176,
       "address": "Racjonalizacji 7, 02-673 Warszawa",
       "district": "Mokotów",
+      "description": "Pizzeria na Mokotowie serwująca pizzę.",
       "googleUrl": "https://maps.google.com/?cid=13809709704212687691",
       "status": "want",
       "price": 2,
@@ -170,6 +206,7 @@
       "lng": 21.049718,
       "address": "Aleja Zieleniecka 6/8, 03-727 Warszawa",
       "district": "Praga-Południe",
+      "description": "Uzbecka restauracja z grillem halal na Pradze-Południe.",
       "googleUrl": "https://maps.google.com/?cid=5188401294893851041",
       "status": "want",
       "price": 2,
@@ -187,6 +224,7 @@
       "lng": 21.011229,
       "address": "Złota 11, 00-019 Warszawa",
       "district": "Śródmieście",
+      "description": "Koreańskie jedzenie w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=12627797970906828604",
       "status": "want",
       "price": 2,
@@ -205,6 +243,7 @@
       "lng": 21.019091,
       "address": "Krucza 16/22, 00-562 Warszawa",
       "district": "Śródmieście",
+      "description": "Restauracja sushi w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=3869805339627122295",
       "status": "want",
       "price": 3,
@@ -222,6 +261,7 @@
       "lng": 21.017752,
       "address": "ul. Mokotowska 19 WEJŚCIE od, Marszałkowska, 00-560 Warszawa",
       "district": "Śródmieście",
+      "description": "Pijalnia ziół i herbat w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=508805683758935538",
       "status": "want",
       "visits": [],
@@ -239,6 +279,7 @@
       "lng": 21.011089,
       "address": "Nowomiejska 10, 00-271 Warszawa",
       "district": "Śródmieście",
+      "description": "Herbaciarnia i kawiarnia w Śródmieściu z herbatami i kawą.",
       "googleUrl": "https://maps.google.com/?cid=13872249445464357637",
       "status": "want",
       "visits": [],
@@ -255,6 +296,7 @@
       "lng": 20.983701,
       "address": "Prosta 69E, 00-838 Warszawa",
       "district": "Wola",
+      "description": "Chińska restauracja z makaronami na Woli.",
       "googleUrl": "https://maps.google.com/?cid=10607612969371185294",
       "status": "want",
       "price": 2,
@@ -273,6 +315,7 @@
       "lng": 20.961719,
       "address": "Drawska 29A/lok. 89, 02-202 Warszawa",
       "district": "Ochota",
+      "description": "Restauracja z chińskim hotpotem i ramenem w Ochocie.",
       "googleUrl": "https://maps.google.com/?cid=17997315447384146787",
       "status": "want",
       "price": 3,
@@ -282,7 +325,7 @@
     {
       "id": "panska-85-pdg0",
       "name": "Pańska 85",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish"
       ],
@@ -290,6 +333,7 @@
       "lng": 20.990387,
       "address": "Pańska 85, 00-834 Warszawa",
       "district": "Wola",
+      "description": "Polska restauracja na Woli, przy ulicy Pańskiej.",
       "googleUrl": "https://maps.google.com/?cid=7684424085089191249",
       "status": "want",
       "visits": [],
@@ -306,6 +350,7 @@
       "lng": 20.991724,
       "address": "Al. Jana Pawła II 52/54, 00-152 Warszawa",
       "district": "Śródmieście",
+      "description": "Tajska restauracja w Śródmieściu z klasycznymi daniami z Tajlandii.",
       "googleUrl": "https://maps.google.com/?cid=7269812311950245890",
       "status": "want",
       "price": 2,
@@ -323,6 +368,7 @@
       "lng": 20.991812,
       "address": "Al. Jana Pawła II 43A/lok. 25, 01-008 Warszawa",
       "district": "Wola",
+      "description": "Tajski street food na Woli, z kuchnią uliczną z Tajlandii.",
       "googleUrl": "https://maps.google.com/?cid=14666531921170733349",
       "status": "want",
       "price": 2,
@@ -332,7 +378,7 @@
     {
       "id": "shuk-mezze-bar-ii7t",
       "name": "SHUK mezze & bar",
-      "category": "other",
+      "category": "world",
       "tags": [
         "middle-eastern"
       ],
@@ -340,6 +386,7 @@
       "lng": 20.973444,
       "address": "Grójecka 107, 02-101 Warszawa",
       "district": "Ochota",
+      "description": "Bliskowschodni bar z mezze w Ochocie.",
       "googleUrl": "https://maps.google.com/?cid=7039950151829998941",
       "status": "want",
       "price": 2,
@@ -357,6 +404,7 @@
       "lng": 21.012495,
       "address": "Hoża 54, 00-682 Warszawa",
       "district": "Śródmieście",
+      "description": "Kawiarnia w Śródmieściu z ciastami i słodkimi przekąskami.",
       "googleUrl": "https://maps.google.com/?cid=15323667734353936294",
       "status": "want",
       "price": 1,
@@ -374,6 +422,7 @@
       "lng": 21.213035,
       "address": "Walcownicza 7, 04-921 Warszawa",
       "district": "Wawer",
+      "description": "Gruzińska restauracja na Wawrze.",
       "googleUrl": "https://maps.google.com/?cid=8451800797576705541",
       "status": "want",
       "price": 2,
@@ -392,6 +441,7 @@
       "lng": 21.012448,
       "address": "Marszałkowska 87, 00-683 Warszawa",
       "district": "Śródmieście",
+      "description": "Tajwańskie bistro z piekarnią i bubble tea w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=3093158293910962221",
       "status": "want",
       "price": 2,
@@ -411,6 +461,7 @@
       "lng": 21.01985,
       "address": "Oboźna 9, 00-332 Warszawa",
       "district": "Śródmieście",
+      "description": "Hotpot, ramen i chińskie dania w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=17888426176312177297",
       "status": "want",
       "price": 2,
@@ -429,6 +480,7 @@
       "lng": 21.012988,
       "address": "Marszałkowska 85, 00-683 Warszawa",
       "district": "Śródmieście",
+      "description": "Ramenownia w Śródmieściu z japońskimi zupami ramen.",
       "googleUrl": "https://maps.google.com/?cid=14100543868191142457",
       "status": "want",
       "price": 2,
@@ -447,6 +499,7 @@
       "lng": 20.987202,
       "address": "Wronia 10, 00-840 Warszawa",
       "district": "Wola",
+      "description": "Ramen i kuchnia japońska na Woli.",
       "googleUrl": "https://maps.google.com/?cid=15452448085254060636",
       "status": "want",
       "price": 2,
@@ -464,6 +517,7 @@
       "lng": 21.009292,
       "address": "Nowogrodzka 44, 00-695 Warszawa",
       "district": "Śródmieście",
+      "description": "Japoński lokal typu izakaya w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=6166710997045817558",
       "status": "want",
       "visits": [],
@@ -480,6 +534,7 @@
       "lng": 21.015738,
       "address": "Hoża 40, 00-516 Warszawa",
       "district": "Śródmieście",
+      "description": "Bar BBQ w Śródmieściu z grillowanym mięsem.",
       "googleUrl": "https://maps.google.com/?cid=12839562447715711019",
       "status": "want",
       "price": 2,
@@ -489,7 +544,7 @@
     {
       "id": "mileo-express-5wi5",
       "name": "Mileo Express",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish"
       ],
@@ -497,6 +552,7 @@
       "lng": 20.987007,
       "address": "Al. Solidarności 153, 00-877 Warszawa",
       "district": "Wola",
+      "description": "Polskie dania na Woli w formule express.",
       "googleUrl": "https://maps.google.com/?cid=22293747058520320",
       "status": "want",
       "visits": [],
@@ -513,6 +569,7 @@
       "lng": 20.997752,
       "address": "Mordechaja Anielewicza 2, 00-157 Warszawa",
       "district": "Śródmieście",
+      "description": "Kawiarnia w Śródmieściu z kawą.",
       "googleUrl": "https://maps.google.com/?cid=12917193593432574919",
       "status": "want",
       "price": 1,
@@ -532,6 +589,7 @@
       "lng": 21.041895,
       "address": "Smoleńska 94, 03-546 Warszawa",
       "district": "Targówek",
+      "description": "Japońska restauracja z sushi i ramenem na Targówku.",
       "googleUrl": "https://maps.google.com/?cid=16633012390833177673",
       "status": "want",
       "price": 2,
@@ -549,6 +607,7 @@
       "lng": 21.017631,
       "address": "Krucza 23/m44, 00-521 Warszawa",
       "district": "Śródmieście",
+      "description": "Japońska restauracja w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=8076270629987996088",
       "status": "want",
       "price": 2,
@@ -566,6 +625,7 @@
       "lng": 21.016412,
       "address": "Nowogrodzka 10, 00-511 Warszawa",
       "district": "Śródmieście",
+      "description": "Winiarnia i bar winny w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=9527280852215543868",
       "status": "want",
       "price": 3,
@@ -575,7 +635,7 @@
     {
       "id": "smazalnia-ryb-u-stasia-lym4",
       "name": "Smażalnia Ryb „U Stasia”",
-      "category": "other",
+      "category": "seafood",
       "tags": [
         "polish",
         "seafood",
@@ -585,6 +645,7 @@
       "lng": 20.6133,
       "address": "Radziejowicka 37, 05-825 Mościska",
       "district": "Mościska",
+      "description": "Smażalnia ryb w Mościskach, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=13845466551815199467",
       "status": "want",
       "price": 2,
@@ -603,6 +664,7 @@
       "lng": 21.011406,
       "address": "Złota 6, 00-019 Warszawa",
       "district": "Śródmieście",
+      "description": "Wietnamska miska pho i bubble tea w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=8147399794853271796",
       "status": "want",
       "price": 2,
@@ -620,6 +682,7 @@
       "lng": 21.018287,
       "address": "Nowy Świat 64, 00-357 Warszawa",
       "district": "Śródmieście",
+      "description": "Czekoladziarnia w Śródmieściu z czekoladkami i deserami.",
       "googleUrl": "https://maps.google.com/?cid=2516364190936787322",
       "status": "want",
       "price": 1,
@@ -637,6 +700,7 @@
       "lng": 21.067181,
       "address": "Międzynarodowa 42, 03-922 Warszawa",
       "district": "Praga-Południe",
+      "description": "Koreańskie jedzenie na Pradze-Południe.",
       "googleUrl": "https://maps.google.com/?cid=14431372775327008549",
       "status": "want",
       "price": 2,
@@ -654,6 +718,7 @@
       "lng": 20.980278,
       "address": "Górczewska 62/64, 01-401 Warszawa",
       "district": "Wola",
+      "description": "Koreańska restauracja na Woli.",
       "googleUrl": "https://maps.google.com/?cid=7552907466574838905",
       "status": "want",
       "price": 2,
@@ -663,7 +728,7 @@
     {
       "id": "senor-lucas-0ruj",
       "name": "Señor Lucas",
-      "category": "other",
+      "category": "world",
       "tags": [
         "mexican",
         "outside-warsaw"
@@ -672,6 +737,7 @@
       "lng": 21.036298,
       "address": "Pionierów 11/13, 05-540 Zalesie Górne",
       "district": "Zalesie Górne",
+      "description": "Meksykańska restauracja w Zalesiu Górnym, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=10750512583407864485",
       "status": "want",
       "price": 2,
@@ -689,6 +755,7 @@
       "lng": 21.011948,
       "address": "Piękna 54/2A, 00-672 Warszawa",
       "district": "Śródmieście",
+      "description": "Restauracja z udon i kuchnią japońską w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=1605300585507513065",
       "status": "want",
       "price": 2,
@@ -706,6 +773,7 @@
       "lng": 20.9876,
       "address": "BioBazar, Fabryka Norblina, Żelazna 51/53, Warszawa",
       "district": "Wola",
+      "description": "Kawiarnia na Woli, działająca w BioBazarze w Fabryce Norblina.",
       "status": "want",
       "notes": "Moved from Hoża 51 to BioBazar at Fabryka Norblina (Thu–Sat)",
       "price": 1,
@@ -723,6 +791,7 @@
       "lng": 20.908539,
       "address": "Aleksandra Prystora 4/lok. U8, 02-497 Warszawa",
       "district": "Ursus",
+      "description": "Grill i bar BBQ na Ursusie.",
       "googleUrl": "https://maps.google.com/?cid=6686928555242575031",
       "status": "want",
       "price": 2,
@@ -732,7 +801,7 @@
     {
       "id": "restauracja-winogrono-p1ej",
       "name": "Restauracja Winogrono",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish",
         "outside-warsaw"
@@ -741,6 +810,7 @@
       "lng": 20.637374,
       "address": "Mieszka I 1, 05-825 Grodzisk Mazowiecki",
       "district": "Grodzisk Mazowiecki",
+      "description": "Polska restauracja w Grodzisku Mazowieckim, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=13666513641467684961",
       "status": "want",
       "price": 3,
@@ -750,7 +820,7 @@
     {
       "id": "restauracja-blue-63-2a4c",
       "name": "Restauracja Blue 63",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish",
         "outside-warsaw"
@@ -759,6 +829,7 @@
       "lng": 20.638823,
       "address": "Nadarzyńska 63A, 05-825 Grodzisk Mazowiecki",
       "district": "Grodzisk Mazowiecki",
+      "description": "Restauracja z polską kuchnią w Grodzisku Mazowieckim, poza granicami Warszawy.",
       "googleUrl": "https://maps.google.com/?cid=13360757565275377429",
       "status": "want",
       "price": 3,
@@ -776,6 +847,7 @@
       "lng": 21.053737,
       "address": "03-936 Warszawa, Zwycięzców, Dal Toggi",
       "district": "Praga-Południe",
+      "description": "Koreańskie dania w dzielnicy Praga-Południe.",
       "googleUrl": "https://maps.google.com/?cid=4097435195601410475",
       "status": "want",
       "price": 2,
@@ -785,7 +857,7 @@
     {
       "id": "bar-pacyfik-xeyz",
       "name": "Bar Pacyfik",
-      "category": "other",
+      "category": "seafood",
       "tags": [
         "seafood"
       ],
@@ -793,6 +865,7 @@
       "lng": 21.007818,
       "address": "Hoża 61, 00-681 Warszawa",
       "district": "Śródmieście",
+      "description": "Bar z owocami morza w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=2854738445699253059",
       "status": "want",
       "price": 2,
@@ -811,6 +884,7 @@
       "lng": 21.031094,
       "address": "Stefana Okrzei 8, 03-710 Warszawa",
       "district": "Praga-Północ",
+      "description": "Mięsny grill z winem na Pradze-Północ.",
       "googleUrl": "https://maps.google.com/?cid=14231708676232737188",
       "status": "want",
       "price": 3,
@@ -829,6 +903,7 @@
       "lng": 21.012991,
       "address": "Polna 54, 00-644 Warszawa",
       "district": "Śródmieście",
+      "description": "Onigiri i japońskie przekąski w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=1429485498788792230",
       "status": "want",
       "price": 1,
@@ -846,6 +921,7 @@
       "lng": 21.016021,
       "address": "plac Konstytucji 1, 00-647 Warszawa",
       "district": "Śródmieście",
+      "description": "Gruzińska restauracja w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=6399909911236116633",
       "status": "want",
       "visits": [],
@@ -862,6 +938,7 @@
       "lng": 21.004046,
       "address": "Garażowa 7/U2, 02-651 Warszawa",
       "district": "Mokotów",
+      "description": "Chińska jadłodajnia z makaronami na Mokotowie.",
       "googleUrl": "https://maps.google.com/?cid=16939862770583246987",
       "status": "want",
       "price": 1,
@@ -879,6 +956,7 @@
       "lng": 21.011725,
       "address": "Żurawia 45, 00-680 Warszawa",
       "district": "Śródmieście",
+      "description": "Bar z makaronami w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=11694879534933385515",
       "status": "want",
       "price": 2,
@@ -896,6 +974,7 @@
       "lng": 20.975984,
       "address": "Siedmiogrodzka 1A, 01-204 Warszawa",
       "district": "Wola",
+      "description": "Chińskie przekąski i dania na Woli.",
       "googleUrl": "https://maps.google.com/?cid=13147120705415128692",
       "status": "want",
       "price": 2,
@@ -913,6 +992,7 @@
       "lng": 20.882159,
       "address": "Herbu Oksza 24, 02-495 Warszawa",
       "district": "Ursus",
+      "description": "Włoska restauracja z pizzą na Ursusie.",
       "googleUrl": "https://maps.google.com/?cid=16224310137671000637",
       "status": "want",
       "price": 3,
@@ -930,6 +1010,7 @@
       "lng": 21.031329,
       "address": "Belwederska 17, 00-761 Warszawa",
       "district": "Mokotów",
+      "description": "Włoski street food na Mokotowie.",
       "googleUrl": "https://maps.google.com/?cid=11628748331247359551",
       "status": "want",
       "price": 2,
@@ -939,7 +1020,7 @@
     {
       "id": "las-lokalna-atrakcja-stolicy-mgjg",
       "name": "LAS - Lokalna Atrakcja Stolicy",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish"
       ],
@@ -947,6 +1028,7 @@
       "lng": 21.032087,
       "address": "Solec 44, 00-394 Warszawa",
       "district": "Śródmieście",
+      "description": "Polska restauracja w Śródmieściu, z tradycyjnymi daniami.",
       "status": "want",
       "price": 3,
       "visits": [],
@@ -963,6 +1045,7 @@
       "lng": 21.031293,
       "address": "Leona Kruczkowskiego (wejście), Solec, Warszawa",
       "district": "Śródmieście",
+      "description": "Makaronowa restauracja w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=3333777733170886388",
       "status": "want",
       "price": 2,
@@ -980,6 +1063,7 @@
       "lng": 21.032841,
       "address": "Solec 38, 00-394 Warszawa",
       "district": "Śródmieście",
+      "description": "Bar koktajlowy w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=16221465488133200869",
       "status": "want",
       "price": 2,
@@ -997,6 +1081,7 @@
       "lng": 21.021322,
       "address": "Puławska 16, 02-512 Warszawa",
       "district": "Mokotów",
+      "description": "Mięsna restauracja z bbq na Mokotowie.",
       "googleUrl": "https://maps.google.com/?cid=15868392088806131622",
       "status": "want",
       "visits": [],
@@ -1014,6 +1099,7 @@
       "lng": 20.975526,
       "address": "Giełdowa 5, 01-211 Warszawa",
       "district": "Wola",
+      "description": "Ramenownia na Woli z japońskimi zupami ramen.",
       "googleUrl": "https://maps.google.com/?cid=17302001183308669819",
       "status": "want",
       "price": 2,
@@ -1032,6 +1118,7 @@
       "lng": 21.018455,
       "address": "Marszałkowska 27/35, 00-554 Warszawa",
       "district": "Śródmieście",
+      "description": "Koreański smażony kurczak w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=16310596849144590321",
       "status": "want",
       "price": 2,
@@ -1049,6 +1136,7 @@
       "lng": 20.976726,
       "address": "Giełdowa 1, 01-211 Warszawa",
       "district": "Wola",
+      "description": "Makaronowy lokal na Woli.",
       "googleUrl": "https://maps.google.com/?cid=546723203596879888",
       "status": "want",
       "price": 3,
@@ -1067,6 +1155,7 @@
       "lng": 21.019545,
       "address": "Nowy Świat 32, 00-373 Warszawa",
       "district": "Śródmieście",
+      "description": "Bar koktajlowy z whisky w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=17602804330035409311",
       "status": "want",
       "price": 2,
@@ -1084,6 +1173,7 @@
       "lng": 21.017273,
       "address": "Puławska 378, 02-845 Warszawa",
       "district": "Ursynów",
+      "description": "Lokal BBQ na Ursynowie.",
       "googleUrl": "https://maps.google.com/?cid=1751547916287284331",
       "status": "want",
       "price": 3,
@@ -1101,6 +1191,7 @@
       "lng": 21.017334,
       "address": "Puławska 406, 02-684 Warszawa",
       "district": "Ursynów",
+      "description": "Bar BBQ na Ursynowie.",
       "googleUrl": "https://maps.google.com/?cid=17487758338288068642",
       "status": "want",
       "price": 2,
@@ -1119,6 +1210,7 @@
       "lng": 21.015648,
       "address": "Krucza 51, 00-022 Warszawa",
       "district": "Śródmieście",
+      "description": "Lokal z onigiri w Śródmieściu, z kuchnią japońską.",
       "googleUrl": "https://maps.google.com/?cid=13290339430735087137",
       "status": "want",
       "price": 1,
@@ -1136,6 +1228,7 @@
       "lng": 21.013885,
       "address": "Zgoda 3/lu6, 00-018 Warszawa",
       "district": "Śródmieście",
+      "description": "Japońska restauracja w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=16435743463671907106",
       "status": "want",
       "price": 2,
@@ -1153,6 +1246,7 @@
       "lng": 21.01583,
       "address": "Księdza Ignacego Jana Skorupki 5, 00-546 Warszawa",
       "district": "Śródmieście",
+      "description": "Japońskie dania w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=8487225412582576270",
       "status": "want",
       "price": 1,
@@ -1170,6 +1264,7 @@
       "lng": 20.991035,
       "address": "Chłodna 2/18, 00-891 Warszawa",
       "district": "Wola",
+      "description": "Japońska restauracja na Woli.",
       "googleUrl": "https://maps.google.com/?cid=4111431202541099615",
       "status": "want",
       "price": 2,
@@ -1188,6 +1283,7 @@
       "lng": 20.883899,
       "address": "Raszyńska 20, 05-816 Michałowice",
       "district": "Michałowice",
+      "description": "Włoska restauracja w Michałowicach, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=11565211147141709770",
       "status": "want",
       "price": 2,
@@ -1197,7 +1293,7 @@
     {
       "id": "bar-mleczny-lindleya-14-l6n1",
       "name": "Bar Mleczny Lindleya 14",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "milk-bar",
         "polish"
@@ -1206,6 +1302,7 @@
       "lng": 20.996516,
       "address": "Williama Heerleina Lindleya 14, 02-013 Warszawa",
       "district": "Ochota",
+      "description": "Bar mleczny na Ochocie z polskimi daniami.",
       "googleUrl": "https://maps.google.com/?cid=2049432146021203137",
       "status": "want",
       "price": 1,
@@ -1215,7 +1312,7 @@
     {
       "id": "zaklatek-enry",
       "name": "Zaklątek",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish"
       ],
@@ -1223,6 +1320,7 @@
       "lng": 20.982009,
       "address": "Smocza 27, 01-048 Warszawa",
       "district": "Wola",
+      "description": "Polska restauracja na Woli.",
       "googleUrl": "https://maps.google.com/?cid=13747687815704232823",
       "status": "want",
       "price": 2,
@@ -1241,6 +1339,7 @@
       "lng": 21.021972,
       "address": "Centrum Bankowo Finansowe, Nowy Świat 6/12, 00-001 Warszawa",
       "district": "Śródmieście",
+      "description": "Kawiarnia z deserami i wypiekami w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=17822052182113434951",
       "status": "want",
       "price": 1,
@@ -1259,6 +1358,7 @@
       "lng": 21.018639,
       "address": "aleja Wyzwolenia 18/2U, 00-570 Warszawa",
       "district": "Śródmieście",
+      "description": "Kawiarnia z deserami i pieczywem na placu Zbawiciela.",
       "googleUrl": "https://maps.google.com/?cid=963753898740867524",
       "status": "want",
       "price": 1,
@@ -1276,6 +1376,7 @@
       "lng": 21.024356,
       "address": "Tamka 37, 00-355 Warszawa",
       "district": "Śródmieście",
+      "description": "Winiarnia na Powiślu z winami i przekąskami.",
       "googleUrl": "https://maps.google.com/?cid=7018303278088659619",
       "status": "want",
       "price": 3,
@@ -1293,6 +1394,7 @@
       "lng": 20.876177,
       "address": "Estrady 13D, 05-080 Warszawa",
       "district": "Mościska",
+      "description": "Chińska restauracja w Mościskach.",
       "googleUrl": "https://maps.google.com/?cid=1182176134881335820",
       "status": "want",
       "price": 2,
@@ -1310,6 +1412,7 @@
       "lng": 21.011417,
       "address": "Złota 9, 00-019 Warszawa",
       "district": "Śródmieście",
+      "description": "Burgerownia w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=794170858647587987",
       "status": "want",
       "price": 2,
@@ -1327,6 +1430,7 @@
       "lng": 21.01343,
       "address": "Widok 19/LU4, 00-026 Warszawa",
       "district": "Śródmieście",
+      "description": "Koreańskie jedzenie i produkty w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=5167167367336899075",
       "status": "want",
       "price": 1,
@@ -1344,6 +1448,7 @@
       "lng": 21.012511,
       "address": "Chmielna 32, 00-020 Warszawa",
       "district": "Śródmieście",
+      "description": "Kawiarnia z deserami przy Chmielnej w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=7045169360354974165",
       "status": "want",
       "visits": [],
@@ -1360,6 +1465,7 @@
       "lng": 21.00587,
       "address": "Francuska 14, 03-906 Warszawa",
       "district": "Śródmieście",
+      "description": "Kawiarnia i bistro w Śródmieściu z kawą.",
       "googleUrl": "https://maps.google.com/?cid=599077203067344422",
       "status": "want",
       "price": 2,
@@ -1377,6 +1483,7 @@
       "lng": 21.05304,
       "address": "Francuska, 03-905 Warszawa",
       "district": "Praga-Południe",
+      "description": "Włoska restauracja na Pradze-Południe.",
       "googleUrl": "https://maps.google.com/?cid=6881639071668461718",
       "status": "want",
       "price": 3,
@@ -1394,6 +1501,7 @@
       "lng": 21.053239,
       "address": "Francuska 31, 03-905 Warszawa",
       "district": "Praga-Południe",
+      "description": "Pizzeria na Pradze-Południe w stylu „na nożyczki”.",
       "googleUrl": "https://maps.google.com/?cid=14965208555269144103",
       "status": "want",
       "price": 2,
@@ -1412,6 +1520,7 @@
       "lng": 21.012026,
       "address": "Piękna 56/lok 2, 00-672 Warszawa",
       "district": "Śródmieście",
+      "description": "Lokal z ramenem w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=5161052879758863214",
       "status": "want",
       "price": 2,
@@ -1421,7 +1530,7 @@
     {
       "id": "house-falafel-hummus-lto6",
       "name": "House Falafel & Hummus",
-      "category": "other",
+      "category": "world",
       "tags": [
         "middle-eastern"
       ],
@@ -1429,6 +1538,7 @@
       "lng": 20.969452,
       "address": "Wolska 50A/lokal numer 23, 01-187 Warszawa",
       "district": "Wola",
+      "description": "Bliskowschodni lokal z falafelem i hummusem na Woli.",
       "googleUrl": "https://maps.google.com/?cid=17071532550255643256",
       "status": "want",
       "price": 1,
@@ -1446,6 +1556,7 @@
       "lng": 20.956592,
       "address": "al. Prymasa Tysiąclecia 60/62, 01-424 Warszawa",
       "district": "Wola",
+      "description": "Burgery na wynos na Woli.",
       "googleUrl": "https://maps.google.com/?cid=17238204516758294156",
       "status": "want",
       "price": 1,
@@ -1464,6 +1575,7 @@
       "lng": 21.013395,
       "address": "Chmielna 27/31, 00-021 Warszawa",
       "district": "Śródmieście",
+      "description": "Japońskie naleśniki w Śródmieściu, z deserowym menu.",
       "googleUrl": "https://maps.google.com/?cid=6049757984460088068",
       "status": "want",
       "visits": [],
@@ -1472,7 +1584,7 @@
     {
       "id": "rybarbar-76ds",
       "name": "RybarBar",
-      "category": "other",
+      "category": "seafood",
       "tags": [
         "seafood",
         "outside-warsaw"
@@ -1481,6 +1593,7 @@
       "lng": 20.659034,
       "address": "Fiołkowa 2, 05-825 Szczęsne",
       "district": "Opypy",
+      "description": "Bar rybny w Opypach, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=14107238578925840275",
       "status": "want",
       "price": 3,
@@ -1499,6 +1612,7 @@
       "lng": 21.275294,
       "address": "Ignacego Jana Paderewskiego 54, 05-070 Sulejówek",
       "district": "Sulejówek",
+      "description": "Burgery w Sulejówku, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=11974201282655466929",
       "status": "want",
       "price": 2,
@@ -1517,6 +1631,7 @@
       "lng": 21.021064,
       "address": "Szkolna, 05-500 Piaseczno",
       "district": "Piaseczno",
+      "description": "Gruzińska piekarnia z pieczywem w Piasecznie.",
       "googleUrl": "https://maps.google.com/?cid=14801099582929015330",
       "status": "want",
       "price": 1,
@@ -1535,6 +1650,7 @@
       "lng": 21.010891,
       "address": "Jarząbka 8, 05-500 Piaseczno",
       "district": "Piaseczno",
+      "description": "Burgery smash w Piasecznie.",
       "googleUrl": "https://maps.google.com/?cid=6815762593115357662",
       "status": "want",
       "price": 2,
@@ -1554,6 +1670,7 @@
       "lng": 21.027405,
       "address": "Tadeusza Kościuszki 9, 05-500 Piaseczno",
       "district": "Piaseczno",
+      "description": "Restauracja z sushi w Piasecznie.",
       "googleUrl": "https://maps.google.com/?cid=17106179479961284834",
       "status": "want",
       "price": 3,
@@ -1572,6 +1689,7 @@
       "lng": 21.027659,
       "address": "Sierakowskiego 29, 05-500 Piaseczno",
       "district": "Piaseczno",
+      "description": "Gruzińska restauracja w Piasecznie.",
       "googleUrl": "https://maps.google.com/?cid=12748731968716814692",
       "status": "want",
       "price": 2,
@@ -1589,6 +1707,7 @@
       "lng": 20.993065,
       "address": "Wynalazek 2, 02-677 Warszawa",
       "district": "Mokotów",
+      "description": "Chińskie dania syczuańskie w domowym stylu na Mokotowie.",
       "googleUrl": "https://maps.google.com/?cid=17230510279507095491",
       "status": "want",
       "price": 2,
@@ -1606,6 +1725,7 @@
       "lng": 21.003222,
       "address": "plac Bankowy 4, 00-095 Warszawa",
       "district": "Śródmieście",
+      "description": "Tajska restauracja w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=12735759823321284098",
       "status": "want",
       "price": 3,
@@ -1625,6 +1745,7 @@
       "lng": 21.026048,
       "address": "Tamka 22/24, 00-349 Warszawa",
       "district": "Śródmieście",
+      "description": "Cukiernia w Śródmieściu, w której warto spróbować sernika.",
       "googleUrl": "https://maps.google.com/?cid=16301584095083209051",
       "status": "want",
       "notes": "Sernik",
@@ -1644,6 +1765,7 @@
       "lng": 21.029832,
       "address": "plac Hallera 8, 03-464 Warszawa",
       "district": "Praga-Północ",
+      "description": "Kawiarnia na Pradze-Północ, w której polecany jest sernik.",
       "googleUrl": "https://maps.google.com/?cid=13203883994304472939",
       "status": "want",
       "price": 1,
@@ -1664,6 +1786,7 @@
       "lng": 21.011258,
       "address": "Piwna 40/42, 00-288 Warszawa",
       "district": "Śródmieście",
+      "description": "Kawiarnia w Śródmieściu, w której polecany jest sernik.",
       "googleUrl": "https://maps.google.com/?cid=5907810970072300853",
       "status": "want",
       "price": 1,
@@ -1674,7 +1797,7 @@
     {
       "id": "kukulka-mokotowska-vzcn",
       "name": "Kukułka / Mokotowska",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish"
       ],
@@ -1682,6 +1805,7 @@
       "lng": 21.022078,
       "address": "Mokotowska 52, 00-543 Warszawa",
       "district": "Śródmieście",
+      "description": "Polska restauracja na Mokotowskiej w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=15290274919345961353",
       "status": "want",
       "price": 1,
@@ -1699,6 +1823,7 @@
       "lng": 21.020554,
       "address": "Foksal 16, 00-372 Warszawa",
       "district": "Śródmieście",
+      "description": "Restauracja z kuchnią tajską w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=6105501258031472230",
       "status": "want",
       "price": 2,
@@ -1716,6 +1841,7 @@
       "lng": 20.984214,
       "address": "Białej Floty 8/U1, 02-654 Warszawa",
       "district": "Mokotów",
+      "description": "Kawiarnia na Mokotowie z francuskimi naleśnikami, łącząca jedzenie ze sztuką.",
       "googleUrl": "https://maps.google.com/?cid=3637377235937359052",
       "status": "want",
       "visits": [],
@@ -1732,6 +1858,7 @@
       "lng": 20.983306,
       "address": "Kolejowa 47, 01-210 Warszawa",
       "district": "Wola",
+      "description": "Kawiarnia z kawą na Woli.",
       "googleUrl": "https://maps.google.com/?cid=12929145151801522884",
       "status": "want",
       "price": 1,
@@ -1741,7 +1868,7 @@
     {
       "id": "bydlo-i-powidlo-vfa3",
       "name": "BYDŁO i POWIDŁO",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish"
       ],
@@ -1749,6 +1876,7 @@
       "lng": 20.983491,
       "address": "Kolejowa 47/U25, 01-210 Warszawa",
       "district": "Wola",
+      "description": "Polska kuchnia na Woli.",
       "googleUrl": "https://maps.google.com/?cid=4039599342957492921",
       "status": "want",
       "price": 3,
@@ -1766,6 +1894,7 @@
       "lng": 20.980573,
       "address": "Kolejowa 43/lok.U21, 01-210 Warszawa",
       "district": "Wola",
+      "description": "Pizzeria na Woli z włoską pizzą.",
       "googleUrl": "https://maps.google.com/?cid=1019444605360278250",
       "status": "want",
       "price": 2,
@@ -1784,6 +1913,7 @@
       "lng": 20.981618,
       "address": "Kolejowa 45/U10, 01-210 Warszawa",
       "district": "Wola",
+      "description": "Sushi na Woli.",
       "googleUrl": "https://maps.google.com/?cid=235860856389536732",
       "status": "want",
       "price": 3,
@@ -1801,6 +1931,7 @@
       "lng": 21.017637,
       "address": "Wilcza 26, 00-544 Warszawa",
       "district": "Śródmieście",
+      "description": "Cukiernia-kawiarnia z ciastkami w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=1690095118662415595",
       "status": "want",
       "visits": [],
@@ -1817,6 +1948,7 @@
       "lng": 20.998649,
       "address": "al. „Solidarności” 91, 00-144 Warszawa",
       "district": "Śródmieście",
+      "description": "Kawiarnia w kamienicy na Śródmieściu z kawą.",
       "googleUrl": "https://maps.google.com/?cid=6945710136233228290",
       "status": "want",
       "price": 2,
@@ -1834,6 +1966,7 @@
       "lng": 21.040974,
       "address": "Aleja Komisji Edukacji Narodowej 55/U1, 02-797 Warszawa",
       "district": "Ursynów",
+      "description": "Izakaya z sake i japońskimi przekąskami na Ursynowie.",
       "googleUrl": "https://maps.google.com/?cid=3556793338180685182",
       "status": "want",
       "price": 3,
@@ -1843,7 +1976,7 @@
     {
       "id": "oma-ph0o",
       "name": "OMA",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish"
       ],
@@ -1851,6 +1984,7 @@
       "lng": 21.023825,
       "address": "Radna 13, 00-341 Warszawa",
       "district": "Śródmieście",
+      "description": "Polska restauracja w Śródmieściu.",
       "status": "want",
       "price": 2,
       "visits": [],
@@ -1859,7 +1993,7 @@
     {
       "id": "villa-mamma-ra5o",
       "name": "Villa Mamma",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "polish",
         "outside-warsaw"
@@ -1868,6 +2002,7 @@
       "lng": 20.803617,
       "address": "Pruszkowska 52, 05-830 Nadarzyn",
       "district": "Nadarzyn",
+      "description": "Polska restauracja w Nadarzynie, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=17654326537109364105",
       "status": "want",
       "visits": [],
@@ -1884,6 +2019,7 @@
       "lng": 21.016541,
       "address": "Chmielna 13A, 00-021 Warszawa",
       "district": "Śródmieście",
+      "description": "Pizzeria w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=4387001127075164072",
       "status": "want",
       "price": 1,
@@ -1893,7 +2029,7 @@
     {
       "id": "sol-y-sombra-tapas-bar-9vym",
       "name": "Sol y Sombra Tapas Bar",
-      "category": "other",
+      "category": "world",
       "tags": [
         "spanish"
       ],
@@ -1901,6 +2037,7 @@
       "lng": 21.00294,
       "address": "Grzybowska 2/16, 00-131 Warszawa",
       "district": "Śródmieście",
+      "description": "Hiszpański bar tapas w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=1375900278403581940",
       "status": "want",
       "price": 2,
@@ -1910,7 +2047,7 @@
     {
       "id": "santa-catrina-restaurant-nf6t",
       "name": "Santa Catrina restaurant",
-      "category": "other",
+      "category": "world",
       "tags": [
         "mexican"
       ],
@@ -1918,6 +2055,7 @@
       "lng": 21.02321,
       "address": "Radna 14, 00-341 Warszawa",
       "district": "Śródmieście",
+      "description": "Meksykańska restauracja w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=12826818314265617182",
       "status": "want",
       "price": 2,
@@ -1935,6 +2073,7 @@
       "lng": 20.983444,
       "address": "Żelazna 51/53, 00-841 Warszawa",
       "district": "Wola",
+      "description": "Japońskie dania na Woli.",
       "googleUrl": "https://maps.google.com/?cid=62483091664376211",
       "status": "want",
       "visits": [],
@@ -1943,7 +2082,7 @@
     {
       "id": "milk-bar-elektrownia-khqh",
       "name": "Milk Bar Elektrownia",
-      "category": "other",
+      "category": "polish",
       "tags": [
         "milk-bar",
         "polish"
@@ -1952,6 +2091,7 @@
       "lng": 21.026553,
       "address": "Dobra 42, 00-312 Warszawa",
       "district": "Śródmieście",
+      "description": "Bar mleczny w Śródmieściu z polską kuchnią.",
       "googleUrl": "https://maps.google.com/?cid=8116304478270538468",
       "status": "want",
       "price": 3,
@@ -1971,6 +2111,7 @@
       "lng": 21.024374,
       "address": "Kuropatwy 30, 05-500 Warszawa",
       "district": "Ursynów",
+      "description": "Sezonowa farma dyń na Ursynowie.",
       "googleUrl": "https://maps.google.com/?cid=5383962102483629284",
       "status": "want",
       "visits": [],
@@ -1979,7 +2120,7 @@
     {
       "id": "przystan-kajak-ihyz",
       "name": "Przystań Kajak",
-      "category": "outdoor",
+      "category": "sport",
       "tags": [
         "kayak",
         "summer",
@@ -1989,6 +2130,7 @@
       "lng": 20.682586,
       "address": "05-180 Goławice Pierwsze",
       "district": "Goławice Pierwsze",
+      "description": "Przystań kajakowa w Goławicach Pierwszych, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=15246059632620072397",
       "status": "want",
       "visits": [],
@@ -1997,7 +2139,7 @@
     {
       "id": "przy-brzegu-r47b",
       "name": "Przy Brzegu",
-      "category": "outdoor",
+      "category": "sport",
       "tags": [
         "kayak",
         "riverside",
@@ -2008,6 +2150,7 @@
       "lng": 20.680308,
       "address": "Rafka, 05-180 Szczypiorno",
       "district": "Szczypiorno",
+      "description": "Przystań kajakowa w Szczypiornie, nad rzeką, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=3043848002858169620",
       "status": "want",
       "visits": [],
@@ -2025,6 +2168,7 @@
       "lng": 21.100138,
       "address": "Prawdziwka 2, 02-973 Warszawa",
       "district": "Ursynów",
+      "description": "Ogród botaniczny PAN na Ursynowie, dobry na spacer.",
       "googleUrl": "https://maps.google.com/?cid=9357632697450523195",
       "status": "want",
       "notes": "Pinezka: główny parking ogrodu",
@@ -2043,6 +2187,7 @@
       "lng": 20.939256,
       "address": "Fort Bema, Warszawa",
       "district": "Bemowo",
+      "description": "Park na Bemowie wokół Fortu Bema, dobry na spacer.",
       "googleUrl": "https://maps.google.com/?cid=4605196343263768423",
       "status": "want",
       "visits": [],
@@ -2061,6 +2206,7 @@
       "lng": 21.028732,
       "address": "Jazdów 10/5, 00-467 Warszawa",
       "district": "Śródmieście",
+      "description": "Przestrzeń na Jazdowie z letnimi wydarzeniami na świeżym powietrzu.",
       "googleUrl": "https://maps.google.com/?cid=16459716568277055959",
       "status": "want",
       "visits": [],
@@ -2077,6 +2223,7 @@
       "lng": 21.000287,
       "address": "Al. Jerozolimskie 85/21, 02-001 Warszawa",
       "district": "Ochota",
+      "description": "Winiarnia na Ochocie łącząca wino ze sztuką.",
       "googleUrl": "https://maps.google.com/?cid=5585378682700375891",
       "status": "want",
       "visits": [],
@@ -2094,6 +2241,7 @@
       "lng": 21.012418,
       "address": "Lwowska 17, 00-660 Warszawa",
       "district": "Śródmieście",
+      "description": "Pub z piwem w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=4163156612401142218",
       "status": "want",
       "price": 1,
@@ -2112,6 +2260,7 @@
       "lng": 20.891172,
       "address": "Tadeusza Hennela 10/lok. U15, 02-495 Warszawa",
       "district": "Ursus",
+      "description": "Pub sportowy na Ursusie.",
       "googleUrl": "https://maps.google.com/?cid=16695868995962735489",
       "status": "want",
       "visits": [],
@@ -2120,7 +2269,7 @@
     {
       "id": "quiz-mate-3clt",
       "name": "Quiz Mate",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "quiz"
       ],
@@ -2128,6 +2277,7 @@
       "lng": 21.015671,
       "address": "Marszałkowska 60, 00-676 Warszawa",
       "district": "Śródmieście",
+      "description": "Quizy wiedzy w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=5999656958045607259",
       "status": "want",
       "visits": [],
@@ -2136,7 +2286,7 @@
     {
       "id": "smash-and-fun-rage-room-5xp9",
       "name": "Smash and Fun Rage Room",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "rage-room"
       ],
@@ -2144,6 +2294,7 @@
       "lng": 20.996727,
       "address": "Postępu 19, 02-676 Warszawa",
       "district": "Mokotów",
+      "description": "Rage room na Mokotowie, czyli pokój do rozbijania przedmiotów.",
       "googleUrl": "https://maps.google.com/?cid=1199829411296542026",
       "status": "want",
       "visits": [],
@@ -2152,7 +2303,7 @@
     {
       "id": "147-break-nowogrodzka-5smi",
       "name": "147 Break Nowogrodzka",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "snooker",
         "billiards"
@@ -2161,6 +2312,7 @@
       "lng": 20.990678,
       "address": "Nowogrodzka 84/86, 02-018 Warszawa",
       "district": "Ochota",
+      "description": "Sala do snookera i bilarda w Ochocie.",
       "googleUrl": "https://maps.google.com/?cid=2914305655403526263",
       "status": "want",
       "visits": [],
@@ -2169,7 +2321,7 @@
     {
       "id": "kakadu-karaoke-et0a",
       "name": "Kakadu Karaoke",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "karaoke"
       ],
@@ -2177,6 +2329,7 @@
       "lng": 21.028171,
       "address": "Dobra 42, 00-312 Warszawa",
       "district": "Śródmieście",
+      "description": "Karaoke w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=10222247665813637034",
       "status": "want",
       "visits": [],
@@ -2185,7 +2338,7 @@
     {
       "id": "arcade-bee-blue-city-pnc1",
       "name": "Arcade Bee (Blue City)",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "arcade",
         "games"
@@ -2194,6 +2347,7 @@
       "lng": 20.955632,
       "address": "CH Blue City, poziom +3, Al. Jerozolimskie 179, 02-222 Warszawa",
       "district": "Ochota",
+      "description": "Salon gier arcade w Blue City na Ochocie.",
       "googleUrl": "https://maps.google.com/?cid=2160055569324477751",
       "status": "want",
       "visits": [],
@@ -2202,7 +2356,7 @@
     {
       "id": "stacja-grawitacja-5edk",
       "name": "Stacja Grawitacja",
-      "category": "activities",
+      "category": "sport",
       "tags": [
         "trampolines"
       ],
@@ -2210,6 +2364,7 @@
       "lng": 20.962144,
       "address": "Al. Bohaterów Września 12, 02-389 Warszawa",
       "district": "Ochota",
+      "description": "Park trampolin na Ochocie.",
       "googleUrl": "https://maps.google.com/?cid=15416224080142488211",
       "status": "want",
       "visits": [],
@@ -2218,7 +2373,7 @@
     {
       "id": "cybermachina-wv4w",
       "name": "Cybermachina",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "games",
         "bar"
@@ -2227,6 +2382,7 @@
       "lng": 21.01891,
       "address": "Nowy Świat 52/56 (wejście od Gałczyńskiego 9), 00-369 Warszawa",
       "district": "Śródmieście",
+      "description": "Salon gier z barem w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=2695083788377449527",
       "status": "want",
       "visits": [],
@@ -2235,7 +2391,7 @@
     {
       "id": "wawa-golf-club-pagq",
       "name": "WaWa Golf Club",
-      "category": "activities",
+      "category": "sport",
       "tags": [
         "golf"
       ],
@@ -2243,6 +2399,7 @@
       "lng": 21.010878,
       "address": "H. Albera 2, 02-591 Warszawa",
       "district": "Śródmieście",
+      "description": "Klub golfowy w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=13760687124342027360",
       "status": "want",
       "visits": [],
@@ -2251,7 +2408,7 @@
     {
       "id": "pole-position-i9ed",
       "name": "Pole-Position",
-      "category": "activities",
+      "category": "sport",
       "tags": [
         "karting"
       ],
@@ -2259,6 +2416,7 @@
       "lng": 20.931508,
       "address": "Powstańców Śląskich 126, 01-466 Warszawa",
       "district": "Bemowo",
+      "description": "Tor gokartowy na Bemowie.",
       "googleUrl": "https://maps.google.com/?cid=7515002694034650693",
       "status": "want",
       "visits": [],
@@ -2267,7 +2425,7 @@
     {
       "id": "pinball-station-bl67",
       "name": "Pinball Station",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "pinball",
         "arcade"
@@ -2276,6 +2434,7 @@
       "lng": 20.978216,
       "address": "Kolejowa 8A, 01-210 Warszawa",
       "district": "Wola",
+      "description": "Salon pinballi i gier arcade na Woli.",
       "googleUrl": "https://maps.google.com/?cid=1255432226979173030",
       "status": "want",
       "visits": [],
@@ -2284,7 +2443,7 @@
     {
       "id": "hulakula-nlsr",
       "name": "HULAKULA",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "bowling",
         "games"
@@ -2293,6 +2452,7 @@
       "lng": 21.016812,
       "address": "Jagiellońska 82B, 03-301 Warszawa",
       "district": "Praga-Północ",
+      "description": "Kręgielnia na Pradze-Północ.",
       "googleUrl": "https://maps.google.com/?cid=297258991317458559",
       "status": "want",
       "visits": [],
@@ -2310,6 +2470,7 @@
       "lng": 21.029425,
       "address": "Wybrzeże Kościuszkowskie 20, 00-390 Warszawa",
       "district": "Śródmieście",
+      "description": "Planetarium w Centrum Nauki Kopernik na Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=3440860368718673115",
       "status": "want",
       "visits": [],
@@ -2318,7 +2479,7 @@
     {
       "id": "studio-sante-city-health-resort-nrcl",
       "name": "Studio Sante City Health Resort",
-      "category": "dates",
+      "category": "wellness",
       "tags": [
         "spa"
       ],
@@ -2326,6 +2487,7 @@
       "lng": 21.016314,
       "address": "Jagiellońska 55A, 03-301 Warszawa",
       "district": "Praga-Północ",
+      "description": "Strefa spa i wellness na Pradze-Północ.",
       "googleUrl": "https://maps.google.com/?cid=11227659021775537778",
       "status": "want",
       "visits": [],
@@ -2334,7 +2496,7 @@
     {
       "id": "suntago-a3ta",
       "name": "Suntago",
-      "category": "dates",
+      "category": "wellness",
       "tags": [
         "aquapark",
         "spa",
@@ -2344,6 +2506,7 @@
       "lng": 20.459835,
       "address": "Nowy Świat 1, 96-300 Wręcza",
       "district": "Wręcza",
+      "description": "Aquapark i spa w Wręczy, poza Warszawą.",
       "googleUrl": "https://maps.google.com/?cid=1819271660294947991",
       "status": "want",
       "visits": [],
@@ -2360,6 +2523,7 @@
       "lng": 21.015668,
       "address": "Ks. Skorupki 5, 00-546 Warszawa",
       "district": "Śródmieście",
+      "description": "Bar winny w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=4311246400665246150",
       "status": "want",
       "price": 3,
@@ -2377,6 +2541,7 @@
       "lng": 21.022932,
       "address": "Browarna 4, 00-338 Warszawa",
       "district": "Śródmieście",
+      "description": "Sklep z winami i winebar w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=5217149002568465038",
       "status": "want",
       "visits": [],
@@ -2385,7 +2550,7 @@
     {
       "id": "quiz-game-warszawa-0q79",
       "name": "Quiz Game Warszawa",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "quiz"
       ],
@@ -2393,6 +2558,7 @@
       "lng": 21.01338,
       "address": "Zgoda 5, 00-018 Warszawa",
       "district": "Śródmieście",
+      "description": "Gry quizowe w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=309121395647566240",
       "status": "want",
       "visits": [],
@@ -2401,7 +2567,7 @@
     {
       "id": "tepfactor-ofo0",
       "name": "Tepfactor",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "games",
         "team"
@@ -2410,6 +2576,7 @@
       "lng": 20.95569,
       "address": "Al. Jerozolimskie 179, 02-222 Warszawa",
       "district": "Ochota",
+      "description": "Gry zespołowe w Ochocie.",
       "googleUrl": "https://maps.google.com/?cid=3190455942886054662",
       "status": "want",
       "visits": [],
@@ -2418,7 +2585,7 @@
     {
       "id": "zagrywki-00ju",
       "name": "Zagrywki",
-      "category": "activities",
+      "category": "games",
       "tags": [
         "board-games"
       ],
@@ -2426,6 +2593,7 @@
       "lng": 21.022098,
       "address": "Nowy Świat 4A, 00-496 Warszawa",
       "district": "Śródmieście",
+      "description": "Miejsce z grami planszowymi w Śródmieściu.",
       "googleUrl": "https://maps.google.com/?cid=935941185529431322",
       "status": "want",
       "visits": [],
@@ -2434,7 +2602,7 @@
     {
       "id": "peaches-vefg",
       "name": "Peaches",
-      "category": "other",
+      "category": "world",
       "tags": [
         "vegan"
       ],
@@ -2442,6 +2610,7 @@
       "lng": 21.043312,
       "address": "Stalowa 36, 03-429 Warszawa",
       "district": "Praga-Północ",
+      "description": "Wegańska restauracja na Pradze-Północ.",
       "googleUrl": "https://maps.google.com/?cid=13596462530786155675",
       "status": "want",
       "price": 3,

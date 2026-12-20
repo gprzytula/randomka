@@ -9,7 +9,7 @@ import { CENTER } from '../lib/geo';
 import { googleDriveLink, googlePlaceLink } from '../lib/links';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
-import { priceSymbol } from '../lib/price';
+import { priceLabel } from '../lib/price';
 import type { Mode } from '../types';
 import { Stars } from './PlaceCard';
 import { t } from '../i18n';
@@ -94,7 +94,7 @@ function Picker() {
         <button class={'chip' + (f.prices.length === 0 ? ' on' : '')} onClick={() => set({ prices: [] })}>{t.price.any}</button>
         {[1, 2, 3, 4].map((n) => (
           <button key={n} class={'chip' + (f.prices.includes(n) ? ' on' : '')} title={`${t.price.levels[n - 1]} (${t.price.hints[n - 1]})`} onClick={() => set({ prices: toggleIn(f.prices, n) })}>
-            {priceSymbol(n)}
+            {priceLabel(n)}
           </button>
         ))}
       </div>
@@ -134,8 +134,9 @@ function Result({ place }: { place: Place }) {
       <div class="result-emoji">{cat?.emoji}</div>
       <h2>{place.name}</h2>
       <div class="card-meta">
-        {cat?.name}{place.district ? ` · ${place.district}` : ''}{km !== null ? ` · ${formatKm(km)}` : ''}{place.price ? ` · ${priceSymbol(place.price)}` : ''}
+        {cat?.name}{place.district ? ` · ${place.district}` : ''}{km !== null ? ` · ${formatKm(km)}` : ''}{place.price ? ` · ${priceLabel(place.price)}` : ''}
       </div>
+      {place.description && <p class="card-desc">{place.description}</p>}
       <Stars n={place.rating} />
       <div class="btn-row">
         <a class="btn primary" href={googleDriveLink(place)} target="_blank" rel="noopener">🚗 {t.place.drive}</a>
@@ -252,7 +253,7 @@ export function RandomView() {
     }, 80);
   }
 
-  const live = pool.filter((p) => p.status !== 'nope');
+  const live = pool;
   const goRef = useRef(go);
   goRef.current = go;
   const spinningRef = useRef(false);

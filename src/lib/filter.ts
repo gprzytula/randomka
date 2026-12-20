@@ -10,10 +10,8 @@ export const norm = (s: string) =>
     .replace(/Ł/g, 'L')
     .toLowerCase();
 
-export const DEFAULT_STATUSES: Filters['statuses'] = ['want', 'visited', 'favorite'];
-
 export function defaultFilters(): Filters {
-  return { text: '', categories: [], tags: [], diet: [], prices: [], statuses: [...DEFAULT_STATUSES], district: '', openNow: false, sort: 'recent' };
+  return { text: '', categories: [], tags: [], diet: [], prices: [], district: '', openNow: false, sort: 'recent' };
 }
 
 export function activeFilterCount(f: Filters): number {
@@ -24,8 +22,6 @@ export function activeFilterCount(f: Filters): number {
   if (f.prices.length) n++;
   if (f.district) n++;
   if (f.openNow) n++;
-  const d = DEFAULT_STATUSES;
-  if (f.statuses.length !== d.length || !d.every((s) => f.statuses.includes(s))) n++;
   return n;
 }
 
@@ -40,11 +36,10 @@ export function applyFilters(places: Place[], f: Filters, loc: UserLocation | nu
     if (f.tags.length && !f.tags.every((t) => p.tags.includes(t))) return false;
     if (f.diet.length && !f.diet.every((t) => p.tags.includes(t))) return false;
     if (f.prices.length && !(p.price && f.prices.includes(p.price))) return false;
-    if (f.statuses.length && !f.statuses.includes(p.status)) return false;
     if (f.district && p.district !== f.district) return false;
     if (f.openNow && !(p.hours && isOpenNow(p.hours) === true)) return false;
     if (q) {
-      const hay = norm([p.name, p.notes ?? '', p.address ?? '', p.district ?? '', p.tags.join(' ')].join(' '));
+      const hay = norm([p.name, p.description ?? '', p.notes ?? '', p.address ?? '', p.district ?? '', p.tags.join(' ')].join(' '));
       if (!hay.includes(q)) return false;
     }
     return true;
