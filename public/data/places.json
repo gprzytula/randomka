@@ -2447,6 +2447,19 @@
       "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T17:34:59.393Z"
+    },
+    {
+      "id": "test-u5ai",
+      "name": "test",
+      "category": "outdoor",
+      "tags": [],
+      "lat": 52.22021313631987,
+      "lng": 20.983235700085658,
+      "district": "Ochota",
+      "googleUrl": "https://maps.app.goo.gl/8tW3NRSVfQipMeyt5",
+      "status": "want",
+      "visits": [],
+      "addedAt": "2026-12-20T19:47:01.199Z"
     }
   ]
 }
