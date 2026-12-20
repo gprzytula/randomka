@@ -93,6 +93,7 @@
       "district": "Mokotów",
       "googleUrl": "https://maps.google.com/?cid=10206551244426422335",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -110,6 +111,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=1417383391220209832",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -126,6 +128,7 @@
       "district": "Mokotów",
       "googleUrl": "https://maps.google.com/?cid=4318826008295145237",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -142,6 +145,7 @@
       "district": "Mokotów",
       "googleUrl": "https://maps.google.com/?cid=13809709704212687691",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -158,6 +162,7 @@
       "district": "Praga-Południe",
       "googleUrl": "https://maps.google.com/?cid=5188401294893851041",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -174,6 +179,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=12627797970906828604",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -191,6 +197,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=3869805339627122295",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -240,6 +247,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=10607612969371185294",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -257,6 +265,7 @@
       "district": "Ochota",
       "googleUrl": "https://maps.google.com/?cid=17997315447384146787",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -305,6 +314,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=14666531921170733349",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -321,6 +331,7 @@
       "district": "Ochota",
       "googleUrl": "https://maps.google.com/?cid=7039950151829998941",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -337,6 +348,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=15323667734353936294",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -353,6 +365,7 @@
       "district": "Wawer",
       "googleUrl": "https://maps.google.com/?cid=8451800797576705541",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -370,6 +383,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=3093158293910962221",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -388,6 +402,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=17888426176312177297",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -405,6 +420,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=14100543868191142457",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -422,6 +438,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=15452448085254060636",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -486,6 +503,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=12917193593432574919",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -504,6 +522,7 @@
       "district": "Targówek",
       "googleUrl": "https://maps.google.com/?cid=16633012390833177673",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -520,6 +539,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=8076270629987996088",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -536,6 +556,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=9527280852215543868",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -554,6 +575,7 @@
       "district": "Mościska",
       "googleUrl": "https://maps.google.com/?cid=13845466551815199467",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -571,6 +593,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=8147399794853271796",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -587,6 +610,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=2516364190936787322",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -603,6 +627,7 @@
       "district": "Praga-Południe",
       "googleUrl": "https://maps.google.com/?cid=14431372775327008549",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -619,6 +644,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=7552907466574838905",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -636,6 +662,7 @@
       "district": "Zalesie Górne",
       "googleUrl": "https://maps.google.com/?cid=10750512583407864485",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -652,6 +679,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=1605300585507513065",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -684,6 +712,7 @@
       "district": "Ursus",
       "googleUrl": "https://maps.google.com/?cid=6686928555242575031",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -701,6 +730,7 @@
       "district": "Grodzisk Mazowiecki",
       "googleUrl": "https://maps.google.com/?cid=13666513641467684961",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -718,6 +748,7 @@
       "district": "Grodzisk Mazowiecki",
       "googleUrl": "https://maps.google.com/?cid=13360757565275377429",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -734,6 +765,7 @@
       "district": "Praga-Południe",
       "googleUrl": "https://maps.google.com/?cid=4097435195601410475",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -750,6 +782,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=2854738445699253059",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -767,6 +800,7 @@
       "district": "Praga-Północ",
       "googleUrl": "https://maps.google.com/?cid=14231708676232737188",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -784,6 +818,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=1429485498788792230",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -832,6 +867,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=11694879534933385515",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -848,6 +884,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=13147120705415128692",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -864,6 +901,7 @@
       "district": "Ursus",
       "googleUrl": "https://maps.google.com/?cid=16224310137671000637",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -880,6 +918,7 @@
       "district": "Mokotów",
       "googleUrl": "https://maps.google.com/?cid=11628748331247359551",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -911,6 +950,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=3333777733170886388",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -927,6 +967,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=16221465488133200869",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -960,6 +1001,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=17302001183308669819",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -977,6 +1019,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=16310596849144590321",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -993,6 +1036,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=546723203596879888",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1010,6 +1054,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=17602804330035409311",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1026,6 +1071,7 @@
       "district": "Ursynów",
       "googleUrl": "https://maps.google.com/?cid=1751547916287284331",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1075,6 +1121,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=16435743463671907106",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1091,6 +1138,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=8487225412582576270",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1107,6 +1155,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=4111431202541099615",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1124,6 +1173,7 @@
       "district": "Michałowice",
       "googleUrl": "https://maps.google.com/?cid=11565211147141709770",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1141,6 +1191,7 @@
       "district": "Ochota",
       "googleUrl": "https://maps.google.com/?cid=2049432146021203137",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1174,6 +1225,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=17822052182113434951",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1207,6 +1259,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=7018303278088659619",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1223,6 +1276,7 @@
       "district": "Mościska",
       "googleUrl": "https://maps.google.com/?cid=1182176134881335820",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1239,6 +1293,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=794170858647587987",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1287,6 +1342,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=599077203067344422",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1303,6 +1359,7 @@
       "district": "Praga-Południe",
       "googleUrl": "https://maps.google.com/?cid=6881639071668461718",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1319,6 +1376,7 @@
       "district": "Praga-Południe",
       "googleUrl": "https://maps.google.com/?cid=14965208555269144103",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1336,6 +1394,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=5161052879758863214",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1352,6 +1411,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=17071532550255643256",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1368,6 +1428,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=17238204516758294156",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1402,6 +1463,7 @@
       "district": "Opypy",
       "googleUrl": "https://maps.google.com/?cid=14107238578925840275",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1419,6 +1481,7 @@
       "district": "Sulejówek",
       "googleUrl": "https://maps.google.com/?cid=11974201282655466929",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1436,6 +1499,7 @@
       "district": "Piaseczno",
       "googleUrl": "https://maps.google.com/?cid=14801099582929015330",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1453,6 +1517,7 @@
       "district": "Piaseczno",
       "googleUrl": "https://maps.google.com/?cid=6815762593115357662",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1471,6 +1536,7 @@
       "district": "Piaseczno",
       "googleUrl": "https://maps.google.com/?cid=17106179479961284834",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1488,6 +1554,7 @@
       "district": "Piaseczno",
       "googleUrl": "https://maps.google.com/?cid=12748731968716814692",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1504,6 +1571,7 @@
       "district": "Mokotów",
       "googleUrl": "https://maps.google.com/?cid=17230510279507095491",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1520,6 +1588,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=12735759823321284098",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1557,6 +1626,7 @@
       "district": "Praga-Północ",
       "googleUrl": "https://maps.google.com/?cid=13203883994304472939",
       "status": "want",
+      "price": 1,
       "notes": "Sernik",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
@@ -1576,6 +1646,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=5907810970072300853",
       "status": "want",
+      "price": 1,
       "notes": "Sernik",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
@@ -1593,6 +1664,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=15290274919345961353",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1609,6 +1681,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=6105501258031472230",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1641,6 +1714,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=12929145151801522884",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1657,6 +1731,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=4039599342957492921",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1673,6 +1748,7 @@
       "district": "Wola",
       "googleUrl": "https://maps.google.com/?cid=1019444605360278250",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1722,6 +1798,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=6945710136233228290",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1738,6 +1815,7 @@
       "district": "Ursynów",
       "googleUrl": "https://maps.google.com/?cid=3556793338180685182",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1786,6 +1864,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=4387001127075164072",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1802,6 +1881,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=1375900278403581940",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1818,6 +1898,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=12826818314265617182",
       "status": "want",
+      "price": 2,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1851,6 +1932,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=8116304478270538468",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1992,6 +2074,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=4163156612401142218",
       "status": "want",
+      "price": 1,
       "visits": [],
       "addedAt": "2026-12-20T16:02:36.731Z"
     },
@@ -2256,6 +2339,7 @@
       "district": "Śródmieście",
       "googleUrl": "https://maps.google.com/?cid=4311246400665246150",
       "status": "want",
+      "price": 3,
       "visits": [],
       "addedAt": "2026-12-20T16:03:31.628Z"
     },
