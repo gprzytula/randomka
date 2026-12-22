@@ -1,15 +1,24 @@
 import type { Place } from '../types';
-import { categories, navigate, userLocation } from '../state';
+import { categories, filters, navigate, userLocation } from '../state';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
 import { priceLabel } from '../lib/price';
 import { t } from '../i18n';
 import { morphOpen } from '../lib/morph';
 import { roundedRating } from '../lib/ratings';
+import { isOpenNow } from '../lib/openingHours';
 
 export function Stars({ n }: { n?: number }) {
   if (!n) return null;
   return <span class="stars-ro" aria-label={t.aria.starsOf(n)}>{'★'.repeat(n)}<span class="dim">{'★'.repeat(5 - n)}</span></span>;
+}
+
+/** While "open now" is on, tells known-open places from unknown hours (known-closed ones are filtered out). */
+export function OpenMark({ place }: { place: Place }) {
+  if (!filters.value.openNow) return null;
+  const open = place.hours ? isOpenNow(place.hours) : undefined;
+  if (open === undefined) return <span class="hours-unknown">{t.place.hoursUnknown}</span>;
+  return open ? <span class="open-badge open" style={{ marginLeft: 0 }}>{t.place.openNow}</span> : null;
 }
 
 export function PlaceCard({ place, onClick }: { place: Place; onClick?: () => void }) {
@@ -26,6 +35,7 @@ export function PlaceCard({ place, onClick }: { place: Place; onClick?: () => vo
         {place.description && <span class="card-desc">{place.description}</span>}
         <span class="card-meta">
           <Stars n={roundedRating(place)} />
+          <OpenMark place={place} />
         </span>
       </span>
     </button>

@@ -162,7 +162,8 @@ export const hasHours = computed(() => allPlaces.value.filter((p) => p.hours && 
 export const dietTags = computed<string[]>(() =>
   ['vegan', 'gluten-free'].filter((tag) => allPlaces.value.filter((p) => p.tags.includes(tag)).length >= MIN_FOR_CONTROL),
 );
-export const hasSeasons = computed(() => allPlaces.value.filter((p) => p.seasons?.length).length >= MIN_FOR_CONTROL);
+/** Lower bar: even a few seasonal places (kayaks, golf) should not be drawn in winter. */
+export const hasSeasons = computed(() => allPlaces.value.filter((p) => p.seasons?.length).length >= 3);
 export const allDistricts = computed(() =>
   [...new Set(allPlaces.value.map((p) => p.district).filter((d): d is string => !!d))].sort((a, b) =>
     a.localeCompare(b, 'pl'),

@@ -131,3 +131,18 @@ export function isOpenNow(hours: string, date: Date = new Date()): boolean | und
   const s = parseOpeningHours(hours);
   return s ? isOpenAtSchedule(s, date) : undefined;
 }
+
+const hm = (m: number) => {
+  const x = m % 1440;
+  return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+};
+
+/** Today's (Warsaw weekday) opening spans: today's own intervals, plus yesterday's after-midnight end while it still lasts. */
+export function todayHours(s: Schedule, date: Date = new Date()): { kind: 'closed' | 'allDay' | 'spans'; text: string } {
+  const { day, min } = warsawClock(date);
+  const spill = s[(day + 6) % 7].filter(([, b]) => min < b - 1440).map(([, b]): Interval => [0, b - 1440]);
+  const spans = [...spill, ...s[day]].sort((x, y) => x[0] - y[0]);
+  if (!spans.length) return { kind: 'closed', text: '' };
+  if (spans.some(([a, b]) => a === 0 && b === 1440)) return { kind: 'allDay', text: '' };
+  return { kind: 'spans', text: spans.map(([a, b]) => `${hm(a)}–${hm(b)}`).join(', ') };
+}

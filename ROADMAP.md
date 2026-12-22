@@ -47,15 +47,16 @@ Based on a UX review of the running app at 375 px, light and dark, on 2026-12-22
 
 ## Phase 5: Richer data and polish
 
-- [ ] **Invitation as an image card** (S/M). A small picture of the chosen place to share, instead of plain text. Needs a canvas or SVG render and `navigator.share({ files })`.
-- [ ] **Better descriptions** (M). Most only repeat category and district ("Koreańska restauracja na Woli"). Write one line on why to go or what to order.
-- [ ] **Opening hours** (M). Run `scripts/fetch-hours.mjs` and review the results, then bring back "Otwarte teraz" with unknown hours marked, not hidden.
-- [ ] **Polish tag names** (S). Tags are English (`#outside-warsaw`) in a Polish interface. Translate labels and keep the ids.
-- [ ] **Seasons, settings and missing prices** (M). 41 places have no price (some are activities). Kumo To Yaki and Indigo Family Cafe&Art have wrong or stale Google links.
-- [ ] **Map that starts useful** (S). Open on central Warsaw or the user's location; cluster colours matching the new palette.
-- [ ] **Photo per place** (L). An OSM/Wikimedia link, not stored in the repo.
-- [ ] **Offline map** (L). A Warsaw PMTiles extract served from Pages.
-- [ ] **Accessibility pass** (S). 44 px targets (chips are 32–36 px), visible keyboard focus, focus kept inside the sheet, Escape closes it, `lang` follows the chosen language.
+- [x] **Invitation as an image card** (S/M). "Zaproś" shares a 1080×1350 picture drawn on a canvas plus the text; text only where files cannot be shared.
+- [x] **Better descriptions** (M). Nearly all places now say what to order or do. Still generic: PURI Piaseczno, Villa Mamma and the places that look closed.
+- [ ] **Opening hours** (M). "Otwarte teraz" is back; unknown hours stay and are marked. 49 places have hours. The other places need a second pass outside a holiday week (Google showed Christmas hours; Overpass was overloaded).
+- [x] **Polish tag names** (S). Labels in `i18n.ts`, English ids in the data.
+- [x] **Seasons, settings and missing prices** (M). 33 places still have no price, because Google shows none (mostly activities). 4 summer places are drawn less often in winter. Kumo's name and address updated; Indigo's dead link removed.
+- [x] **Map that starts useful** (S). Opens on central Warsaw or the known location; pastel clusters.
+- [ ] **Photo per place** (L). `photo` is supported (Wikimedia link + credit); 3 places have one. Few restaurants have a free photo.
+- [ ] **Offline map** (L). A Warsaw PMTiles extract served from Pages. Not started: it adds a large file to the public repo and needs a second map style.
+- [x] **Accessibility pass** (S). 44 px targets, visible keyboard focus, focus kept inside the sheet, Escape closes the top layer, `lang` follows the chosen language.
+- [ ] **Closed places** (S). Six places that Google marks as permanently closed were deleted. Still to decide: Symbioza (closed at its old address, may have moved to BioBazar) and Indigo (gone from Google Maps).
 - [ ] **Real Android check** (S). Install, share target, shake, vibration, offline, and the full issue → Action → deploy path.
 
 ## How we know it works

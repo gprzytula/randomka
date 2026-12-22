@@ -2,14 +2,10 @@ import type { Filters, Place, UserLocation } from '../types';
 import { haversineKm } from './geo';
 import { isOpenNow } from './openingHours';
 import { averageRating } from './ratings';
+import { norm } from './norm';
+import { tagLabel } from '../i18n';
 
-export const norm = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/ł/g, 'l')
-    .replace(/Ł/g, 'L')
-    .toLowerCase();
+export { norm };
 
 export function defaultFilters(): Filters {
   return { text: '', categories: [], tags: [], diet: [], prices: [], district: '', maxKm: null, openNow: false, sort: 'recent' };
@@ -40,9 +36,9 @@ export function applyFilters(places: Place[], f: Filters, loc: UserLocation | nu
     if (f.prices.length && !(p.price && f.prices.includes(p.price))) return false;
     if (f.district && p.district !== f.district) return false;
     if (f.maxKm !== null && loc && haversineKm(loc, p) > f.maxKm) return false; // location unknown: not narrowed
-    if (f.openNow && !(p.hours && isOpenNow(p.hours) === true)) return false;
+    if (f.openNow && p.hours && isOpenNow(p.hours) === false) return false; // unknown hours stay
     if (q) {
-      const hay = norm([p.name, p.description ?? '', p.notes ?? '', p.address ?? '', p.district ?? '', p.tags.join(' ')].join(' '));
+      const hay = norm([p.name, p.description ?? '', p.notes ?? '', p.address ?? '', p.district ?? '', p.tags.join(' '), p.tags.map(tagLabel).join(' ')].join(' '));
       if (!hay.includes(q)) return false;
     }
     return true;

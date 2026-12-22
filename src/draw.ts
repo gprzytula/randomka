@@ -60,10 +60,6 @@ const ctx = computed<PickContext>(() => {
     season: seasonOn.value && hasSeasons.value ? seasonOf(now.getMonth()) : null,
   };
 });
-/** Weather/season reasons that change the pool (only the ones that can apply). */
-export const drawReasons = computed(() =>
-  contextReasons(ctx.value).filter((r) => hasSeasons.value || (r !== 'snow' && r !== 'summer' && r !== 'winter')),
-);
 
 // ---------------------------------------------------------------- moods
 
@@ -150,6 +146,14 @@ export const drawPool = computed<Place[]>(() => {
   const base = filteredPlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && notHidden(p) && inMood(p));
   return contextualPool(base, ctx.value);
 });
+/** Weather/season reasons to show: only the ones that really change the odds in this pool. */
+export const drawReasons = computed(() =>
+  contextReasons(ctx.value).filter((r) => {
+    if (r === 'snow') return drawPool.value.some((p) => p.seasons?.includes('winter'));
+    if (r === 'summer' || r === 'winter') return drawPool.value.some((p) => p.seasons?.length);
+    return true;
+  }),
+);
 /** All places that are still live (not hidden today, within the distance): the combo's fallback. */
 const livePlaces = computed(() => allPlaces.value.filter((p) => withinKm(p) && notHidden(p) && (activeMood.value !== 'home' || inMood(p))));
 

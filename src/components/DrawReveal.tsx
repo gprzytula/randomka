@@ -12,7 +12,8 @@ import { roundedRating } from '../lib/ratings';
 import { t } from '../i18n';
 import { Icon } from './Icon';
 import { Mascot } from './Mascot';
-import { Stars } from './PlaceCard';
+import { PlacePhoto } from './PlacePhoto';
+import { OpenMark, Stars } from './PlaceCard';
 
 const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -49,7 +50,9 @@ export function RevealCard({ place, compact, headingRef, noDetails }: { place: P
       <span class="pin-emoji xl">{cat?.emoji ?? '📍'}</span>
       <h2 ref={headingRef} tabIndex={-1}>{place.name}</h2>
       <div class="card-meta">{meta}</div>
+      <OpenMark place={place} />
       {place.description && <p class="reveal-desc">{place.description}</p>}
+      {!compact && !noDetails && <PlacePhoto place={place} />}
       <Stars n={roundedRating(place)} />
       {!noDetails && <button class="link-btn" onClick={() => navigate('#/place/' + encodeURIComponent(place.id))}>{t.random.open}</button>}
     </article>
@@ -61,7 +64,7 @@ export function GoRow({ href, places }: { href: string; places: Place[] }) {
   return (
     <div class="go-row">
       <a class="btn primary big" href={href} target="_blank" rel="noopener"><Icon name="car" size={22} />{t.random.letsGo}</a>
-      <button class="btn big invite-btn" onClick={() => invite(places)}><Icon name="send" size={20} />{t.invite.button}</button>
+      <button class="btn big invite-btn" onClick={() => invite(places, categories.value)}><Icon name="send" size={20} />{t.invite.button}</button>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type * as maplibregl from 'maplibre-gl';
 import { loadMaplibre, currentStyle, darkQuery, type ML } from '../lib/maplibre';
-import { allPlaces, categories, filteredPlaces, filters, locateRequest, navigate, selectedPlaceId, userLocation } from '../state';
+import { categories, filteredPlaces, filters, locateRequest, navigate, selectedPlaceId, userLocation } from '../state';
 import { loadDistricts } from '../lib/districts';
 import { t } from '../i18n';
 import { Icon } from './Icon';
 import { CENTER, MAX_BOUNDS, inWarsaw } from '../lib/geo';
+import { activeFilterCount } from '../lib/filter';
 import type { Category, Place } from '../types';
 
 const SRC = 'places';
@@ -41,7 +42,7 @@ export function MapView({ active }: { active: boolean }) {
   const dataRef = useRef<any>({ type: 'FeatureCollection', features: [] });
   const selectedRef = useRef<string | null>(null);
   const userMarker = useRef<maplibregl.Marker | null>(null);
-  const lastFitKey = useRef('');
+  const appliedSig = useRef<string | null>(null);
   const [ml, setMl] = useState<ML | null>(null);
   const [overlay, setOverlay] = useState(() => localStorage.getItem(OVERLAY_KEY) === '1');
   const overlayRef = useRef(overlay);
@@ -152,11 +153,11 @@ export function MapView({ active }: { active: boolean }) {
           source: SRC,
           filter: ['has', 'point_count'],
           paint: {
-            'circle-color': '#D7263D',
-            'circle-stroke-color': dark ? '#16130F' : '#ffffff',
+            'circle-color': dark ? '#3B2024' : '#FFE3E0',
+            'circle-stroke-color': dark ? '#FF8E9B' : '#D7263D',
             'circle-stroke-width': 2.5,
             'circle-radius': ['step', ['get', 'point_count'], 18, 10, 22, 25, 28],
-            'circle-opacity': 0.92,
+            'circle-opacity': 0.96,
           },
         });
         m.addLayer({
@@ -170,7 +171,7 @@ export function MapView({ active }: { active: boolean }) {
             'text-size': 13,
             'text-allow-overlap': true,
           },
-          paint: { 'text-color': '#ffffff' },
+          paint: { 'text-color': dark ? '#FFD9DD' : '#8C1221' },
         });
         markers.current.forEach((x) => x.remove());
         markers.current.clear();
@@ -260,36 +261,43 @@ export function MapView({ active }: { active: boolean }) {
     markers.current.forEach((mk, id) => mk.getElement().classList.toggle('sel', id === selected));
   }, [selected, ml]);
 
-  // fit when the set of visible places changes (or the tab becomes active)
-  const fitSig = JSON.stringify(filters.value) + (filters.value.maxKm !== null && userLocation.value ? '@' : '');
-  const fitCause = useRef('');
-  const fitAll = useRef<Place[] | null>(null);
+  // Start view (your location if known, else central Warsaw) while no filter narrows the set; fit to the
+  // result only when a narrowing filter is on and changes. Data reloads and drafts never move the map.
+  // With a distance limit the set also drifts as the user moves, so the signature only notes the first fix.
+  const f = filters.value;
+  const narrowed = activeFilterCount(f) > 0 || f.text.trim() !== '';
+  const viewSig = JSON.stringify({ ...f, sort: 0 }) + (f.maxKm !== null && userLocation.value ? '@' : '');
   useEffect(() => {
     const m = map.current;
     if (!m || !ml || !active) return;
     m.resize();
-    const key = places.map((p) => p.id).sort().join(',');
-    if (key === lastFitKey.current || !places.length) return;
-    // With a distance limit the set also drifts as the user moves: only refit when the filters or the data
-    // changed (or the first fix arrived), not on every GPS update.
-    if (lastFitKey.current && fitCause.current === fitSig && fitAll.current === allPlaces.value) return;
-    fitCause.current = fitSig;
-    fitAll.current = allPlaces.value;
-    lastFitKey.current = key;
+    if (appliedSig.current === viewSig) return;
+    if (narrowed && !places.length) return; // wait for data (or an empty result)
+    const first = appliedSig.current === null;
+    appliedSig.current = viewSig;
+    if (selected && first) return; // opened on a place: the effect below brings it into view
+    const duration = first ? 0 : 600;
+    if (!narrowed) {
+      const u = userLocation.value;
+      if (u && inWarsaw(u.lat, u.lng)) m.easeTo({ center: [u.lng, u.lat], zoom: 13, duration });
+      else m.easeTo({ center: CENTER, zoom: 12, duration });
+      return;
+    }
     const b = new ml.LngLatBounds();
     places.forEach((p) => b.extend([p.lng, p.lat]));
     m.fitBounds(b, {
       padding: { top: 70, bottom: 90, left: 50, right: 50 },
       maxZoom: places.length > 20 ? 11 : 15,
-      duration: 600,
+      duration,
     });
-  }, [places, active, ml]);
+  }, [viewSig, active, ml, places.length > 0]);
 
-  // fly to selected place
+  // fly to selected place (once the data is there, so a deep link works too)
   useEffect(() => {
     const p = places.find((x) => x.id === selected);
-    if (p && map.current) map.current.easeTo({ center: [p.lng, p.lat], offset: [0, -120], duration: 400 });
-  }, [selected, ml]);
+    const m = map.current;
+    if (p && m) m.easeTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 13), offset: [0, -120], duration: 400 });
+  }, [selected, ml, places.length > 0]);
 
   // user dot
   const loc = userLocation.value;

@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PersonRating, Place, Season, Setting } from '../types';
-import { allTags, categories, commit, settings, updatePlace, userLocation } from '../state';
-import { isOpenNow, parseOpeningHours } from '../lib/openingHours';
+import { allTags, categories, commit, hasHours, settings, updatePlace, userLocation } from '../state';
+import { isOpenNow, parseOpeningHours, todayHours } from '../lib/openingHours';
+import { tagFromInput, tagMatches } from '../lib/tags';
 import { averageRating, raterName, ratingEntries, withRating } from '../lib/ratings';
 import { settingOf } from '../lib/weather';
 import { googleDriveLink, googlePlaceLink, googleWalkLink, jakdojadeLink } from '../lib/links';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
 import { priceLabel } from '../lib/price';
-import { t, formatDate } from '../i18n';
+import { t, formatDate, tagLabel } from '../i18n';
 import { morphing } from '../lib/morph';
 import { BottomSheet } from './BottomSheet';
 import { NamePrompt } from './NamePrompt';
 import { Icon } from './Icon';
 import { Mascot } from './Mascot';
+import { PlacePhoto } from './PlacePhoto';
 
 /** Unsaved text drafts survive closing the sheet; keyed by `placeId:field`. */
 const textDrafts = new Map<string, string>();
@@ -116,6 +118,13 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
   );
 }
 
+function TodayHours({ hours }: { hours: string }) {
+  const sched = parseOpeningHours(hours);
+  if (!sched) return null;
+  const h = todayHours(sched);
+  return <span class="muted">{h.kind === 'closed' ? t.place.todayClosed : h.kind === 'allDay' ? t.place.today24h : t.place.todayHours(h.text)}</span>;
+}
+
 function ViewBody({ place, onEdit }: { place: Place; onEdit: () => void }) {
   const cat = categories.value.find((c) => c.id === place.category);
   const km = distanceTo(place, userLocation.value);
@@ -177,7 +186,9 @@ function ViewBody({ place, onEdit }: { place: Place; onEdit: () => void }) {
       </header>
       {place.address && <div class="card-meta">{place.address}</div>}
       {place.description && <div class="sheet-desc muted">{place.description}</div>}
-      {open !== undefined && <div><span class={'open-badge ' + (open ? 'open' : 'closed')} style={{ marginLeft: 0 }}>{open ? t.place.openNow : t.place.closedNow}</span></div>}
+      <PlacePhoto place={place} />
+      {open !== undefined && <div><span class={'open-badge ' + (open ? 'open' : 'closed')} style={{ marginLeft: 0 }}>{open ? t.place.openNow : t.place.closedNow}</span> <TodayHours hours={place.hours!} /></div>}
+      {open === undefined && hasHours.value && <div class="muted">{t.place.hoursUnknown}</div>}
 
       <div class="cta-row">
         <a class="btn primary" href={googleDriveLink(place)} target="_blank" rel="noopener"><Icon name="car" size={22} />{t.place.drive}</a>
@@ -231,7 +242,7 @@ function ViewBody({ place, onEdit }: { place: Place; onEdit: () => void }) {
       </div>
 
       {place.notes && <div class="sheet-notes">{place.notes}</div>}
-      {place.tags.length > 0 && <div class="muted">{place.tags.map((tg) => '#' + tg).join(' ')}</div>}
+      {place.tags.length > 0 && <div class="muted">{place.tags.map((tg) => '#' + tagLabel(tg)).join(' ')}</div>}
       <div class="muted">{place.visits.length ? t.place.visitsSummary(place.visits.length, formatDate(place.visits[0])) : t.place.noVisits}</div>
     </div>
   );
@@ -261,7 +272,7 @@ function EditBody({ place, onClose, onDone }: { place: Place; onClose: () => voi
   const effSetting = settingOf(place, categories.value);
   const setPrice = (n: number) => updatePlace(place.id, { price: (place.price === n ? undefined : n) as Place['price'] });
   const addTag = (raw: string) => {
-    const tag = raw.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-').slice(0, 40);
+    const tag = tagFromInput(raw, allTags.value);
     setTagInput('');
     if (!tag || place.tags.includes(tag) || place.tags.length >= 20) return;
     updatePlace(place.id, { tags: [...place.tags, tag] });
@@ -271,7 +282,7 @@ function EditBody({ place, onClose, onDone }: { place: Place; onClose: () => voi
     if (commit((f) => ({ ...f, places: f.places.filter((p) => p.id !== place.id) }), t.toast.deleted)) onClose();
   };
 
-  const suggestions = allTags.value.filter((x) => !place.tags.includes(x) && tagInput && x.includes(tagInput.toLowerCase())).slice(0, 5);
+  const suggestions = allTags.value.filter((x) => !place.tags.includes(x) && tagInput && tagMatches(x, tagInput)).slice(0, 5);
 
   return (
     <div class="sheet-body" style={{ '--c': cat?.color ?? '#888' }}>
@@ -330,7 +341,7 @@ function EditBody({ place, onClose, onDone }: { place: Place; onClose: () => voi
       <div class="chips">
         {place.tags.map((tg) => (
           <span key={tg} class="chip on static">
-            #{tg}
+            #{tagLabel(tg)}
             <button class="x" aria-label={t.aria.removeTag(tg)} onClick={() => updatePlace(place.id, { tags: place.tags.filter((x) => x !== tg) })}><Icon name="close" size={14} /></button>
           </span>
         ))}
@@ -346,7 +357,7 @@ function EditBody({ place, onClose, onDone }: { place: Place; onClose: () => voi
         )}
       </div>
       {suggestions.length > 0 && (
-        <div class="chips">{suggestions.map((s) => <button key={s} class="chip" onClick={() => addTag(s)}>#{s}</button>)}</div>
+        <div class="chips">{suggestions.map((s) => <button key={s} class="chip" onClick={() => addTag(s)}>#{tagLabel(s)}</button>)}</div>
       )}
 
       <div class="field-label">{t.place.visits}</div>

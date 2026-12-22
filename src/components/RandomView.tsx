@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { allPlaces, categories, dietTags, filters, hasHours, hasSeasons, homeLocation, locationState, modes, navigate, pickHistory, saveModes, setMaxKm, showToast } from '../state';
 import { activeMood, availableMoods, clearDrawNarrowing, drawKind, drawMood, drawPool, homeIntent, drawReasons, hiddenToday, restoreHidden, seasonOn, setKind, startDraw, syncKindFromFilters, weather, weatherLoading, weatherOn, type DrawKind, type DrawMood } from '../draw';
 import { canDuel, startDuel } from '../duel';
-import { locale, t } from '../i18n';
+import { locale, t, tagLabel } from '../i18n';
 import { priceLabel } from '../lib/price';
 import type { Mode } from '../types';
 import { Icon, type IconName } from './Icon';
@@ -21,6 +21,18 @@ const DIET = [
 ];
 const REASON_ICON: Record<string, IconName> = { rain: 'cloud-rain', snow: 'snow', warm: 'moon', summer: 'sun', winter: 'snow' };
 const KINDS: DrawKind[] = ['food', 'activity', 'date'];
+
+/** Arrow keys move the radio selection (roving tabindex); Home/End jump to the ends. */
+function kindKeys(e: KeyboardEvent) {
+  const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : e.key === 'Home' ? -KINDS.length : e.key === 'End' ? KINDS.length : 0;
+  if (!d) return;
+  e.preventDefault();
+  const grp = e.currentTarget as HTMLElement;
+  const i = KINDS.indexOf(drawKind.peek());
+  const next = Math.abs(d) > 1 ? (d < 0 ? 0 : KINDS.length - 1) : (i + d + KINDS.length) % KINDS.length;
+  setKind(KINDS[next]);
+  requestAnimationFrame(() => grp.querySelector<HTMLElement>('[aria-checked=true]')?.focus());
+}
 const DISTANCES = [null, 2, 5, 10];
 const MOOD_ICON: Record<DrawMood, IconName> = { longAgo: 'clock', new: 'sparkle', home: 'home' };
 const toggleIn = <T,>(arr: T[], v: T): T[] => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -31,7 +43,7 @@ function defaultModeName(): string {
   const parts = [
     ...f.categories.map((id) => categories.value.find((c) => c.id === id)?.name).filter((x): x is string => !!x),
     ...[...f.prices].sort().map((n) => t.price.levels[n - 1]).filter(Boolean),
-    ...f.tags.map((x) => '#' + x),
+    ...f.tags.map((x) => '#' + tagLabel(x)),
   ];
   return parts.length ? parts.join(' · ') : t.random.modeDefault;
 }
@@ -155,9 +167,9 @@ export function RandomView() {
       <div class="draw-scroll">
         <Mascot mood={pool.length ? 'idle' : 'sleepy'} size={112} />
         <h2 class="draw-title">{t.random.title}</h2>
-        <div class="seg" role="radiogroup" aria-label={t.random.kindLabel}>
+        <div class="seg" role="radiogroup" aria-label={t.random.kindLabel} onKeyDown={kindKeys}>
           {KINDS.map((k) => (
-            <button key={k} role="radio" aria-checked={kind === k} class={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{t.random.kinds[k]}</button>
+            <button key={k} role="radio" aria-checked={kind === k} tabIndex={kind === k ? 0 : -1} class={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{t.random.kinds[k]}</button>
           ))}
         </div>
 

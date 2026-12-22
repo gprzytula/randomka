@@ -3,7 +3,8 @@ import { allDistricts, allTags, categories, dietTags, filteredPlaces, filters, h
 import { activeFilterCount, defaultFilters, norm } from '../lib/filter';
 import type { SortKey } from '../types';
 import { priceLabel } from '../lib/price';
-import { t } from '../i18n';
+import { t, tagLabel } from '../i18n';
+import { tagMatches } from '../lib/tags';
 import { BottomSheet } from './BottomSheet';
 
 const DIET_LABEL: Record<string, string> = { vegan: t.filterPanel.vegan, 'gluten-free': t.filterPanel.glutenFree };
@@ -21,7 +22,7 @@ function Tags() {
   const all = allTags.value.filter((tg) => !diet.includes(tg));
   const query = norm(q.trim().replace(/^#/, ''));
   const shown = query
-    ? all.filter((tg) => norm(tg).includes(query)).slice(0, MAX_FOUND)
+    ? all.filter((tg) => tagMatches(tg, query)).slice(0, MAX_FOUND)
     : [...f.tags.filter((tg) => all.includes(tg)), ...all.filter((tg) => !f.tags.includes(tg)).slice(0, TOP_TAGS)];
   return (
     <section>
@@ -37,7 +38,7 @@ function Tags() {
       />
       <div class="chips">
         {shown.map((tg) => (
-          <button key={tg} class={'chip' + (f.tags.includes(tg) ? ' on' : '')} aria-pressed={f.tags.includes(tg)} onClick={() => set({ tags: toggle(f.tags, tg) })}>#{tg}</button>
+          <button key={tg} class={'chip' + (f.tags.includes(tg) ? ' on' : '')} aria-pressed={f.tags.includes(tg)} onClick={() => set({ tags: toggle(f.tags, tg) })}>#{tagLabel(tg)}</button>
         ))}
         {query && shown.length === 0 && <span class="muted">{t.filterPanel.noTag}</span>}
       </div>

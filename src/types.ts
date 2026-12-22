@@ -43,6 +43,8 @@ export interface Place {
   /** Short blurb about the place (max 200 chars). */
   description?: string;
   notes?: string;
+  /** Hand-maintained in places.json (not editable in the app, never sent in issues): hotlinked Wikimedia thumbnail. */
+  photo?: { url: string; page: string; credit: string };
   /** Per-place override of the category's indoor/outdoor setting. */
   setting?: Setting;
   /** Seasons the place is best in. Missing/empty = year-round. */

@@ -7,7 +7,8 @@ import { parseShare } from '../lib/share';
 import { normalizeGoogleUrl } from '../lib/googleUrl';
 import { findDuplicate, makeId } from '../lib/placeRules';
 import { priceLabel } from '../lib/price';
-import { t } from '../i18n';
+import { t, tagLabel } from '../i18n';
+import { MAX_TAG, tagFromInput, tagMatches } from '../lib/tags';
 import { Icon } from './Icon';
 import { PickMap } from './PickMap';
 
@@ -20,9 +21,8 @@ const MAX_ADDRESS = 200;
 const MAX_DISTRICT = 60;
 const MAX_DESC = 200;
 const MAX_TAGS = 20;
-const MAX_TAG = 40;
 const hasUrl = (s: string) => /https?:\/\//i.test(s);
-const toTag = (raw: string) => raw.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-').slice(0, MAX_TAG);
+const toTag = (raw: string) => tagFromInput(raw, allTags.value);
 const coordsText = (l: Loc) => `${l.lat.toFixed(5)}, ${l.lng.toFixed(5)}`;
 
 function Duplicate({ dup }: { dup: Place }) {
@@ -144,7 +144,7 @@ export function AddPlace() {
     setTagInput('');
     if (tag && !tags.includes(tag) && tags.length < MAX_TAGS) setTags([...tags, tag]);
   };
-  const tagSug = allTags.value.filter((x) => !tags.includes(x) && (!tagInput || x.includes(tagInput.toLowerCase()))).slice(0, 6);
+  const tagSug = allTags.value.filter((x) => !tags.includes(x) && tagMatches(x, tagInput)).slice(0, 6);
 
   const urlInput = googleUrl ?? link ?? '';
   const urlNorm = urlInput.trim() ? normalizeGoogleUrl(urlInput) : undefined;
@@ -274,12 +274,12 @@ export function AddPlace() {
               </label>
               <div class="field"><span class="field-label">{t.add.tags}</span>
                 <div class="chips">
-                  {tags.map((tg) => <span key={tg} class="chip on static">#{tg}<button class="x" onClick={() => setTags(tags.filter((x) => x !== tg))} aria-label={t.aria.removeTag(tg)}><Icon name="close" size={14} /></button></span>)}
+                  {tags.map((tg) => <span key={tg} class="chip on static">#{tagLabel(tg)}<button class="x" onClick={() => setTags(tags.filter((x) => x !== tg))} aria-label={t.aria.removeTag(tg)}><Icon name="close" size={14} /></button></span>)}
                   <input class="tag-input" value={tagInput} maxLength={MAX_TAG} placeholder={t.place.addTag} aria-label={t.place.addTag}
                     onInput={(e) => setTagInput((e.target as HTMLInputElement).value)}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ',') && (e.preventDefault(), addTag(tagInput))} />
                 </div>
-                <div class="chips">{tagSug.map((s) => <button key={s} class="chip" onClick={() => addTag(s)}>#{s}</button>)}</div>
+                <div class="chips">{tagSug.map((s) => <button key={s} class="chip" onClick={() => addTag(s)}>#{tagLabel(s)}</button>)}</div>
               </div>
               <label class="field"><span class="field-label">{t.add.googleLink}</span>
                 <input type="url" inputMode="url" value={urlInput} placeholder="https://maps.app.goo.gl/…" aria-invalid={urlBad} autocomplete="off" onInput={(e) => setGoogleUrl((e.target as HTMLInputElement).value)} />

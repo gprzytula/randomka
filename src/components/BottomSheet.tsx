@@ -4,6 +4,10 @@ import { morphing } from '../lib/morph';
 
 const prefersReducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** Open sheets, topmost last: one Escape / Tab trap belongs to the top one only. */
+const openSheets: object[] = [];
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
 /**
  * Modal bottom sheet: scrim, grip, scrolling content and an optional fixed footer.
  * Closes with a slide-out animation (scrim tap, Escape, drag down or flick) and then calls `onClose` once.
@@ -24,6 +28,8 @@ export function BottomSheet({ onClose, label, children, footer, morph }: {
   const closing = useRef(false);
   const timer = useRef<number | undefined>(undefined);
   const noAnim = useRef(!!morph && morphing.value); // a view transition slides the sheet in: no second CSS entrance
+  const token = useRef({});
+  const opener = useRef(document.activeElement as HTMLElement | null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -48,11 +54,31 @@ export function BottomSheet({ onClose, label, children, footer, morph }: {
   closeRef.current = requestClose;
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // Escape closes the sheet (inputs can stop the event to handle Escape themselves)
+  // Escape closes the top sheet only (inputs can stop the event to handle Escape themselves); Tab stays inside it
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
+    const me = token.current;
+    openSheets.push(me);
+    const el = sheet.current!;
+    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (openSheets[openSheets.length - 1] !== me) return;
+      if (e.key === 'Escape') return closeRef.current();
+      if (e.key !== 'Tab') return;
+      const items = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => !x.closest('[inert]') && x.getClientRects().length > 0);
+      if (!items.length) { e.preventDefault(); return el.focus({ preventScroll: true }); }
+      const first = items[0], last = items[items.length - 1];
+      const cur = document.activeElement;
+      if (!el.contains(cur) || cur === el) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && cur === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && cur === last) { e.preventDefault(); first.focus(); }
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      openSheets.splice(openSheets.indexOf(me), 1);
+      const back = opener.current;
+      if (back && back !== document.body && document.contains(back) && (!document.activeElement || document.activeElement === document.body || el.contains(document.activeElement))) back.focus({ preventScroll: true });
+    };
   }, []);
 
   // drag from the grip, or from the content when it is scrolled to the top and pulled down (1:1 with the finger)
@@ -133,6 +159,7 @@ export function BottomSheet({ onClose, label, children, footer, morph }: {
         ref={sheet}
         class={'sheet' + (noAnim.current ? ' no-anim' : '')}
         style={morph && morphing.value ? { viewTransitionName: 'place-sheet' } : undefined}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={label}

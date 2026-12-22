@@ -26,8 +26,8 @@ src/
   duel.ts         "We dwoje": five cards, two people swipe, the match (overlay on `#/random/duel`)
   i18n.ts         all UI strings (pl + en)
   data/           load.ts, github.ts (contents API write-back), settings.ts
-  lib/            filter, random, geo, links, nominatim, share, price, maplibre, invite (share text), memories (stamps, anniversaries, districts)
-  components/     RandomView (home), DrawReveal, Duel, Memories, HomeSetup, MapView, ListView, AddPlace, PlaceSheet, Settings, Icon, Mascot, ...
+  lib/            filter, random, geo, links, nominatim, share, price, maplibre, invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts)
+  components/     RandomView (home), DrawReveal, Duel, Memories, HomeSetup, MapView, ListView, AddPlace, PlaceSheet, PlacePhoto, Settings, Icon, Mascot, ...
 public/data/places.json   the data
 scripts/import-takeout.mjs
 ```
@@ -44,6 +44,9 @@ Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/
 - `price` = 1|2|3|4 per person. Take the midpoint of Google's range: <40 zł → 1, <80 → 2, <150 → 3, otherwise 4. Omit the key when unknown and never write `null`.
 - Coordinates must be inside the Warsaw metro bbox: south 51.98, west 20.40, north 52.55, east 21.36 (`src/lib/geo.ts` `BBOX`; `scripts/import-takeout.mjs` and `scripts/apply-change.mjs` have copies). Keep all three in sync.
 - `district` = Warsaw dzielnica.
+- `hours` = OSM syntax (`Mo-Fr 12:00-22:00; Sa,Su off`). A day left out means closed, so only add a complete week, and never copy hours in a holiday week.
+- `photo` = `{url, page, credit}`: a hotlinked `upload.wikimedia.org` thumbnail, its Commons page, author + licence. Hand-maintained: issues cannot set it.
+- Tag ids are English; their Polish labels are in `src/i18n.ts` (`TAGS_PL`). Add a label for every new tag.
 - Check for duplicates by name and `googleUrl` before adding.
 
 ## Write path (issues → Action)

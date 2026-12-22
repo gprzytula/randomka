@@ -475,6 +475,34 @@ button.place-card:not(:disabled):active { transform: scale(.985); }
   .go-split .go, .duel-btn { height: 56px; }
 }
 
+/* phase 5: polish */
+.hours-unknown { font-size: 12px; font-weight: 700; color: var(--muted); }
+.reveal-card .open-badge, .reveal-card .hours-unknown { align-self: center; }
+.reveal-card.compact .open-badge, .reveal-card.compact .hours-unknown { align-self: start; }
+/* touch targets: 44 px, by real size where the layout allows and by an invisible hit area elsewhere */
+.chips .chip:not(.static), .tag-input, .map-tool, .field-actions .btn, .cat-row .kind-in, .cat-row .color-in, .cat-row .setting-in { min-height: 44px; }
+.tag-input { height: 44px; }
+.chip-row { padding: 5px; margin: -2px -5px; }
+.chip-row-wrap .chip-row { margin-inline: -5px 0; }
+.chip-row .chip, .chip.mode .mode-btn, .chip.small, .link-btn, .seg button, .save-mode, .more-btn, .notice-btn, .notice-x, .chip .x { position: relative; }
+.chip-row .chip::after, .chip.mode .mode-btn::after, .save-mode::after { content: ''; position: absolute; inset: -5px 0; }
+.chip.small::after, .link-btn::after, .more-btn::after { content: ''; position: absolute; inset: -6px 0; }
+.seg button::after { content: ''; position: absolute; inset: -2px 0; }
+.chip .x::after { content: ''; position: absolute; inset: -8px; }
+.chip.mode .x { width: 44px; height: 36px; margin-right: 0; }
+.chip.mode .x::after { inset: -4px 0; }
+.notice-actions { gap: 12px; }
+.notice-btn::after { content: ''; position: absolute; inset: -12px -3px; }
+.notice-x::after { content: ''; position: absolute; inset: -13px -8px; }
+@media (max-height: 720px) {
+  .seg button::after { inset: -4px 0; }
+  .more-btn::after { inset: -3px 0; }
+}
+/* visible keyboard focus (programmatically focused headings and the sheet itself stay outline-free) */
+:is(button, a, summary, [role=radio], [role=button], .map-pin):focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+.price-seg button:focus-visible { outline-offset: -3px; }
+.sheet:focus, .reveal:focus, .duel:focus { outline: none; }
+
 /* memories */
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
 .sec-head h3 { margin: 0; }
@@ -501,3 +529,11 @@ button.place-card:not(:disabled):active { transform: scale(.985); }
 .memories-numbers { display: flex; flex-direction: column; gap: 14px; }
 .memories-numbers > * { flex-shrink: 0; }
 .row-link small { font-weight: 600; }
+
+/* phase 5: photos */
+.place-photo { margin: 0; width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.place-photo-img { aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: hidden; background: var(--accent-soft); }
+.place-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.place-photo figcaption { font-size: 12px; line-height: 1.3; color: var(--muted); text-align: left; overflow-wrap: anywhere; }
+.place-photo figcaption a { color: var(--muted); text-decoration: underline; }
+.reveal-card .place-photo { margin-top: var(--s2); }

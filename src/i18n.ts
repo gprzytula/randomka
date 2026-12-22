@@ -35,6 +35,32 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return many;
 }
 
+const TAGS_PL: Record<string, string> = {
+  aquapark: 'aquapark', arcade: 'salon gier', autumn: 'jesień', bakery: 'piekarnia', bar: 'bar', bbq: 'grill', beer: 'piwo',
+  billiards: 'bilard', 'board-games': 'gry planszowe', bowling: 'bowling', 'bubble-tea': 'bubble tea', burger: 'burger',
+  chicken: 'kurczak', chinese: 'chińskie', cocktails: 'koktajle', coffee: 'kawa', dessert: 'desery', events: 'wydarzenia',
+  food: 'jedzenie', games: 'gry', garden: 'ogród', georgian: 'gruzińskie', 'gluten-free': 'bez glutenu', golf: 'golf',
+  hotpot: 'hot pot', indoor: 'w środku', italian: 'włoskie', japanese: 'japońskie', karaoke: 'karaoke', karting: 'karting',
+  kayak: 'kajaki', korean: 'koreańskie', mexican: 'meksykańskie', 'middle-eastern': 'bliskowschodnie', 'milk-bar': 'bar mleczny',
+  noodles: 'makaron', onigiri: 'onigiri', 'outside-warsaw': 'poza Warszawą', park: 'park', pinball: 'flipery', pizza: 'pizza',
+  planetarium: 'planetarium', polish: 'polskie', pub: 'pub', pumpkins: 'dynie', quiz: 'quiz', 'rage-room': 'rage room',
+  ramen: 'ramen', riverside: 'nad rzeką', seafood: 'owoce morza', seasonal: 'sezonowe', sernik: 'sernik', snooker: 'snooker',
+  spa: 'spa', spanish: 'hiszpańskie', sports: 'sport', summer: 'lato', sushi: 'sushi', taiwanese: 'tajwańskie', tea: 'herbata',
+  team: 'dla grupy', thai: 'tajskie', trampolines: 'trampoliny', uzbek: 'uzbeckie', vegan: 'wegańskie', vietnamese: 'wietnamskie',
+  walk: 'spacer', whisky: 'whisky', wine: 'wino',
+};
+const TAGS_EN: Record<string, string> = {
+  'board-games': 'board games', 'bubble-tea': 'bubble tea', 'middle-eastern': 'middle eastern', 'milk-bar': 'milk bar',
+  'outside-warsaw': 'outside Warsaw', 'rage-room': 'rage room',
+};
+
+/** Display label of a tag id (ids stay English in the data). Unknown ids show as themselves. */
+export function tagLabel(id: string): string {
+  return (lang === 'pl' ? TAGS_PL : TAGS_EN)[id] ?? id;
+}
+/** [id, label] of every known tag, to turn typed text back into an id. */
+export const knownTags: [string, string][] = Object.keys(TAGS_PL).map((id) => [id, tagLabel(id)]);
+
 export function formatDate(iso: string): string {
   const d = new Date(`${iso}T00:00:00`);
   return isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale);
@@ -61,7 +87,7 @@ export const pl = {
     mainNav: 'Główna nawigacja',
     starsOf: (n: number) => `${n} z 5`,
     stars: (n: number) => `${n} z 5 gwiazdek`,
-    removeTag: (tg: string) => `Usuń tag ${tg}`,
+    removeTag: (tg: string) => `Usuń tag ${tagLabel(tg)}`,
   },
   filterPanel: {
     categories: 'Kategorie',
@@ -80,7 +106,7 @@ export const pl = {
     vegan: 'Wegańskie',
     glutenFree: 'Bez glutenu',
     openNow: 'Otwarte teraz',
-    openNowHint: 'Pokazuje tylko miejsca ze znanymi godzinami, które są teraz otwarte. Miejsca bez godzin są ukryte.',
+    openNowHint: 'Ukrywa miejsca, które są teraz zamknięte. Miejsca bez znanych godzin zostają i są oznaczone.',
     openNowTitle: 'Godziny',
   },
   price: {
@@ -141,7 +167,7 @@ export const pl = {
     reasonSnow: 'Śnieg: zimowe miejsca mają pierwszeństwo',
     reasonWarm: 'Ciepły wieczór: lepsze miejsca na zewnątrz',
     reasonSummer: 'Lato: preferujemy letnie miejsca',
-    reasonWinter: 'Zima: preferujemy zimowe miejsca',
+    reasonWinter: 'Zima: letnie miejsca rzadziej',
     weatherLoading: 'Sprawdzam pogodę…',
     qMood: 'Nastrój',
     moods: { longAgo: 'Dawno nie byliśmy', new: 'Coś nowego', home: 'Blisko domu' },
@@ -183,6 +209,10 @@ export const pl = {
     hoursInvalid: 'Nie rozpoznaję tego formatu (składnia OSM opening_hours)',
     openNow: 'Otwarte teraz',
     closedNow: 'Zamknięte teraz',
+    hoursUnknown: 'Godziny nieznane',
+    todayHours: (h: string) => `dziś ${h}`,
+    todayClosed: 'dziś zamknięte',
+    today24h: 'dziś całą dobę',
     setting: 'Miejsce',
     settingAuto: 'Domyślnie z kategorii',
     seasons: 'Sezon',
@@ -323,6 +353,8 @@ export const pl = {
     two: (a: string, b: string) => `Dziś idziemy: ${a}, a potem ${b} 💕`,
     copied: 'Skopiowano zaproszenie',
     failed: 'Nie udało się skopiować zaproszenia',
+    cardHeading: 'Dziś idziemy',
+    photoBy: 'Zdjęcie',
   },
   duel: {
     title: 'We dwoje',
@@ -408,7 +440,7 @@ export const en: Dict = {
     mainNav: 'Main',
     starsOf: (n: number) => `${n} of 5`,
     stars: (n: number) => `${n} of 5 stars`,
-    removeTag: (tg: string) => `Remove tag ${tg}`,
+    removeTag: (tg: string) => `Remove tag ${tagLabel(tg)}`,
   },
   filterPanel: {
     categories: 'Categories',
@@ -427,7 +459,7 @@ export const en: Dict = {
     vegan: 'Vegan',
     glutenFree: 'Gluten-free',
     openNow: 'Open now',
-    openNowHint: 'Shows only places with known hours that are open right now. Places without hours are hidden.',
+    openNowHint: 'Hides places that are closed right now. Places with unknown hours stay and are marked.',
     openNowTitle: 'Hours',
   },
   price: {
@@ -488,7 +520,7 @@ export const en: Dict = {
     reasonSnow: 'Snow: winter places first',
     reasonWarm: 'Warm evening: outdoor places first',
     reasonSummer: 'Summer: preferring summer places',
-    reasonWinter: 'Winter: preferring winter places',
+    reasonWinter: 'Winter: summer places less often',
     weatherLoading: 'Checking the weather…',
     qMood: 'Mood',
     moods: { longAgo: 'Been a while', new: 'Something new', home: 'Near home' },
@@ -530,6 +562,10 @@ export const en: Dict = {
     hoursInvalid: 'Format not recognised (OSM opening_hours syntax)',
     openNow: 'Open now',
     closedNow: 'Closed now',
+    hoursUnknown: 'Hours unknown',
+    todayHours: (h: string) => `today ${h}`,
+    todayClosed: 'closed today',
+    today24h: 'today open 24 h',
     setting: 'Setting',
     settingAuto: 'Default from category',
     seasons: 'Season',
@@ -670,6 +706,8 @@ export const en: Dict = {
     two: (a: string, b: string) => `Today we're going to: ${a}, then ${b} 💕`,
     copied: 'Invitation copied',
     failed: 'Could not copy the invitation',
+    cardHeading: "Today we're going to",
+    photoBy: 'Photo',
   },
   duel: {
     title: 'Together',
