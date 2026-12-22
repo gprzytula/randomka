@@ -6,7 +6,7 @@ The name is wordplay: **random** + **-ka**, which sounds like *randka* (Polish f
 
 Repo: https://github.com/gprzytula/randomka · Live app: https://gprzytula.github.io/randomka/
 
-A shared, public list of places in Warsaw: restaurants, date spots, and summer or winter activities. It is a mobile-first PWA with no backend. The data lives in `public/data/places.json` in this repo, and the app reads and writes it through the GitHub API. Hosting is GitHub Pages, so it costs nothing to run.
+A shared, public list of places in Warsaw: restaurants, date spots, and summer or winter activities. It is a mobile-first PWA with no backend. The data lives in `public/data/places.json` in this repo, and the app proposes changes to it through GitHub issues. Hosting is GitHub Pages, so it costs nothing to run.
 
 ## Features
 
@@ -33,16 +33,14 @@ A shared, public list of places in Warsaw: restaurants, date spots, and summer o
 
 The app then opens full-screen from the home screen.
 
-## Connecting GitHub (for editing)
+## Editing the list
 
-Without a token the app is read-only. To edit:
+No token or setup is needed. Visits, ratings, edits and new places are saved on your phone right away. When you are ready:
 
-1. Create a **fine-grained personal access token** at GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens.
-2. Set **Repository access** to *Only select repositories* and pick this repo.
-3. Under **Repository permissions**, set **Contents** to **Read and write**. Nothing else is needed.
-4. In the app, open **Settings**, enter owner, repo, branch (`main`) and the token, then press "Test connection".
+1. Tap "N zmian do wysłania" and then "Wyślij na GitHub".
+2. On the GitHub page that opens, press **Submit new issue** (you need a GitHub account).
 
-Each person who edits the list makes their own token and is added as a collaborator on the repo (Settings → Collaborators). Every change is a commit, so the history shows who changed what.
+A GitHub Action checks the changes, commits them to `places.json` and redeploys the site in about a minute. New places and ratings are accepted from anyone. Everything else, visits included, is applied at once only for collaborators (Settings → Collaborators); from other people it waits for the `approved` label.
 
 ## Importing from Google Takeout
 

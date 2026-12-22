@@ -7,6 +7,7 @@ import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
 import { googleComboLink, googleDriveLink } from '../lib/links';
 import { priceLabel } from '../lib/price';
+import { roundedRating } from '../lib/ratings';
 import { t } from '../i18n';
 import { Icon } from './Icon';
 import { Mascot } from './Mascot';
@@ -48,7 +49,7 @@ function RevealCard({ place, compact, headingRef }: { place: Place; compact: boo
       <h2 ref={headingRef} tabIndex={-1}>{place.name}</h2>
       <div class="card-meta">{meta}</div>
       {place.description && <p class="reveal-desc">{place.description}</p>}
-      <Stars n={place.rating} />
+      <Stars n={roundedRating(place)} />
       <button class="link-btn" onClick={() => navigate('#/place/' + encodeURIComponent(place.id))}>{t.random.open}</button>
     </article>
   );
@@ -58,7 +59,7 @@ function Inner({ r }: { r: Reveal }) {
   const root = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [flick, setFlick] = useState('');
-  const sheetOpen = route.value.startsWith('#/place/');
+  const sheetOpen = route.value.startsWith('#/place/') || route.value === '#/changes';
   const rolling = r.phase === 'rolling';
   const cat = categories.value.find((c) => c.id === r.places[0]?.category);
   const accent = cat?.color ?? '#D7263D';
@@ -68,7 +69,7 @@ function Inner({ r }: { r: Reveal }) {
     if (!rolling && !sheetOpen) heading.current?.focus({ preventScroll: true });
   }, [rolling, sheetOpen, r.seq]);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !route.peek().startsWith('#/place/')) closeReveal(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !/^#\/(place\/|changes)/.test(route.peek())) closeReveal(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);

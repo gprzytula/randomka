@@ -1,6 +1,7 @@
 import type { Filters, Place, UserLocation } from '../types';
 import { haversineKm } from './geo';
 import { isOpenNow } from './openingHours';
+import { averageRating } from './ratings';
 
 export const norm = (s: string) =>
   s
@@ -11,7 +12,7 @@ export const norm = (s: string) =>
     .toLowerCase();
 
 export function defaultFilters(): Filters {
-  return { text: '', categories: [], tags: [], diet: [], prices: [], district: '', openNow: false, sort: 'recent' };
+  return { text: '', categories: [], tags: [], diet: [], prices: [], district: '', maxKm: null, openNow: false, sort: 'recent' };
 }
 
 export function activeFilterCount(f: Filters): number {
@@ -21,6 +22,7 @@ export function activeFilterCount(f: Filters): number {
   if (f.diet.length) n++;
   if (f.prices.length) n++;
   if (f.district) n++;
+  if (f.maxKm !== null) n++;
   if (f.openNow) n++;
   return n;
 }
@@ -37,6 +39,7 @@ export function applyFilters(places: Place[], f: Filters, loc: UserLocation | nu
     if (f.diet.length && !f.diet.every((t) => p.tags.includes(t))) return false;
     if (f.prices.length && !(p.price && f.prices.includes(p.price))) return false;
     if (f.district && p.district !== f.district) return false;
+    if (f.maxKm !== null && loc && haversineKm(loc, p) > f.maxKm) return false; // location unknown: not narrowed
     if (f.openNow && !(p.hours && isOpenNow(p.hours) === true)) return false;
     if (q) {
       const hay = norm([p.name, p.description ?? '', p.notes ?? '', p.address ?? '', p.district ?? '', p.tags.join(' ')].join(' '));
@@ -51,7 +54,7 @@ export function applyFilters(places: Place[], f: Filters, loc: UserLocation | nu
       case 'distance':
         return haversineKm(loc!, a) - haversineKm(loc!, b);
       case 'rating':
-        return (b.rating ?? 0) - (a.rating ?? 0) || cmpStr(a.name, b.name);
+        return (averageRating(b)?.avg ?? 0) - (averageRating(a)?.avg ?? 0) || cmpStr(a.name, b.name);
       case 'name':
         return cmpStr(a.name, b.name);
       case 'lastVisited':

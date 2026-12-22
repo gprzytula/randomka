@@ -31,6 +31,21 @@ export function coordsFromUrl(url: string): { lat: number; lng: number } | undef
   return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : undefined;
 }
 
+/** The place name in a long Google URL: `/maps/place/Hala+Koszyki/@52.2,21.0,17z/…` → "Hala Koszyki". */
+export function nameFromUrl(url: string): string | undefined {
+  const m = url.match(/\/maps\/place\/([^/@?#]+)/i);
+  if (!m) return undefined;
+  const raw = m[1].replace(/\+/g, ' ');
+  let name = raw;
+  try {
+    name = decodeURIComponent(raw);
+  } catch {
+    /* keep raw */
+  }
+  name = name.trim();
+  return name && !/^-?\d+(?:\.\d+)?\s*,\s*-?\d/.test(name) ? name : undefined; // a coordinate pair is not a name
+}
+
 /**
  * Pure: turns Android share-target params into a prefill for the Add screen.
  *
@@ -73,6 +88,10 @@ export function parseShare(params: { title?: string | null; text?: string | null
   if (rest.length) out.address = rest.join(', ');
 
   if (url) {
+    if (!out.name) {
+      const n = nameFromUrl(url);
+      if (n) out.name = n;
+    }
     const c = coordsFromUrl(url);
     if (c) Object.assign(out, c);
   }

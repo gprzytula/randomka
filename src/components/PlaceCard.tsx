@@ -5,6 +5,7 @@ import { formatKm } from '../lib/geo';
 import { priceLabel } from '../lib/price';
 import { t } from '../i18n';
 import { morphOpen } from '../lib/morph';
+import { roundedRating } from '../lib/ratings';
 
 export function Stars({ n }: { n?: number }) {
   if (!n) return null;
@@ -24,7 +25,7 @@ export function PlaceCard({ place, onClick }: { place: Place; onClick?: () => vo
         </span>
         {place.description && <span class="card-desc">{place.description}</span>}
         <span class="card-meta">
-          <Stars n={place.rating} />
+          <Stars n={roundedRating(place)} />
         </span>
       </span>
     </button>

@@ -18,11 +18,12 @@ export const BBOX = { south: 51.98, west: 20.40, north: 52.55, east: 21.36 };
 
 export const TITLE_PREFIX = '[randomka] ';
 const MAX_JSON_BYTES = 50 * 1024;
-const MAX_OPS = 20;
+const MAX_OPS = 100;
+const MAX_VISITS = 1000;
 const MAX_PLACES = 5000;
 const TRUSTED_ASSOCIATIONS = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 const PUBLIC_OPS = ['add-place', 'rate'];
-const ALL_OPS = ['add-place', 'update-place', 'delete-place', 'rate', 'set-categories', 'set-modes'];
+const ALL_OPS = ['add-place', 'update-place', 'delete-place', 'rate', 'visit', 'set-categories', 'set-modes'];
 
 export class ValidationError extends Error {
   constructor(message) {
@@ -154,12 +155,12 @@ const ADD_KEYS = [
 ];
 const UPDATE_KEYS = [
   'name', 'category', 'tags', 'lat', 'lng', 'address', 'district', 'googleUrl',
-  'googlePlaceId', 'status', 'price', 'description', 'notes', 'setting', 'seasons', 'hours', 'rating',
+  'googlePlaceId', 'status', 'price', 'description', 'notes', 'setting', 'seasons', 'hours',
 ];
 // Fields that may be removed by `unset` (required ones may not).
 const UNSETTABLE = [
   'address', 'district', 'googleUrl', 'googlePlaceId', 'price', 'description', 'notes', 'setting',
-  'seasons', 'hours', 'rating',
+  'seasons', 'hours',
 ];
 
 function checkNoDuplicate(places, { name, googleUrl }, exceptId) {
@@ -241,7 +242,6 @@ function opUpdatePlace(file, op) {
       next.category = c;
     } else if (k === 'lat') next.lat = coord(v, 'lat', BBOX.south, BBOX.north);
     else if (k === 'lng') next.lng = coord(v, 'lng', BBOX.west, BBOX.east);
-    else if (k === 'rating') next.rating = intIn(v, 'rating', 1, 5);
     else if (k === 'status') { /* legacy, ignored */ }
     else next[k] = FIELD[k](v);
   }
@@ -278,6 +278,30 @@ function opRate(file, op) {
   }
   place.ratings = { ...(place.ratings || {}), [who]: entry };
   return `${who} rated "${place.name}" ${entry.rating}/5`;
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A visit on one date (per-date ops let two people's visits merge). */
+function opVisit(file, op, ctx) {
+  checkKeys(op, ['op', 'id', 'date', 'remove'], 'visit');
+  const i = findPlace(file, op.id);
+  if (typeof op.date !== 'string' || !DATE_RE.test(op.date)) fail('date must look like YYYY-MM-DD.');
+  const [y, m, d] = op.date.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) fail('date is not a real calendar date.');
+  if (y < 2000) fail('date is too far in the past (year 2000 or later).');
+  const tomorrow = new Date(Date.parse(ctx.now) + 86400000).toISOString().slice(0, 10);
+  if (op.date > tomorrow) fail('date is in the future.');
+  if (op.remove !== undefined && op.remove !== true) fail('remove must be true when present.');
+  const place = file.places[i];
+  const cur = Array.isArray(place.visits) ? place.visits : [];
+  const set = new Set(cur);
+  if (op.remove) set.delete(op.date);
+  else set.add(op.date);
+  if (set.size > MAX_VISITS) fail(`Too many visits (max ${MAX_VISITS}).`);
+  place.visits = [...set].sort().reverse();
+  return `${op.remove ? 'removed' : 'added'} visit ${op.date} ${op.remove ? 'from' : 'to'} "${place.name}"`;
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -376,6 +400,7 @@ export function applyChange(file, change, { trusted = false, now } = {}) {
     'update-place': (o) => opUpdatePlace(work, o),
     'delete-place': (o) => opDeletePlace(work, o),
     rate: (o) => opRate(work, o),
+    visit: (o) => opVisit(work, o, ctx),
     'set-categories': (o) => opSetCategories(work, o),
     'set-modes': (o) => opSetModes(work, o),
   };

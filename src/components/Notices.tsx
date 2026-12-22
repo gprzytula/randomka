@@ -1,7 +1,7 @@
 import { awaitingNotices, dismissFailed, failedNotices, unsentNotices, type UnsentNotice } from '../data/issueStatus';
 import { opsForRef, removePendingRef } from '../data/pending';
 import { openChangeIssue } from '../data/issue';
-import { reload, settings, showToast } from '../state';
+import { rebuild, settings, showToast } from '../state';
 import { t } from '../i18n';
 import { Icon } from './Icon';
 
@@ -17,7 +17,7 @@ function resend(n: UnsentNotice) {
 function discard(n: UnsentNotice) {
   removePendingRef(n.ref);
   unsentNotices.value = unsentNotices.value.filter((x) => x.ref !== n.ref);
-  void reload(true);
+  rebuild();
 }
 
 /** Rejected / awaiting-approval notices for submitted changes. */
@@ -31,7 +31,7 @@ export function Notices({ inert }: { inert?: boolean } = {}) {
       {failed.map((n) => (
         <div class="hint err notice" role="alert" key={n.ref}>
           <div class="notice-text">
-            <Icon name="warning" size={18} /><span>{n.summary || t.issue.rejected} — {n.reason || t.issue.noReason}</span>
+            <Icon name="warning" size={18} /><span>{n.summary || t.issue.rejected} — {n.reason || t.issue.noReason}. {t.issue.backToDrafts}</span>
           </div>
           <div class="notice-actions">
             {n.issueUrl && <a href={n.issueUrl} target="_blank" rel="noopener">{t.issue.open}</a>}

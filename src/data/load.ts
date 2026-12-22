@@ -1,9 +1,8 @@
 import type { PlacesFile } from '../types';
-import { applyPending } from './pending';
 
-/** Loads the static places.json and re-applies changes submitted but not yet deployed. */
+/** Loads the static places.json as the server has it (pending and draft changes are applied by state.ts). */
 export async function loadPlaces(): Promise<PlacesFile> {
   const r = await fetch(import.meta.env.BASE_URL + 'data/places.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error(`places.json ${r.status}`);
-  return applyPending((await r.json()) as PlacesFile);
+  return (await r.json()) as PlacesFile;
 }

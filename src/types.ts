@@ -38,7 +38,6 @@ export interface Place {
   googlePlaceId?: string;
   /** Legacy, ignored. */
   status?: string;
-  rating?: 1 | 2 | 3 | 4 | 5;
   /** Price per person: 1 <40 zł, 2 40–80, 3 80–150, 4 150+. */
   price?: 1 | 2 | 3 | 4;
   /** Short blurb about the place (max 200 chars). */
@@ -67,6 +66,8 @@ export interface Filters {
   diet: string[];
   prices: number[];
   district: string;
+  /** Max distance from the user in km (needs a location); null = any. Shared by map, list and draw. */
+  maxKm: number | null;
   /** Only places known to be open right now (needs `hours`). */
   openNow: boolean;
   sort: SortKey;

@@ -2,10 +2,12 @@ import { computed, effect, signal } from '@preact/signals';
 import type { Category, Filters, Mode, Place, PlacesFile, Settings, UserLocation } from './types';
 import { loadSettings, saveSettings } from './data/settings';
 import { loadPlaces } from './data/load';
-import { addPending } from './data/pending';
+import { addPending, applyPending } from './data/pending';
+import { drafts, onDraftsChangedElsewhere, setDrafts } from './data/drafts';
 import { openChangeIssue } from './data/issue';
 import { newRef } from './lib/issueMatch';
-import { diffToOps } from './lib/changes';
+import { applyOps, diffToOps } from './lib/changes';
+import { describeOp } from './lib/describe';
 import { applyFilters, defaultFilters } from './lib/filter';
 import { parseOpeningHours } from './lib/openingHours';
 import { t } from './i18n';
@@ -55,15 +57,15 @@ export const modes = computed<Mode[]>(() => data.value?.modes ?? localModes.valu
 
 /**
  * Save the whole modes list. If places.json already has a shared `modes` key, the change goes
- * through an issue (set-modes); otherwise it stays on this device only.
+ * through a draft (set-modes); otherwise it stays on this device only.
  */
-export async function saveModes(next: Mode[], action: string): Promise<boolean> {
+export function saveModes(next: Mode[]): boolean {
   if (!data.value?.modes) {
     localModes.value = next;
     saveLocalModes(next);
     return true;
   }
-  return commit(action, (f) => ({ ...f, modes: next }));
+  return commit((f) => ({ ...f, modes: next }));
 }
 
 /** Random-pick history (device-local, newest first). */
@@ -117,9 +119,11 @@ effect(() => {
 
 export const categories = computed<Category[]>(() => data.value?.categories ?? []);
 export const allPlaces = computed<Place[]>(() => data.value?.places ?? []);
-export const filteredPlaces = computed(() =>
-  applyFilters(allPlaces.value, filters.value, userLocation.value),
-);
+/** The location only matters to the result with a distance limit or the distance sort (no refresh on every GPS tick otherwise). */
+export const filteredPlaces = computed(() => {
+  const f = filters.value;
+  return applyFilters(allPlaces.value, f, f.maxKm !== null || f.sort === 'distance' ? userLocation.value : null);
+});
 export const allTags = computed(() => {
   const m = new Map<string, number>();
   for (const p of allPlaces.value) for (const tg of p.tags) m.set(tg, (m.get(tg) ?? 0) + 1);
@@ -183,9 +187,30 @@ export function closePlace(fallback: string) {
 /** Bumped on every tap of "near me"; the map centres on the user once per request. */
 export const locateRequest = signal(0);
 
+/** places.json as the server has it; `base` = raw + sent-but-unpublished changes; `data` = base + drafts. */
+let raw: PlacesFile | null = null;
+let rawAt = 0; // when `raw` was downloaded
+let base: PlacesFile | null = null;
+
+/** Rebuild `data` from the server file, the sent (pending) changes and the drafts. Synchronous, no network. */
+export function rebuild() {
+  if (!raw) return;
+  base = applyPending(raw, rawAt);
+  const after = applyOps(base, drafts.peek());
+  data.value = after;
+  const next = diffToOps(base, after); // drafts that are already reflected, or undone, vanish by themselves
+  if (JSON.stringify(next) !== JSON.stringify(drafts.peek())) setDrafts(next);
+}
+onDraftsChangedElsewhere(rebuild);
+
+/** Places to look names up in: the current ones first, then the server's (it still has deleted places). */
+export const lookupPlaces = (): Place[] => [...(data.peek()?.places ?? []), ...(base?.places ?? [])];
+
 export async function reload(silent = false) {
   try {
-    data.value = await loadPlaces();
+    raw = await loadPlaces();
+    rawAt = Date.now();
+    rebuild();
     loadError.value = null;
     if (!silent) showToast(t.toast.reloaded);
   } catch (e) {
@@ -194,36 +219,49 @@ export async function reload(silent = false) {
 }
 
 /**
- * Optimistic update: apply `fn` locally right away, turn the difference into change ops and open a
- * prefilled GitHub issue; a GitHub Action validates it and commits places.json. The ops are kept
- * as pending (re-applied on every load) until the deployed file reflects them.
- * Must be called synchronously from a user gesture so the browser allows the new tab.
+ * Save a change on this phone only: apply `fn` right away and keep the difference to the server
+ * state as drafts (sent later, all at once, by sendDrafts).
  */
-export async function commit(
-  message: string,
-  fn: (f: PlacesFile) => PlacesFile,
-  okMsg?: string,
-): Promise<boolean> {
+export function commit(fn: (f: PlacesFile) => PlacesFile, okMsg?: string): boolean {
   const before = data.value;
-  if (!before) return false;
+  if (!before || !base) return false;
   const after = fn(structuredClone(before));
-  const ops = diffToOps(before, after);
-  if (!ops.length) return true;
+  if (!diffToOps(before, after).length) return true;
   data.value = after;
-  const ref = newRef();
-  if (!openChangeIssue(message, settings.value.name.trim(), ops, t.toast.pasteBody, ref)) {
-    data.value = before;
-    showToast(t.toast.failed, 'err');
-    return false;
-  }
-  addPending(ops, ref, message);
-  showToast(okMsg ?? t.toast.submitted, 'ok', 8000);
+  setDrafts(diffToOps(base, after));
+  showToast(okMsg ?? t.toast.savedLocal, 'ok', 1800);
   return true;
 }
 
-export function updatePlace(id: string, patch: Partial<Place>, action: string) {
-  const name = allPlaces.value.find((p) => p.id === id)?.name ?? '';
-  return commit(`${action}: ${name}`, (f) => ({
+/** Open one GitHub issue with (up to 100 of) the drafts. Call synchronously from a click. */
+export function sendDrafts(): boolean {
+  const all = drafts.peek();
+  const ops = all.slice(0, 100);
+  if (!ops.length) return false;
+  const ref = newRef();
+  const summary = ops.length === 1 ? describeOp(ops[0], lookupPlaces(), categories.peek()) : t.outbox.summary(ops.length);
+  if (!openChangeIssue(summary, settings.value.name.trim(), ops, t.toast.pasteBody, ref)) {
+    showToast(t.toast.failed, 'err');
+    return false;
+  }
+  addPending(ops, ref, summary);
+  setDrafts(all.slice(ops.length));
+  rebuild();
+  return true; // the outbox sheet tells the user about the last step on GitHub
+}
+
+export function removeDraft(index: number) {
+  setDrafts(drafts.peek().filter((_, i) => i !== index));
+  rebuild();
+}
+
+export function discardDrafts() {
+  setDrafts([]);
+  rebuild();
+}
+
+export function updatePlace(id: string, patch: Partial<Place>) {
+  return commit((f) => ({
     ...f,
     places: f.places.map((p) => {
       if (p.id !== id) return p;
@@ -233,6 +271,16 @@ export function updatePlace(id: string, patch: Partial<Place>, action: string) {
     }),
   }));
 }
+
+/** The one distance limit shared by map, list and draw. It needs the location, so it starts it. */
+export function setMaxKm(km: number | null) {
+  filters.value = { ...filters.value, maxKm: km };
+  if (km !== null) startLocation();
+}
+// location refused: the limit can never apply, so drop it (the existing toast explains)
+effect(() => {
+  if (locationState.value === 'denied' && filters.peek().maxKm !== null) filters.value = { ...filters.peek(), maxKm: null };
+});
 
 export function startLocation() {
   if (!('geolocation' in navigator)) {

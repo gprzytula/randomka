@@ -34,14 +34,14 @@ export function newRef(): string {
 }
 
 export function findIssueForRef(issues: GhIssue[], ref: string): GhIssue | undefined {
-  const needle = `"ref": "${ref}"`;
+  const needles = [`"ref":"${ref}"`, `"ref": "${ref}"`];
   return issues.find(
     (i) =>
       !i.pull_request &&
       typeof i.title === 'string' &&
       i.title.startsWith(ISSUE_TITLE_PREFIX) &&
       typeof i.body === 'string' &&
-      i.body.includes(needle),
+      needles.some((n) => (i.body as string).includes(n)),
   );
 }
 

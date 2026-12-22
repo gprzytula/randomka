@@ -1,13 +1,11 @@
-import { useState } from 'preact/hooks';
 import { filters, filteredPlaces, locateRequest, locationState, startLocation, navigate } from '../state';
 import { activeFilterCount } from '../lib/filter';
-import { FilterPanel } from './FilterPanel';
 import { t } from '../i18n';
 import { Icon } from './Icon';
 import { Mascot } from './Mascot';
 
-export function TopBar() {
-  const [open, setOpen] = useState(false);
+/** Search + filter button. The filters themselves are a bottom sheet on `#/<tab>/filters`. */
+export function TopBar({ tab, filtersOpen }: { tab: 'map' | 'list'; filtersOpen: boolean }) {
   const count = activeFilterCount(filters.value);
   const loc = locationState.value;
   const locate = () => {
@@ -31,12 +29,11 @@ export function TopBar() {
           value={filters.value.text}
           onInput={(e) => (filters.value = { ...filters.value, text: (e.target as HTMLInputElement).value })}
         />
-        <button class={'icon-btn filter-btn' + (open ? ' on' : '')} onClick={() => setOpen(!open)} aria-label={t.filters} aria-expanded={open}>
+        <button class={'icon-btn filter-btn' + (filtersOpen ? ' on' : '')} onClick={() => navigate(`#/${tab}/filters`)} aria-label={t.filters} aria-haspopup="dialog" aria-expanded={filtersOpen}>
           <Icon name="filter" />{count > 0 && <span class="badge">{count}</span>}
         </button>
       </div>
       <div class="count-line">{t.places(filteredPlaces.value.length)}</div>
-      {open && <FilterPanel onClose={() => setOpen(false)} />}
     </header>
   );
 }

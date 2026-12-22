@@ -1,6 +1,7 @@
 import { signal } from '@preact/signals';
 import { REPO_NAME, REPO_OWNER } from './repo';
-import { pendingRefs, removePendingRef, newestPendingAt, oldestPendingAt } from './pending';
+import { pendingRefs, removePendingRef, newestPendingAt, oldestPendingAt, opsForRef, markApplied } from './pending';
+import { drafts, setDrafts } from './drafts';
 import { classifyIssue, findIssueForRef, reasonFromComments, type GhComment, type GhIssue } from '../lib/issueMatch';
 
 export interface FailedNotice {
@@ -129,6 +130,8 @@ export async function checkIssueStatus(onRejected: () => void): Promise<void> {
         const age = Date.now() - at;
         if (age <= UNSENT_AFTER) retryIn = Math.min(retryIn, UNSENT_AFTER - age);
         else if (issues.length < PER_PAGE || lastCreated < at) unsent.push({ ref, summary });
+      } else if (out.kind === 'applied') {
+        markApplied(ref);
       } else if (out.kind === 'awaiting') {
         awaiting.push({ ref, summary, issueUrl: out.issue.html_url ?? '' });
       } else if (out.kind === 'rejected') {
@@ -144,6 +147,8 @@ export async function checkIssueStatus(onRejected: () => void): Promise<void> {
         const notice: FailedNotice = { ref, summary, reason, issueUrl: out.issue.html_url ?? '', at: Date.now() };
         failedNotices.value = [notice, ...failedNotices.value.filter((n) => n.ref !== ref)].slice(0, MAX_KEEP);
         saveFailed(failedNotices.value);
+        // the changes are not lost: they go back to the front of the to-send list
+        setDrafts([...opsForRef(ref), ...drafts.peek()]);
         removePendingRef(ref);
         rejectedAny = true;
       }

@@ -30,13 +30,13 @@ Based on a UX review of the running app at 375 px, light and dark, on 2026-12-22
 
 ## Phase 3: Places that are nice to read and easy to update
 
-- [ ] **Place sheet: view first, edit second** (M). It has 28 controls today, two star rows, and sits open in edit mode. Show name, description, price, distance, "Prowadź" and "Byliśmy!". Move editing and delete behind a pencil button.
-- [ ] **Save instantly, send later** (L). Hearts, visits, ratings and notes save on the phone at once. A small "3 zmiany do wysłania" pill sends them as one GitHub issue (the change format already accepts several ops). There are 0 visits and 0 ratings in the data today, and a GitHub form per tap is a likely reason.
-- [ ] **One rating** (S). Keep the per-person rating, drop the separate `rating` stars, and ask for a name in place on first use.
-- [ ] **"Byliśmy!" moment** (S). One tap marks the visit, then asks for a quick reaction (😍 / 🙂 / 😕).
-- [ ] **Filter bottom sheet** (M). The panel has 87 chips over three screens. Show categories, price and distance first, with a live "Pokaż 24 miejsca" button; tags become searchable.
-- [ ] **Add in three steps** (M). Paste a link or search → confirm the spot on the map → choose a category. The rest is optional. Do not preselect "Azjatyckie".
-- [ ] **Settings tidy-up** (S). Move the category editor to its own page and Statystyki out of Settings.
+- [x] **Place sheet: view first, edit second** (M). It has 28 controls today, two star rows, and sits open in edit mode. Show name, description, price, distance, "Prowadź" and "Byliśmy!". Move editing and delete behind a pencil button.
+- [x] **Save instantly, send later** (L). Hearts, visits, ratings and notes save on the phone at once. A small "3 zmiany do wysłania" pill sends them as one GitHub issue (the change format already accepts several ops). There are 0 visits and 0 ratings in the data today, and a GitHub form per tap is a likely reason.
+- [x] **One rating** (S). Keep the per-person rating, drop the separate `rating` stars, and ask for a name in place on first use.
+- [x] **"Byliśmy!" moment** (S). One tap marks the visit, then asks for a quick reaction (😍 / 🙂 / 😕).
+- [x] **Filter bottom sheet** (M). The panel has 87 chips over three screens. Show categories, price and distance first, with a live "Pokaż 24 miejsca" button; tags become searchable.
+- [x] **Add in three steps** (M). Paste a link or search → confirm the spot on the map → choose a category. The rest is optional. Do not preselect "Azjatyckie".
+- [x] **Settings tidy-up** (S). Move the category editor to its own page and Statystyki out of Settings.
 
 ## Phase 4: Made for two
 

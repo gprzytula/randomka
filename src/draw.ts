@@ -1,6 +1,6 @@
 import { computed, effect, signal } from '@preact/signals';
 import type { Place } from './types';
-import { allPlaces, categories, filteredPlaces, filters, leaveOverlay, locationState, navigate, recordPick, route, showToast, startLocation, userLocation, weatherDefault, hasSeasons } from './state';
+import { allPlaces, categories, filteredPlaces, filters, leaveOverlay, navigate, recordPick, route, showToast, userLocation, weatherDefault, hasSeasons } from './state';
 import { defaultFilters, distanceTo } from './lib/filter';
 import { pickCombo, weightedPick, kindOf } from './lib/random';
 import { contextReasons, contextualPool, fetchWeather, seasonOf, weatherKind, type PickContext, type WeatherInfo } from './lib/weather';
@@ -30,17 +30,6 @@ function loadKind(): DrawKind {
 export const drawKind = signal<DrawKind>(loadKind());
 effect(() => {
   try { localStorage.setItem(KIND_KEY, drawKind.value); } catch { /* storage unavailable */ }
-});
-
-/** Max distance from the user in km; null = any. Not persisted, independent of the list filters. */
-export const drawMaxKm = signal<number | null>(null);
-export function setMaxKm(km: number | null) {
-  drawMaxKm.value = km;
-  if (km !== null) startLocation();
-}
-// location refused: the distance limit can never apply, so drop it (the existing toast explains)
-effect(() => {
-  if (locationState.value === 'denied' && drawMaxKm.peek() !== null) drawMaxKm.value = null;
 });
 
 export const weatherOn = signal(weatherDefault.value);
@@ -106,8 +95,9 @@ export function restoreHidden() {
 
 // ---------------------------------------------------------------- pool
 
+/** The shared distance limit (filters.maxKm); filteredPlaces already applies it, the date combo's fallback list needs it too. */
 const withinKm = (p: Place) => {
-  const km = drawMaxKm.value;
+  const km = filters.value.maxKm;
   if (km === null) return true;
   const d = distanceTo(p, userLocation.value);
   return d === null || d <= km; // no fix yet: the CTA is disabled while locating
@@ -117,7 +107,7 @@ const notHidden = (p: Place) => !hiddenToday.value.includes(p.id);
 export const drawPool = computed<Place[]>(() => {
   const kind = drawKind.value;
   const cats = categories.value;
-  const base = filteredPlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && withinKm(p) && notHidden(p));
+  const base = filteredPlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && notHidden(p));
   return contextualPool(base, ctx.value);
 });
 /** All places that are still live (not hidden today, within the distance): the combo's fallback. */
@@ -244,6 +234,5 @@ effect(() => {
 /** Reset everything that narrows the pool (used by the empty-pool button). */
 export function clearDrawNarrowing() {
   filters.value = defaultFilters();
-  drawMaxKm.value = null;
   restoreHidden();
 }

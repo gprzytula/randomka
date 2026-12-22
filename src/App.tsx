@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { allPlaces, data, loadError, closePlace, reload, route, selectedPlaceId, sharePrefill, shakeEnabled, showToast, toast } from './state';
+import { allPlaces, data, loadError, closePlace, leaveOverlay, rebuild, reload, route, selectedPlaceId, sharePrefill, shakeEnabled, showToast, toast } from './state';
+import { drafts } from './data/drafts';
 import { DRAW_ROUTE, reveal, startDraw } from './draw';
 import { onShake } from './lib/shake';
 import { parseShare } from './lib/share';
@@ -12,19 +13,29 @@ import { RandomView } from './components/RandomView';
 import { PlaceSheet } from './components/PlaceSheet';
 import { AddPlace } from './components/AddPlace';
 import { Settings } from './components/Settings';
+import { Categories } from './components/Categories';
+import { FilterSheet } from './components/FilterSheet';
 import { Stats } from './components/Stats';
 import { Notices } from './components/Notices';
+import { OutboxSheet } from './components/OutboxSheet';
+import { OutboxPill } from './components/OutboxPill';
 import { DrawReveal } from './components/DrawReveal';
 import { Mascot } from './components/Mascot';
 import { startIssueWatcher } from './data/issueStatus';
 
 type Tab = 'map' | 'list' | 'random' | 'add' | 'settings' | 'stats';
 
-function parseRoute(h: string): { tab: Tab; placeId: string | null } {
+interface Parsed { tab: Tab; placeId: string | null; changes: boolean; filters: boolean; categories: boolean }
+
+function parseRoute(h: string): Parsed {
   const m = h.replace(/^#\/?/, '').split('/');
-  if (m[0] === 'place' && m[1]) return { tab: 'map', placeId: decodeURIComponent(m[1]) };
-  if (m[0] === 'map' || m[0] === 'list' || m[0] === 'random' || m[0] === 'add' || m[0] === 'settings' || m[0] === 'stats') return { tab: m[0], placeId: null };
-  return { tab: 'random', placeId: null };
+  const r: Parsed = { tab: 'random', placeId: null, changes: false, filters: false, categories: false };
+  if (m[0] === 'place' && m[1]) return { ...r, tab: 'map', placeId: decodeURIComponent(m[1]) };
+  if (m[0] === 'changes') return { ...r, tab: 'map', changes: true };
+  if (m[0] === 'map' || m[0] === 'list') return { ...r, tab: m[0], filters: m[1] === 'filters' };
+  if (m[0] === 'settings') return { ...r, tab: 'settings', categories: m[1] === 'categories' };
+  if (m[0] === 'random' || m[0] === 'add' || m[0] === 'stats') return { ...r, tab: m[0] };
+  return r;
 }
 
 // Handle the Android share target once, before first render.
@@ -42,8 +53,9 @@ export function App() {
   const lastTab = useRef<Tab>('map');
   const lastHash = useRef('#/map');
   const mapMounted = useRef(false);
-  if (!r.placeId) { lastTab.current = r.tab; lastHash.current = route.value; }
-  const bgTab = r.placeId ? lastTab.current : r.tab;
+  const overlay = !!(r.placeId || r.changes); // sheets keep the last tab behind them
+  if (!overlay) { lastTab.current = r.tab; lastHash.current = r.filters ? '#/' + r.tab : route.value; } // never come back to the filters route
+  const bgTab = overlay ? lastTab.current : r.tab;
   if (bgTab === 'map') mapMounted.current = true; // maplibre is only loaded once the map tab was shown
   const revealOpen = reveal.value !== null;
   selectedPlaceId.value = r.placeId;
@@ -51,6 +63,7 @@ export function App() {
   useEffect(() => {
     reload(true);
     startIssueWatcher(() => {
+      rebuild();
       reload(true);
       showToast(t.issue.rejectedToast, 'err', 9000);
     });
@@ -68,12 +81,13 @@ export function App() {
     });
   }, [shakeEnabled.value]);
 
+  const floatPill = !revealOpen && !r.filters && drafts.value.length > 0 && (bgTab === 'map' || bgTab === 'list' || bgTab === 'stats');
   const place = r.placeId ? allPlaces.value.find((p) => p.id === r.placeId) : undefined;
 
   return (
-    <div class="app">
+    <div class={'app' + (floatPill ? ' has-pill' : '')}>
       {bgTab !== 'settings' && <Notices inert={revealOpen} />}
-      {showBar && <TopBar key={bgTab} />}
+      {showBar && <TopBar key={bgTab} tab={bgTab as 'map' | 'list'} filtersOpen={r.filters} />}
       <main class="main" {...({ inert: revealOpen } as object)}>
         {!data.value && !loadError.value && <div class="center-msg"><Mascot mood="idle" />{t.loading}</div>}
         {loadError.value && !data.value && (
@@ -90,7 +104,7 @@ export function App() {
             {bgTab === 'list' && <ListView />}
             {bgTab === 'random' && <RandomView />}
             {bgTab === 'add' && <AddPlace />}
-            {bgTab === 'settings' && <Settings />}
+            {bgTab === 'settings' && (r.categories ? <Categories /> : <Settings />)}
             {bgTab === 'stats' && <Stats />}
           </>
         )}
@@ -98,7 +112,10 @@ export function App() {
       {r.placeId && data.value && (
         <PlaceSheet place={place} onClose={() => closePlace(lastHash.current)} />
       )}
-      <TabBar current={bgTab === 'settings' || bgTab === 'stats' ? 'settings' : bgTab} inert={revealOpen} />
+      {r.changes && data.value && <OutboxSheet onClose={() => leaveOverlay(lastHash.current)} />}
+      {r.filters && data.value && <FilterSheet onClose={() => leaveOverlay('#/' + r.tab)} />}
+      {floatPill && <OutboxPill variant="float" />}
+      <TabBar current={bgTab === 'stats' ? 'random' : bgTab} inert={revealOpen} />
       <DrawReveal />
       {toast.value && <div class={'toast ' + toast.value.kind} role="status">{toast.value.msg}</div>}
     </div>

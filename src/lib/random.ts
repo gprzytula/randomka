@@ -1,5 +1,6 @@
 import type { Category, Place, UserLocation } from '../types';
 import { haversineKm } from './geo';
+import { averageRating } from './ratings';
 import { contextMultiplier, type PickContext } from './weather';
 
 function daysSince(iso: string): number {
@@ -7,7 +8,8 @@ function daysSince(iso: string): number {
 }
 
 export function weightOf(p: Place, loc: UserLocation | null, ctx?: PickContext): number {
-  const ratingW = p.rating ? 0.6 + 0.2 * p.rating : 1;
+  const avg = averageRating(p);
+  const ratingW = avg ? 0.6 + 0.2 * avg.avg : 1;
   const distanceW = loc ? 1 / (1 + haversineKm(loc, p) / 3) : 1;
   const recencyW = p.visits[0] && daysSince(p.visits[0]) < 14 ? 0.2 : 1;
   return ratingW * distanceW * recencyW * (ctx ? contextMultiplier(p, ctx) : 1);

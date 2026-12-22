@@ -31,7 +31,7 @@ public/data/places.json   the data
 scripts/import-takeout.mjs
 ```
 
-Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/map` `#/list` `#/add` `#/settings` `#/stats` `#/place/<id>`. `leaveOverlay()` in `state.ts` is the one guarded way to close the sheet or reveal (back when we pushed it, else replaceState).
+Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/map` `#/list` (both also `/filters`) `#/add` `#/settings` `#/settings/categories` `#/stats` `#/changes` (changes to send) `#/place/<id>`. `leaveOverlay()` in `state.ts` is the one guarded way to close the sheet or reveal (back when we pushed it, else replaceState).
 
 ## Data rules (important)
 
@@ -47,7 +47,7 @@ Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/
 
 ## Write path (issues → Action)
 
-The app never holds a token. Adding/editing opens a prefilled GitHub issue titled `[randomka] ...` whose body has one ```` ```randomka-change ```` JSON block (`{v:1, by, ops:[...]}`; ops: `add-place`, `update-place`, `delete-place`, `rate`, `set-categories`, `set-modes`). `.github/workflows/apply-change.yml` runs `scripts/apply-change.mjs` (strict validation, `applyChange(file, change, {trusted})`), commits `public/data/places.json` as github-actions[bot], dispatches `deploy.yml`, then comments and closes the issue. `add-place` and `rate` are applied for anyone; other ops need author_association OWNER/MEMBER/COLLABORATOR or the `approved` label (mixed issues are all-or-nothing). Rejections close the issue as not planned. Issue content is untrusted: never interpolate it into shell.
+The app never holds a token. Changes are saved on the phone first (`src/data/drafts.ts`, `commit()` in `state.ts`); "Wyślij na GitHub" on `#/changes` sends all drafts as one prefilled GitHub issue titled `[randomka] ...` whose body has one ```` ```randomka-change ```` JSON block (`{v:1, by, ops:[...]}`; ops: `add-place`, `update-place`, `delete-place`, `rate`, `visit`, `set-categories`, `set-modes`; max 100 ops). `.github/workflows/apply-change.yml` runs `scripts/apply-change.mjs` (strict validation, `applyChange(file, change, {trusted})`), commits `public/data/places.json` as github-actions[bot], dispatches `deploy.yml`, then comments and closes the issue. `add-place` and `rate` are applied for anyone; other ops need author_association OWNER/MEMBER/COLLABORATOR or the `approved` label (mixed issues are all-or-nothing). Rejections close the issue as not planned. One bad op rejects the whole issue, so the client must enforce the server's limits (`src/lib/placeRules.ts` copies its naming rules; keep them in sync). Issue content is untrusted: never interpolate it into shell.
 
 ## i18n
 

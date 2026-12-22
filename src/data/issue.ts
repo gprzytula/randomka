@@ -7,7 +7,7 @@ export const TITLE_PREFIX = '[randomka] ';
 
 /** Issue body: one human line + exactly one `randomka-change` fenced block. */
 export function buildBody(description: string, by: string, ops: Op[], ref?: string): string {
-  const json = JSON.stringify(ref ? { v: 1, by, ref, ops } : { v: 1, by, ops }, null, 2);
+  const json = JSON.stringify(ref ? { v: 1, by, ref, ops } : { v: 1, by, ops }); // compact: more ops fit in the URL
   return `${description}\n\n\`\`\`randomka-change\n${json}\n\`\`\`\n`;
 }
 

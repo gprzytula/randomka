@@ -1,210 +1,299 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
-import type * as maplibregl from 'maplibre-gl';
-import { loadMaplibre, currentStyle, type ML } from '../lib/maplibre';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Place } from '../types';
 import { allPlaces, allTags, categories, commit, navigate, settings, sharePrefill, showToast } from '../state';
 import { search, reverseDistrict, type Candidate } from '../lib/nominatim';
-import { CENTER, MAX_BOUNDS, haversineKm, inWarsaw } from '../lib/geo';
-import { norm } from '../lib/filter';
+import { inWarsaw } from '../lib/geo';
+import { parseShare } from '../lib/share';
+import { normalizeGoogleUrl } from '../lib/googleUrl';
+import { findDuplicate, makeId } from '../lib/placeRules';
+import { priceLabel } from '../lib/price';
 import { t } from '../i18n';
 import { Icon } from './Icon';
+import { PickMap } from './PickMap';
 
-const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'place';
-const rand4 = () => Math.random().toString(36).slice(2, 6).padEnd(4, '0');
-
+type Step = 1 | 2 | 3;
 interface Loc { lat: number; lng: number; address?: string; district?: string }
 
-function PickMap({ onPick, point }: { onPick: (lat: number, lng: number) => void; point: Loc | null }) {
-  const el = useRef<HTMLDivElement>(null);
-  const mk = useRef<maplibregl.Marker | null>(null);
-  const map = useRef<maplibregl.Map | null>(null);
-  const [ml, setMl] = useState<ML | null>(null);
-  useEffect(() => {
-    let dead = false;
-    let cleanup = () => {};
-    loadMaplibre().then((lib) => {
-      if (dead || !el.current) return;
-      const m = new lib.Map({
-        container: el.current, style: currentStyle(),
-        center: point ? [point.lng, point.lat] : CENTER, zoom: point ? 15 : 11, maxBounds: MAX_BOUNDS,
-        attributionControl: { compact: true },
-        dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0,
-      });
-      m.touchZoomRotate.disableRotation();
-      m.keyboard.disableRotation();
-      m.on('click', (e) => onPick(e.lngLat.lat, e.lngLat.lng));
-      map.current = m;
-      setMl(lib);
-      cleanup = () => { m.remove(); map.current = null; };
-    });
-    return () => { dead = true; cleanup(); };
-  }, []);
-  useEffect(() => {
-    if (!point || !map.current || !ml) return;
-    if (!mk.current) mk.current = new ml.Marker({ color: '#D7263D' }).setLngLat([point.lng, point.lat]).addTo(map.current);
-    else mk.current.setLngLat([point.lng, point.lat]);
-  }, [point?.lat, point?.lng, ml]);
-  return <div ref={el} class="pick-map" />;
+// the server's limits (scripts/apply-change.mjs)
+const MAX_NAME = 100;
+const MAX_ADDRESS = 200;
+const MAX_DISTRICT = 60;
+const MAX_DESC = 200;
+const MAX_TAGS = 20;
+const MAX_TAG = 40;
+const hasUrl = (s: string) => /https?:\/\//i.test(s);
+const toTag = (raw: string) => raw.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-').slice(0, MAX_TAG);
+const coordsText = (l: Loc) => `${l.lat.toFixed(5)}, ${l.lng.toFixed(5)}`;
+
+function Duplicate({ dup }: { dup: Place }) {
+  return (
+    <div class="hint err" role="alert">
+      <strong>{t.add.duplicate(dup.name)}</strong>
+      <div>{t.add.duplicateHint}</div>
+      <div class="btn-row"><button class="btn" onClick={() => navigate('#/place/' + encodeURIComponent(dup.id))}>{t.add.open}</button></div>
+    </div>
+  );
 }
 
+/** Add a place in three steps: find it, confirm the spot, choose a category. */
 export function AddPlace() {
   const share = useRef(sharePrefill.value).current;
+  const shareLoc: Loc | null = share?.name && share.lat !== undefined && share.lng !== undefined && inWarsaw(share.lat, share.lng)
+    ? { lat: share.lat, lng: share.lng, address: share.address?.slice(0, MAX_ADDRESS) }
+    : null;
   const cats = categories.value;
-  const [name, setName] = useState(share?.name ?? '');
+
+  const [step, setStep] = useState<Step>(shareLoc ? 2 : 1);
+  const [text, setText] = useState(share ? [share.name, share.address, share.url].filter(Boolean).join('\n') : '');
+  const [text2, setText2] = useState('');
+  const [name, setName] = useState(shareLoc ? (share?.name ?? '').slice(0, MAX_NAME) : '');
+  const [loc, setLoc] = useState<Loc | null>(shareLoc);
+  const [category, setCategory] = useState('');
+  const [more, setMore] = useState(false);
+  const [price, setPrice] = useState<number | null>(null);
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState(cats[0]?.id ?? '');
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
-  const [googleUrl, setGoogleUrl] = useState(share?.url ?? '');
-  const [query, setQuery] = useState(share?.address ?? share?.name ?? '');
-  const [loc, setLoc] = useState<Loc | null>(share?.lat !== undefined && share?.lng !== undefined ? { lat: share.lat, lng: share.lng } : null);
+  const [googleUrl, setGoogleUrl] = useState<string | null>(null); // null = not touched: use the link from step 1
   const [cands, setCands] = useState<Candidate[] | null>(null);
   const [busy, setBusy] = useState(false);
-  const [pickMode, setPickMode] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [err, setErr] = useState('');
-  const [dupOf, setDupOf] = useState<Place | null>(null);
-  const skipSearch = useRef(!!loc);
+  const [dup, setDup] = useState<Place | null>(null);
   const reqId = useRef(0);
+  const searched = useRef('');
+  const distReq = useRef(0);
+  const head = useRef<HTMLHeadingElement>(null);
+  const firstStep = useRef(true);
 
-  useEffect(() => { sharePrefill.value = null; }, []);
+  // ---- what step 1 understood from the text
+  const parsed = useMemo(() => (hasUrl(text) ? parseShare({ text }) : null), [text]);
+  const link = parsed?.url ? normalizeGoogleUrl(parsed.url) : undefined; // an unsupported link is silently not stored
+  const hasCoords = parsed?.lat !== undefined && parsed?.lng !== undefined;
+  const coordsOk = !!parsed && hasCoords && inWarsaw(parsed.lat!, parsed.lng!);
+  const coordsOut = !!parsed && hasCoords && !coordsOk;
+  const needsMore = !!parsed && !parsed.name && !parsed.address && !hasCoords;
+  const typedName = (parsed ? (parsed.name ?? text2) : text).replace(/\s+/g, ' ').trim();
+  let query = coordsOk ? '' : parsed ? (parsed.address ?? parsed.name ?? text2.trim()) : text.replace(/\s+/g, ' ').trim();
+  if (hasUrl(query)) query = ''; // never send a URL to Nominatim
 
-  // debounced Nominatim search (1 s), the client also throttles globally
   useEffect(() => {
-    if (skipSearch.current) { skipSearch.current = false; return; }
-    const q = query.trim();
-    if (q.length < 3) { setCands(null); return; }
+    sharePrefill.value = null;
+    if (shareLoc) placePoint(shareLoc.lat, shareLoc.lng, { address: shareLoc.address });
+  }, []);
+
+  useEffect(() => {
+    if (firstStep.current) { firstStep.current = false; return; }
+    head.current?.focus({ preventScroll: true });
+    head.current?.closest('.scroll')?.scrollTo(0, 0);
+  }, [step]);
+
+  // debounced Nominatim search (1 s); the client also throttles globally
+  useEffect(() => {
+    if (step !== 1) return;
+    if (query.length < 3) { reqId.current++; searched.current = ''; setCands(null); setBusy(false); return; }
+    if (query === searched.current) return;
     const id = ++reqId.current;
     setBusy(true);
     const h = setTimeout(async () => {
       try {
-        const r = await search(q);
+        const r = await search(query);
         if (id === reqId.current) setCands(r);
       } catch { if (id === reqId.current) setCands([]); }
-      if (id === reqId.current) setBusy(false);
+      if (id === reqId.current) { searched.current = query; setBusy(false); }
     }, 1000);
     return () => clearTimeout(h);
-  }, [query]);
+  }, [query, step]);
+
+  /** Put the pin somewhere; the district is looked up without blocking, and a late answer for an older point is ignored. */
+  function placePoint(lat: number, lng: number, extra: { address?: string; district?: string } = {}) {
+    setLoc({ lat, lng, ...extra });
+    setDup(null);
+    const id = ++distReq.current;
+    if (extra.district) return;
+    reverseDistrict(lat, lng).then((d) => {
+      if (id === distReq.current && d) setLoc((l) => (l && l.lat === lat && l.lng === lng ? { ...l, district: d } : l));
+    });
+  }
 
   const pickCandidate = (c: Candidate) => {
-    setLoc({ lat: c.lat, lng: c.lng, address: c.address, district: c.district });
-    if (!name.trim()) setName(c.name);
-    setCands(null);
-    skipSearch.current = true;
+    setName((parsed?.name ?? c.name).slice(0, MAX_NAME));
+    placePoint(c.lat, c.lng, { address: c.address.slice(0, MAX_ADDRESS), district: c.district?.slice(0, MAX_DISTRICT) });
+    setStep(2);
   };
-
-  const pickOnMap = async (lat: number, lng: number) => {
-    if (!inWarsaw(lat, lng)) { showToast(t.add.outsideWarsaw, 'err'); return; }
-    setLoc({ lat, lng });
-    const district = await reverseDistrict(lat, lng);
-    setLoc((l) => (l && l.lat === lat ? { ...l, district } : l));
+  const goLink = () => {
+    if (!parsed || parsed.lat === undefined || parsed.lng === undefined) return;
+    if (parsed.name) setName(parsed.name.slice(0, MAX_NAME));
+    placePoint(parsed.lat, parsed.lng, { address: parsed.address?.slice(0, MAX_ADDRESS) });
+    setStep(2);
+  };
+  const goMap = () => {
+    if (!name.trim() && typedName) setName(typedName.slice(0, MAX_NAME));
+    setStep(2);
+  };
+  const onMapPick = (lat: number, lng: number) => {
+    if (!inWarsaw(lat, lng)) return showToast(t.add.outsideWarsaw, 'err');
+    placePoint(lat, lng);
+  };
+  const confirmSpot = () => {
+    const d = findDuplicate(allPlaces.value, { name });
+    setDup(d);
+    if (!d) setStep(3);
   };
 
   const addTag = (raw: string) => {
-    const tag = raw.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-');
+    const tag = toTag(raw);
     setTagInput('');
-    if (tag && !tags.includes(tag)) setTags([...tags, tag]);
+    if (tag && !tags.includes(tag) && tags.length < MAX_TAGS) setTags([...tags, tag]);
   };
-
-  const findDup = (): Place | null => {
-    const n = norm(name.trim());
-    return allPlaces.value.find((p) =>
-      (googleUrl.trim() && p.googleUrl === googleUrl.trim()) ||
-      (loc && norm(p.name) === n && haversineKm(p, loc) <= 0.15)) ?? null;
-  };
-
-  async function save(force = false) {
-    setErr('');
-    if (!name.trim()) return setErr(t.add.needName);
-    if (!loc) return setErr(t.add.needLocation);
-    if (!force) {
-      const d = findDup();
-      if (d) { setDupOf(d); return; }
-    }
-    setSaving(true);
-    const place: Place = {
-      id: `${slug(name)}-${rand4()}`,
-      name: name.trim(),
-      category,
-      tags: [...new Set([...tags, ...(tagInput.trim() ? [tagInput.trim().toLowerCase()] : [])])],
-      lat: loc.lat, lng: loc.lng,
-      ...(loc.address ? { address: loc.address } : {}),
-      ...(loc.district ? { district: loc.district } : {}),
-      ...(googleUrl.trim() ? { googleUrl: googleUrl.trim() } : {}),
-      ...(description.trim() ? { description: description.trim() } : {}),
-      visits: [], addedAt: new Date().toISOString(),
-      ...(settings.value.name.trim() ? { addedBy: settings.value.name.trim() } : {}),
-    };
-    const ok = await commit(`add: ${place.name}`, (f) => ({ ...f, places: [...f.places, place] }), t.toast.added);
-    setSaving(false);
-    if (ok) navigate('#/place/' + encodeURIComponent(place.id));
-  }
-
   const tagSug = allTags.value.filter((x) => !tags.includes(x) && (!tagInput || x.includes(tagInput.toLowerCase()))).slice(0, 6);
 
+  const urlInput = googleUrl ?? link ?? '';
+  const urlNorm = urlInput.trim() ? normalizeGoogleUrl(urlInput) : undefined;
+  const urlBad = urlInput.trim() !== '' && !urlNorm && googleUrl !== null; // only what the user typed is an error
+
+  const reset = () => {
+    setStep(1); setText(''); setText2(''); setName(''); setLoc(null); setCategory(''); setMore(false); setPrice(null);
+    setDescription(''); setTags([]); setTagInput(''); setGoogleUrl(null); setCands(null); setBusy(false); setDup(null);
+    searched.current = ''; reqId.current++; distReq.current++;
+  };
+
+  const save = () => {
+    const n = name.trim().slice(0, MAX_NAME);
+    if (!loc || !n || !category || urlBad) return;
+    const d = findDuplicate(allPlaces.value, { name: n, googleUrl: urlNorm });
+    setDup(d);
+    if (d) return;
+    const finalTags = [...new Set([...tags, ...(toTag(tagInput) ? [toTag(tagInput)] : [])])].slice(0, MAX_TAGS);
+    const by = settings.value.name.trim();
+    const place: Place = {
+      id: makeId(n, allPlaces.value),
+      name: n,
+      category,
+      tags: finalTags,
+      lat: Number(loc.lat.toFixed(6)), lng: Number(loc.lng.toFixed(6)),
+      ...(loc.address?.trim() ? { address: loc.address.trim().slice(0, MAX_ADDRESS) } : {}),
+      ...(loc.district?.trim() ? { district: loc.district.trim().slice(0, MAX_DISTRICT) } : {}),
+      ...(urlNorm ? { googleUrl: urlNorm } : {}),
+      ...(price ? { price: price as Place['price'] } : {}),
+      ...(description.trim() ? { description: description.trim().slice(0, MAX_DESC) } : {}),
+      visits: [], addedAt: new Date().toISOString(),
+      ...(by ? { addedBy: by } : {}),
+    };
+    if (!commit((f) => ({ ...f, places: [...f.places, place] }))) return;
+    reset();
+    navigate('#/place/' + encodeURIComponent(place.id));
+  };
+
+  const needSpot = !loc ? t.add.needLocation : !name.trim() ? t.add.needName : '';
+
   return (
-    <div class="scroll form">
-      <h2 class="page-title">{t.add.title}</h2>
-      {share && <div class="hint ok">{t.add.fromShare}{share.lat !== undefined ? ` · ${t.add.coordsFromLink}` : ''}</div>}
+    <div class="scroll form add-flow">
+      <div class="page-head">
+        {step > 1 && <button class="icon-btn" onClick={() => setStep((step - 1) as Step)} aria-label={t.aria.back}><Icon name="back" /></button>}
+        <h2 class="page-title" ref={head} tabIndex={-1}>{t.add.titles[step - 1]}</h2>
+        <div class="steps" role="img" aria-label={t.add.stepOf(step)}>
+          <span aria-hidden="true">{t.add.stepOf(step)}</span>
+          {[1, 2, 3].map((n) => <i key={n} class={n <= step ? 'on' : ''} />)}
+        </div>
+      </div>
+      {share && step < 3 && <div class="hint ok">{t.add.fromShare}{share.lat !== undefined ? ` · ${t.add.coordsFromLink}` : ''}</div>}
 
-      <label class="field"><span class="field-label">{t.add.name}</span>
-        <input value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
-      </label>
-
-      <div class="field"><span class="field-label">{t.add.category}</span>
-        <div class="chips">
-          {cats.map((c) => (
-            <button key={c.id} class={'chip' + (category === c.id ? ' on' : '')} style={{ '--c': c.color }} onClick={() => setCategory(c.id)}>{c.emoji} {c.name}</button>
+      {step === 1 && (
+        <>
+          <textarea
+            class="add-input"
+            rows={2}
+            value={text}
+            placeholder={t.add.step1Placeholder}
+            aria-label={t.add.step1Placeholder}
+            autocomplete="off"
+            onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
+          />
+          {needsMore && (
+            <>
+              <div class="muted">{t.add.linkNeedsName}</div>
+              <input value={text2} placeholder={t.add.nameOrAddress} aria-label={t.add.nameOrAddress} autocomplete="off" onInput={(e) => setText2((e.target as HTMLInputElement).value)} />
+            </>
+          )}
+          {coordsOut && <div class="hint err">{t.add.outsideWarsaw}</div>}
+          {coordsOk && (
+            <>
+              <div class="hint ok">{t.add.coordsFromLink}</div>
+              <button class="btn primary block" onClick={goLink}>{t.add.next}</button>
+            </>
+          )}
+          {busy && <div class="muted" role="status">{t.add.searching}</div>}
+          {cands && !busy && cands.length === 0 && <div class="muted">{t.add.noCandidates}</div>}
+          {cands && cands.map((c, i) => (
+            <button key={i} class="cand" onClick={() => pickCandidate(c)}>
+              <strong>{c.name}</strong>
+              <span>{c.address}{c.district ? ` · ${c.district}` : ''}</span>
+            </button>
           ))}
-        </div>
-      </div>
-
-      <div class="field"><span class="field-label">{t.add.tags}</span>
-        <div class="chips">
-          {tags.map((tg) => <span key={tg} class="chip on static">#{tg}<button class="x" onClick={() => setTags(tags.filter((x) => x !== tg))} aria-label={t.aria.removeTag(tg)}><Icon name="close" size={14} /></button></span>)}
-          <input class="tag-input" value={tagInput} placeholder={t.place.addTag}
-            onInput={(e) => setTagInput((e.target as HTMLInputElement).value)}
-            onKeyDown={(e) => (e.key === 'Enter' || e.key === ',') && (e.preventDefault(), addTag(tagInput))} />
-        </div>
-        <div class="chips">{tagSug.map((s) => <button key={s} class="chip" onClick={() => addTag(s)}>#{s}</button>)}</div>
-      </div>
-
-      <div class="field"><span class="field-label">{t.add.location}</span>
-        <input type="search" value={query} placeholder={t.add.searchPlaceholder} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} />
-        {busy && <div class="muted">{t.add.searching}</div>}
-        {cands && !busy && cands.length === 0 && <div class="muted">{t.add.noCandidates}</div>}
-        {cands && cands.map((c, i) => (
-          <button key={i} class="cand" onClick={() => pickCandidate(c)}>
-            <strong>{c.name}</strong>
-            <span>{c.address}{c.district ? ` · ${c.district}` : ''}</span>
-          </button>
-        ))}
-        <button class="btn" onClick={() => setPickMode(!pickMode)}><Icon name="locate" size={20} />{t.add.pickOnMap}</button>
-        {pickMode && (<><div class="muted">{t.add.pickHint}</div><PickMap point={loc} onPick={pickOnMap} /></>)}
-        {loc && (
-          <div class="selected-loc"><Icon name="check" size={18} /><span>{t.add.selected}: {loc.address ?? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}`}{loc.district ? ` · ${loc.district}` : ''}</span></div>
-        )}
-      </div>
-
-      <label class="field"><span class="field-label">{t.place.description}</span>
-        <input value={description} maxLength={200} placeholder={t.place.descriptionPlaceholder} onInput={(e) => setDescription((e.target as HTMLInputElement).value)} />
-      </label>
-
-      <label class="field"><span class="field-label">{t.add.googleLink}</span>
-        <input type="url" inputMode="url" value={googleUrl} placeholder="https://maps.app.goo.gl/…" onInput={(e) => setGoogleUrl((e.target as HTMLInputElement).value)} />
-      </label>
-
-      {err && <div class="hint err">{err}</div>}
-      {dupOf && (
-        <div class="hint err">
-          {t.add.duplicate(dupOf.name)}
-          <div class="btn-row">
-            <button class="btn" onClick={() => navigate('#/place/' + encodeURIComponent(dupOf.id))}>{t.random.open}</button>
-            <button class="btn danger" onClick={() => { setDupOf(null); save(true); }}>{t.add.saveAnyway}</button>
-          </div>
-        </div>
+          <button class="btn block" onClick={goMap}><Icon name="locate" size={20} />{t.add.pickOnMap}</button>
+        </>
       )}
-      <button class="btn primary block" disabled={saving} onClick={() => save()}>{saving ? t.add.saving : t.add.save}</button>
+
+      {step === 2 && (
+        <>
+          {loc && <div class="muted">{t.add.pickHint}</div>}
+          <PickMap point={loc} onPick={onMapPick} />
+          {loc && <div class="selected-loc"><Icon name="check" size={18} /><span>{loc.address ?? coordsText(loc)}{loc.district ? ` · ${loc.district}` : ''}</span></div>}
+          <label class="field"><span class="field-label">{t.add.name}</span>
+            <input value={name} maxLength={MAX_NAME} required aria-required="true" autocomplete="off" onInput={(e) => { setName((e.target as HTMLInputElement).value); setDup(null); }} />
+          </label>
+          {dup && <Duplicate dup={dup} />}
+          {needSpot && <div class="muted" role="status">{needSpot}</div>}
+          <button class="btn primary block" disabled={!!needSpot} onClick={confirmSpot}>{t.add.yesHere}</button>
+        </>
+      )}
+
+      {step === 3 && (
+        <>
+          <div class="field" role="group" aria-labelledby="add-cat"><span class="field-label" id="add-cat">{t.add.category}</span>
+            <div class="chips">
+              {cats.map((c) => (
+                <button key={c.id} class={'chip' + (category === c.id ? ' on' : '')} aria-pressed={category === c.id} style={{ '--c': c.color }} onClick={() => setCategory(c.id)}>{c.emoji} {c.name}</button>
+              ))}
+            </div>
+          </div>
+
+          <button class="more-btn" aria-expanded={more} aria-controls="add-more" onClick={() => setMore(!more)}>{t.add.more}<Icon name="chevron" size={18} /></button>
+          {more && (
+            <div class="add-more" id="add-more">
+              <div class="field"><span class="field-label">{t.price.label}</span>
+                <div class="price-seg" role="group" aria-label={t.price.label}>
+                  {[1, 2, 3, 4].map((n) => (
+                    <button key={n} class={price === n ? 'on' : ''} aria-pressed={price === n} aria-label={`${t.price.levels[n - 1]} (${priceLabel(n)})`} title={t.price.levels[n - 1]} onClick={() => setPrice(price === n ? null : n)}>
+                      {priceLabel(n)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <label class="field"><span class="field-label">{t.place.description}</span>
+                <input value={description} maxLength={MAX_DESC} placeholder={t.place.descriptionPlaceholder} onInput={(e) => setDescription((e.target as HTMLInputElement).value)} />
+              </label>
+              <div class="field"><span class="field-label">{t.add.tags}</span>
+                <div class="chips">
+                  {tags.map((tg) => <span key={tg} class="chip on static">#{tg}<button class="x" onClick={() => setTags(tags.filter((x) => x !== tg))} aria-label={t.aria.removeTag(tg)}><Icon name="close" size={14} /></button></span>)}
+                  <input class="tag-input" value={tagInput} maxLength={MAX_TAG} placeholder={t.place.addTag} aria-label={t.place.addTag}
+                    onInput={(e) => setTagInput((e.target as HTMLInputElement).value)}
+                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ',') && (e.preventDefault(), addTag(tagInput))} />
+                </div>
+                <div class="chips">{tagSug.map((s) => <button key={s} class="chip" onClick={() => addTag(s)}>#{s}</button>)}</div>
+              </div>
+              <label class="field"><span class="field-label">{t.add.googleLink}</span>
+                <input type="url" inputMode="url" value={urlInput} placeholder="https://maps.app.goo.gl/…" aria-invalid={urlBad} autocomplete="off" onInput={(e) => setGoogleUrl((e.target as HTMLInputElement).value)} />
+                {urlBad && <span class="hint err" role="alert">{t.add.badLink}</span>}
+              </label>
+            </div>
+          )}
+
+          {urlBad && !more && <div class="hint err" role="alert">{t.add.badLink}</div>}
+          {dup && <Duplicate dup={dup} />}
+          <button class="btn primary block" disabled={!category || urlBad} onClick={save}>{t.add.save}</button>
+          {!category && <div class="muted" role="status">{t.add.needCategory}</div>}
+        </>
+      )}
     </div>
   );
 }

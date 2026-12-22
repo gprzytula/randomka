@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type * as maplibregl from 'maplibre-gl';
 import { loadMaplibre, currentStyle, darkQuery, type ML } from '../lib/maplibre';
-import { categories, filteredPlaces, filters, locateRequest, navigate, selectedPlaceId, userLocation } from '../state';
+import { allPlaces, categories, filteredPlaces, filters, locateRequest, navigate, selectedPlaceId, userLocation } from '../state';
 import { loadDistricts } from '../lib/districts';
 import { t } from '../i18n';
 import { Icon } from './Icon';
@@ -261,12 +261,20 @@ export function MapView({ active }: { active: boolean }) {
   }, [selected, ml]);
 
   // fit when the set of visible places changes (or the tab becomes active)
+  const fitSig = JSON.stringify(filters.value) + (filters.value.maxKm !== null && userLocation.value ? '@' : '');
+  const fitCause = useRef('');
+  const fitAll = useRef<Place[] | null>(null);
   useEffect(() => {
     const m = map.current;
     if (!m || !ml || !active) return;
     m.resize();
     const key = places.map((p) => p.id).sort().join(',');
     if (key === lastFitKey.current || !places.length) return;
+    // With a distance limit the set also drifts as the user moves: only refit when the filters or the data
+    // changed (or the first fix arrived), not on every GPS update.
+    if (lastFitKey.current && fitCause.current === fitSig && fitAll.current === allPlaces.value) return;
+    fitCause.current = fitSig;
+    fitAll.current = allPlaces.value;
     lastFitKey.current = key;
     const b = new ml.LngLatBounds();
     places.forEach((p) => b.extend([p.lng, p.lat]));

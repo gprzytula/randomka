@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
-import { allPlaces, categories, dietTags, filters, hasHours, hasSeasons, locationState, modes, navigate, pickHistory, saveModes, showToast } from '../state';
-import { clearDrawNarrowing, drawKind, drawMaxKm, drawPool, drawReasons, hiddenToday, restoreHidden, seasonOn, setKind, setMaxKm, startDraw, syncKindFromFilters, weather, weatherLoading, weatherOn, type DrawKind } from '../draw';
+import { allPlaces, categories, dietTags, filters, hasHours, hasSeasons, locationState, modes, navigate, pickHistory, saveModes, setMaxKm, showToast } from '../state';
+import { clearDrawNarrowing, drawKind, drawPool, drawReasons, hiddenToday, restoreHidden, seasonOn, setKind, startDraw, syncKindFromFilters, weather, weatherLoading, weatherOn, type DrawKind } from '../draw';
 import { locale, t } from '../i18n';
 import { priceLabel } from '../lib/price';
 import type { Mode } from '../types';
 import { Icon, type IconName } from './Icon';
 import { Mascot } from './Mascot';
+import { OutboxPill } from './OutboxPill';
 
 const sameSet = (a: (string | number)[], b: (string | number)[]) =>
   a.length === b.length && a.every((x) => b.includes(x));
@@ -50,12 +51,12 @@ function Modes() {
   const saveMode = () => {
     const n = name.trim();
     if (!n) return;
-    void saveModes([...modes.value, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: n, categories: [...f.categories], prices: [...f.prices], tags: [...f.tags] }], 'add mode: ' + n);
+    saveModes([...modes.value, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: n, categories: [...f.categories], prices: [...f.prices], tags: [...f.tags] }]);
     setNaming(false);
   };
   const delMode = (id: string) => {
     const next = modes.value.filter((m) => m.id !== id);
-    void saveModes(next, 'delete mode');
+    saveModes(next);
     if (!next.length) setEditing(false);
   };
   return (
@@ -130,7 +131,7 @@ export function RandomView() {
   const kind = drawKind.value;
   const pool = drawPool.value;
   const hidden = hiddenToday.value.length;
-  const locating = drawMaxKm.value !== null && locationState.value === 'locating';
+  const locating = f.maxKm !== null && locationState.value === 'locating';
   const otherActive = f.text.trim() !== '' || f.tags.length > 0 || f.district !== '';
   const moreCount = f.diet.length + (f.openNow ? 1 : 0) + (hidden ? 1 : 0);
   const cats = categories.value.filter((c) => kind === 'date' || (c.kind ?? 'activity') === kind);
@@ -140,6 +141,8 @@ export function RandomView() {
     <div class="draw-home">
       <header class="draw-head">
         <h1 class="brand"><Mascot size={26} />{t.appName}</h1>
+        <OutboxPill variant="head" />
+        <button class="icon-btn" onClick={() => navigate('#/stats')} aria-label={t.stats.title}><Icon name="chart" /></button>
         <button class="icon-btn" onClick={() => navigate('#/settings')} aria-label={t.settings}><Icon name="settings" /></button>
       </header>
 
@@ -178,7 +181,7 @@ export function RandomView() {
           <h3>{t.random.qFar}</h3>
           <div class="chip-row">
             {DISTANCES.map((km) => (
-              <button key={km ?? 'any'} class={'chip' + (drawMaxKm.value === km ? ' on' : '')} aria-pressed={drawMaxKm.value === km} onClick={() => setMaxKm(km)}>
+              <button key={km ?? 'any'} class={'chip' + (f.maxKm === km ? ' on' : '')} aria-pressed={f.maxKm === km} onClick={() => setMaxKm(km)}>
                 {km === null ? t.random.indifferent : t.random.upTo(km)}
               </button>
             ))}

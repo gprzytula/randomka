@@ -65,12 +65,12 @@ interface Place {
   googleUrl?: string;      // the original Google Maps URL (Takeout or share link)
   googlePlaceId?: string;  // from Places API, when known
   status: Status;          // default 'want'
-  rating?: 1 | 2 | 3 | 4 | 5;
   price?: 1 | 2 | 3 | 4;   // per person: 1 cheap <40 zł, 2 mid 40–80, 3 pricey 80–150, 4 very pricey 150+
   notes?: string;
   visits: string[];        // ISO dates 'YYYY-MM-DD', newest first
   addedAt: string;         // ISO datetime
-  addedBy?: string;        // GitHub login of whoever added it
+  ratings?: Record<string, { rating: 1 | 2 | 3 | 4 | 5; note?: string }>; // per person, keyed by display name; the only rating
+  addedBy?: string;        // display name of whoever added it
 }
 ```
 
@@ -87,9 +87,10 @@ src/
   state.ts              signals: data, filters, selectedPlaceId, userLocation, settings, modes (localStorage), route; leaveOverlay()
   draw.ts               draw state (kind, max distance, hidden today, pool) and the reveal: startDraw, skipRoll, notToday, closeReveal
   data/
-    load.ts             loadPlaces(): fetch BASE_URL+'data/places.json' (no-cache), then re-apply pending ops
+    load.ts             loadPlaces(): fetch BASE_URL+'data/places.json' (no-cache); state.ts applies sent and draft ops
+    drafts.ts           localStorage `randomka.drafts.v1`: ops saved on this phone and not sent yet (never expire)
     issue.ts, repo.ts   build the prefilled issue URL (title `[randomka] …`, one `randomka-change` block); repo constants
-    pending.ts          localStorage `randomka.pending.v1`: submitted ops re-applied until the deployed file reflects them (max 3 days)
+    pending.ts          localStorage `randomka.pending.v1`: sent ops re-applied until the deployed file reflects them (max 3 days, or 15 min after the issue was applied)
     settings.ts         localStorage: { name } (old token/owner/repo fields are dropped on load)
   lib/
     filter.ts           applyFilters(places, filters, userLocation) → sorted list
@@ -101,38 +102,42 @@ src/
     share.ts            parseShare(params) → { name?, address?, url? }
   components/
     TopBar.tsx          brand + mini mascot, search box, filter toggle, settings (map and list tabs only)
-    FilterPanel.tsx     category chips, tag chips, price chips, status chips, district select, sort select, "open filters" count badge
+    BottomSheet.tsx     shared sheet: scrim, drag and flick, Escape, fixed footer
+    FilterSheet.tsx     filters as a bottom sheet with a live "Pokaż N miejsc" button
+    OutboxPill.tsx, OutboxSheet.tsx  "N zmian do wysłania" and the list of changes to send
+    NamePrompt.tsx      asks for a name in place on the first rating
     MapView.tsx         MapLibre map, category-colored emoji pins, user-location dot, tap pin → PlaceSheet
     ListView.tsx        cards sorted by current sort, distance shown when location known
     RandomView.tsx      home: mascot, Food/Activity/Date switch, three question rows, "More", pinned "Losuj!" button
     DrawReveal.tsx      full-screen reveal (rolling → landing, confetti, "Idziemy!", "Losuj dalej", "Nie dziś")
     Icon.tsx, Mascot.tsx  inline SVG icon set and the die mascot
-    PlaceSheet.tsx      bottom sheet: details, nav buttons, status, rating, notes, tags, "Visited today", Delete
-    AddPlace.tsx        add flow (manual or from share target)
-    Settings.tsx        display name, categories editor, pending changes, export JSON
+    PlaceSheet.tsx      bottom sheet: view mode (details, Prowadź, Byliśmy!, my rating) and edit mode
+    AddPlace.tsx        three-step add flow (find, confirm on PickMap, category)
+    Settings.tsx        display name, changes to send, export JSON
+    Categories.tsx      categories editor (#/settings/categories)
     TabBar.tsx          Random | Map | List | Add
 ```
 
 ### 4.1 Routing
-Hash routes: `#/random` (default, the home screen), `#/random/draw` (the reveal), `#/map`, `#/list`, `#/add`, `#/settings`, `#/stats`, `#/place/<id>`.
+Hash routes: `#/random` (default, the home screen), `#/random/draw` (the reveal), `#/map`, `#/map/filters`, `#/list`, `#/list/filters`, `#/add`, `#/settings`, `#/settings/categories`, `#/stats`, `#/changes`, `#/place/<id>`.
 Filters are shared by Map, List and Random. The map is mounted (and maplibre loaded) only after the map tab is first shown.
 Starting a draw pushes `#/random/draw`; a redraw does not push. Android back closes the reveal. Opening details pushes `#/place/<id>` over the reveal, and closing the sheet returns to it. Loading or going forward to `#/random/draw` without a reveal goes to `#/random`.
 
 ### 4.2 Loading and saving (GitHub issues)
-- Read: `fetch(BASE_URL + 'data/places.json', {cache:'no-cache'})`, then pending ops are re-applied on top.
-- Write: `commit(message, fn)` applies `fn` optimistically, `diffToOps(before, after)` turns the change into ops
-  (`add-place`, `update-place`, `delete-place`, `rate`, `set-categories`, `set-modes`) and the app opens
-  `issues/new?title=[randomka] …&body=…` (body: one description line + one `randomka-change` JSON block).
-  If the URL exceeds ~7000 chars the body goes to the clipboard and the form asks the user to paste it.
-- The user needs a GitHub account and must press "Submit new issue". An Action validates the issue and commits
-  `places.json`; edits, deletes and category changes from non-collaborators wait for maintainer approval.
-- Pending ops live in localStorage (`randomka.pending.v1`) and are dropped once the loaded file reflects them or after 3 days.
-  Settings shows a count with a "clear pending" button. If no matching issue is found, a "not sent yet" notice offers Send (same ref) and Discard.
+- Read: `raw` = the fetched file; `base` = raw + sent ops (`applyPending`); `data` = base + drafts. `rebuild()` recomputes this without a network call.
+- Save: `commit(fn)` applies `fn` to `data` and stores `drafts = diffToOps(base, data)` on the phone. Drafts are always a diff, so an undone or already published change disappears by itself. They never expire.
+- Ops: `add-place`, `update-place`, `delete-place`, `rate`, `visit` (one date, so two people's visits merge), `set-categories`, `set-modes`.
+- Send: a pill ("3 zmiany do wysłania") opens `#/changes`, which lists the drafts (each removable) and opens one
+  `issues/new?title=[randomka] …&body=…` with up to 100 ops (one `randomka-change` block, compact JSON). If the URL exceeds ~7000 chars
+  the body goes to the clipboard and the form asks the user to paste it.
+- The user needs a GitHub account and must press "Submit new issue". An Action validates the issue and commits `places.json`. An issue is
+  all-or-nothing; from non-collaborators, anything other than `add-place` and `rate` (so also `visit`) waits for maintainer approval.
+- Sent ops move to `randomka.pending.v1`. If no matching issue is found, a "not sent yet" notice offers Send (same ref) and Discard. If the issue is rejected, its ops go back to the drafts and a notice shows the reason.
 - Modes: device-local unless `places.json` already has a `modes` key (then `set-modes` via issue).
 
 ### 4.3 Filtering and sorting
 Filters: `text` (name/notes/address/tags, case- and diacritic-insensitive, `normalize('NFD')`),
-`categories[]` (OR), `tags[]` (AND), `prices[]` (OR; empty = any, and a non-empty list excludes places with no price), `statuses[]` (OR, default = all except `nope`), `district`.
+`categories[]` (OR), `tags[]` (AND), `prices[]` (OR; empty = any, and a non-empty list excludes places with no price), `statuses[]` (OR, default = all except `nope`), `district`, `maxKm` (ignored until the location is known).
 Sort: `distance` (when location is known, otherwise falls back), `rating`, `name`, `recent` (addedAt), `lastVisited`.
 Location: `navigator.geolocation.watchPosition`, started after the user taps the "📍 near me" button
 (no permission prompt on load).
@@ -141,7 +146,7 @@ Location: `navigator.geolocation.watchPosition`, started after the user taps the
 Candidates = currently filtered places, minus `nope`, minus ids already shown in this reroll session.
 `weight = statusW * ratingW * distanceW * recencyW`
 - statusW: want 3, favorite 2, visited 1
-- ratingW: no rating 1, otherwise `0.6 + 0.2*rating` (1★=0.8 … 5★=1.6)
+- ratingW: no rating 1, otherwise `0.6 + 0.2 * average of the per-person ratings` (1★=0.8 … 5★=1.6)
 - distanceW: `1 / (1 + km/3)` if location known, otherwise 1
 - recencyW: 0.2 if visited in the last 14 days, otherwise 1
 
@@ -152,7 +157,7 @@ Candidates = currently filtered places, minus `nope`, minus ids already shown in
 - If text, tags or district are active, a note "List filters are active too · Clear" (Clear resets only text, tags and district).
 - **Modes**: named presets `{id, name, categories[], prices[], tags[]}` in localStorage `randomka.modes.v1` (device-local, none seeded). Tapping a mode sets categories/prices/tags and clears text and district; a mode is highlighted when the filters match it exactly. "＋ Save as mode" appears when categories, prices or tags are set and no mode matches; it opens an inline name input (default name built from the selection, e.g. "Asian · Pricey") with Save/Cancel. An "Edit" toggle shows ✕ on each mode to delete it.
 
-**Draw screen** (`RandomView`, no top bar): a segmented control Food / Activity / Date (`drawKind`, persisted `randomka.drawKind`), then three chip rows: "Na co?" (categories of the current kind), "Za ile?" (price), "Jak daleko?" (`drawMaxKm`: any / 2 / 5 / 10 km, not persisted, needs the location). "More" holds modes, diet, open now, weather, season, "hidden today" and history. The "Losuj!" button is pinned above the tab bar with the pool count; an empty pool disables it and offers "Wyczyść filtry".
+**Draw screen** (`RandomView`, no top bar): a segmented control Food / Activity / Date (`drawKind`, persisted `randomka.drawKind`), then three chip rows: "Na co?" (categories of the current kind), "Za ile?" (price), "Jak daleko?" (`filters.maxKm`, shared with the map and list: any / 2 / 5 / 10 km, not persisted, needs the location). "More" holds modes, diet, open now, weather, season, "hidden today" and history. The "Losuj!" button is pinned above the tab bar with the pool count; an empty pool disables it and offers "Wyczyść filtry".
 Pool (`draw.ts`): filtered places → kind → distance → not hidden today (`randomka.notToday.v1`, valid for one local day) → weather/season context.
 **Reveal** (`DrawReveal`, z-index 15): the die rolls for 1.1 s (tap skips; none with reduced motion), then lands with a vibration, spring-in card and confetti. Actions: "Idziemy!" (Maps route; for a date, via the food place to the activity), "Losuj dalej", "Nie dziś" (hides the shown places until tomorrow and draws again). The rest of the app is `inert` while it is open. Shake works on the home screen and in the reveal.
 **Date** kind: pick a food place + an activity where `haversine ≤ 1.5 km`.
@@ -183,28 +188,21 @@ strip the query, and open `#/add` prefilled.
 and is not a URL, it wins as `name`. Also try to read `@lat,lng` or `!3d<lat>!4d<lng>` from the URL.
 Coordinates found that way skip geocoding.
 
-Add screen:
-1. Fields: Name, Category (select), Tags (chip input with suggestions from existing tags).
-2. Location: auto-run `nominatim.search(address || name)` → list of up to 5 candidates inside Warsaw
-   (display name + district). Tapping one sets lat/lng/address/district.
-   Fallback "📍 Pick on map": a small map where tapping sets the location.
-3. A Google link field (prefilled from the share).
-4. Save → `commit(add)` → navigate to the place.
-Duplicate guard: warn if the same `googleUrl`, or the same normalized name within 150 m, already exists.
+Add screen, three steps (input is kept when moving between them):
+1. **Co dodajemy?** One field for a Google Maps link or a name. Coordinates and name are read from long links; a short link has neither, so the app asks for a name. Otherwise `nominatim.search` lists candidates. "Wskaż na mapie" skips the search.
+2. **Czy to tutaj?** Map with a movable pin, and the name.
+3. **Jaka kategoria?** Nothing is preselected. Price, description, tags and the Google link are optional, under "Więcej".
+Save → `commit` → open the place. Links are normalised to a form the server accepts (`lib/googleUrl.ts`).
+Duplicate guard: the same normalized name anywhere on the list, or the same `googleUrl`, blocks saving, because the server would reject it.
 
 Nominatim: `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=pl&bounded=1&viewbox={west},{north},{east},{south}&q=...`.
 District = `address.city_district ?? address.suburb ?? address.borough`. Debounce 1 s and never send more than 1 req/s
 (usage policy).
 
 ### 4.7 PlaceSheet (detail)
-Header: emoji, name, category chip, district, distance.
-Buttons row: **Drive** (primary), Walk, Transit (Jakdojade), Open in Maps.
-Status segmented control: Want to go · Visited · Favorite · Nope.
-Rating: 5 tappable stars (tap the current star again to clear).
-Price: 4 segments "zł" … "zł zł zł zł" (aria-label = level name; tap the active one to clear), saved through the same `updatePlace` path as rating (`price: …` commit). Price also shows as "zł zł" in the PlaceCard and Random result meta lines when set.
-"✅ Visited today" → prepends today's date to `visits` and sets status `visited` if it was `want`.
-Text fields (notes, description, hours, own rating note) save only on an explicit Save tap; unsaved drafts are kept in memory. Notes textarea, tags chip editor, visits list, Delete (confirm dialog).
-Each change is one `commit` call (one issue).
+View mode: emoji, name, category, district, distance, price, description; **Prowadź** and **Byliśmy!**; small Pieszo / Komunikacją / Mapy links; my stars (tap the current star to clear), other people's ratings, notes, tags, visit summary.
+"Byliśmy!" adds today's date to `visits` and asks for a reaction: 😍 = 5, 🙂 = 4, 😕 = 2 stars, saved as my rating. "Cofnij" removes the visit. Without a name set, the first rating asks for it in place.
+Edit mode (pencil): price, description, notes, my rating note, hours, setting, seasons, tags, visits, Delete (confirm dialog). Text fields save only on an explicit Save tap; unsaved text is kept in memory.
 
 ### 4.8 Map
 - Places come from a GeoJSON source `places` (properties `id`, `category`, `emoji`, `color`, `nope`) with `cluster: true`, `clusterRadius: 45`, `clusterMaxZoom: 15`. Filter/data changes call `setData`; nothing is recreated. The source and layers are re-added on `style.load` (light/dark switch).
@@ -215,8 +213,8 @@ Each change is one `commit` call (one issue).
 - Location: the "Blisko mnie" chip in the top bar is the only control; each tap also centres the map on the user once.
 
 ### 4.9 Settings
-- Display name (used for ratings and `addedBy`) and a pending-changes count with a clear button.
-- Categories editor: add/rename/emoji/color/delete (delete is blocked while places use it). Saved through `commit` (an issue).
+- Display name (used for ratings and `addedBy`), changes to send, and a count of sent-but-unpublished changes with a clear button.
+- Categories editor on its own page: add/rename/emoji/color/delete (delete is blocked while places use it). Statystyki opens from the home header.
 - "Export JSON" (download the current file) and "Reload data".
 - Show the app version (build time injected via `define`).
 
