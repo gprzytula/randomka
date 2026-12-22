@@ -15,11 +15,18 @@ export interface AwaitingNotice {
   summary: string;
   issueUrl: string;
 }
+/** Submitted change for which no GitHub issue exists (the user never pressed "Submit new issue"). */
+export interface UnsentNotice {
+  ref: string;
+  summary: string;
+}
 
 const KEY = 'randomka.failed.v1';
 const MAX_KEEP = 10;
 const MAX_AGE = 7 * 24 * 3600 * 1000;
 const MIN_GAP = 20_000;
+const UNSENT_AFTER = 15_000;
+const PER_PAGE = 30;
 const POLL_MS = 30_000;
 const POLL_WINDOW = 10 * 60 * 1000;
 
@@ -45,6 +52,19 @@ function saveFailed(list: FailedNotice[]) {
 
 export const failedNotices = signal<FailedNotice[]>(readFailed());
 export const awaitingNotices = signal<AwaitingNotice[]>([]);
+export const unsentNotices = signal<UnsentNotice[]>([]);
+
+let retryTimer: number | undefined;
+let rejectedCb: () => void = () => {};
+/** One-shot re-check after `ms` (a single timer, never stacked). */
+function scheduleRetry(ms: number) {
+  if (retryTimer !== undefined) return;
+  retryTimer = window.setTimeout(() => {
+    retryTimer = undefined;
+    // while hidden (the user is on GitHub) wait for visibilitychange instead
+    if (document.visibilityState === 'visible') void checkIssueStatus(rejectedCb);
+  }, Math.max(ms, 0) + 500);
+}
 
 export function dismissFailed(ref: string) {
   failedNotices.value = failedNotices.value.filter((n) => n.ref !== ref);
@@ -59,7 +79,7 @@ const API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`;
 const H = { Accept: 'application/vnd.github+json' };
 
 async function getJson<T>(url: string): Promise<T | null> {
-  const res = await fetch(url, { headers: H });
+  const res = await fetch(url, { headers: H, cache: 'no-cache' }); // a cached list would report sent issues as unsent
   if (res.status === 403 || res.status === 429) {
     backoffUntil = Date.now() + 5 * 60 * 1000;
     return null;
@@ -73,11 +93,21 @@ async function getJson<T>(url: string): Promise<T | null> {
  * `onRejected` is called after a rejection was recorded and pending entries were removed.
  */
 export async function checkIssueStatus(onRejected: () => void): Promise<void> {
+  rejectedCb = onRejected;
   const refs = pendingRefs();
   const oldest = oldestPendingAt();
-  if (!refs.length || oldest == null || running) return;
+  if (!refs.length || oldest == null) {
+    if (awaitingNotices.value.length) awaitingNotices.value = [];
+    if (unsentNotices.value.length) unsentNotices.value = [];
+    return;
+  }
+  if (running) return;
   const now = Date.now();
-  if (now < backoffUntil || now - lastCall < MIN_GAP) return;
+  if (now < backoffUntil) return;
+  if (now - lastCall < MIN_GAP) {
+    scheduleRetry(lastCall + MIN_GAP - now);
+    return;
+  }
   running = true;
   lastCall = now;
   try {
@@ -87,11 +117,19 @@ export async function checkIssueStatus(onRejected: () => void): Promise<void> {
     );
     if (!issues) return;
     const awaiting: AwaitingNotice[] = [];
+    const unsent: UnsentNotice[] = [];
     let rejectedAny = false;
-    for (const { ref, summary } of refs) {
+    let retryIn = Infinity;
+    // Only trust "no issue found" if the list was complete for that entry.
+    const lastCreated = issues.length ? Date.parse(issues[issues.length - 1].created_at ?? '') : NaN;
+    for (const { ref, summary, at } of refs) {
       const issue = findIssueForRef(issues, ref);
       const out = classifyIssue(issue);
-      if (out.kind === 'awaiting') {
+      if (out.kind === 'waiting') {
+        const age = Date.now() - at;
+        if (age <= UNSENT_AFTER) retryIn = Math.min(retryIn, UNSENT_AFTER - age);
+        else if (issues.length < PER_PAGE || lastCreated < at) unsent.push({ ref, summary });
+      } else if (out.kind === 'awaiting') {
         awaiting.push({ ref, summary, issueUrl: out.issue.html_url ?? '' });
       } else if (out.kind === 'rejected') {
         let reason = '';
@@ -111,6 +149,8 @@ export async function checkIssueStatus(onRejected: () => void): Promise<void> {
       }
     }
     awaitingNotices.value = awaiting;
+    unsentNotices.value = unsent;
+    if (retryIn !== Infinity && Date.now() >= backoffUntil) scheduleRetry(retryIn);
     if (rejectedAny) onRejected();
   } catch {
     /* offline etc.: stay silent */

@@ -122,7 +122,7 @@ Filters are shared by Map, List and Random.
 - The user needs a GitHub account and must press "Submit new issue". An Action validates the issue and commits
   `places.json`; edits, deletes and category changes from non-collaborators wait for maintainer approval.
 - Pending ops live in localStorage (`randomka.pending.v1`) and are dropped once the loaded file reflects them or after 3 days.
-  Settings shows a count with a "clear pending" button.
+  Settings shows a count with a "clear pending" button. If no matching issue is found, a "not sent yet" notice offers Send (same ref) and Discard.
 - Modes: device-local unless `places.json` already has a `modes` key (then `set-modes` via issue).
 
 ### 4.3 Filtering and sorting
@@ -197,7 +197,7 @@ Status segmented control: Want to go · Visited · Favorite · Nope.
 Rating: 5 tappable stars (tap the current star again to clear).
 Price: 4 segments "zł" … "zł zł zł zł" (aria-label = level name; tap the active one to clear), saved through the same `updatePlace` path as rating (`price: …` commit). Price also shows as "zł zł" in the PlaceCard and Random result meta lines when set.
 "✅ Visited today" → prepends today's date to `visits` and sets status `visited` if it was `want`.
-Notes textarea (saves on blur, debounced), tags chip editor, visits list, Delete (confirm dialog).
+Text fields (notes, description, hours, own rating note) save only on an explicit Save tap; unsaved drafts are kept in memory. Notes textarea, tags chip editor, visits list, Delete (confirm dialog).
 Each change is one `commit` call (one issue).
 
 ### 4.8 Map
@@ -206,7 +206,7 @@ Each change is one `commit` call (one issue).
 - Unclustered points are HTML markers (category color circle + emoji; status `nope` at 50% opacity). On `sourcedata`/`moveend`/`render` (throttled) `querySourceFeatures('places')` is read and a `Map<id, Marker>` is diffed: markers are added for newly visible ids and removed for ids that are gone.
 - Only filtered places are shown. The map re-fits to the filtered set when filters change (with padding, max zoom 15; capped at zoom 11 when there are more than 20 places, so the first view shows clusters).
 - Tapping a marker selects the place and opens the PlaceSheet as a bottom sheet over the map.
-- A geolocate button (MapLibre `GeolocateControl`).
+- Location: the "Blisko mnie" chip in the top bar is the only control; each tap also centres the map on the user once.
 
 ### 4.9 Settings
 - Display name (used for ratings and `addedBy`) and a pending-changes count with a clear button.

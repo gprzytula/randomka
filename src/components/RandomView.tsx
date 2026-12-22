@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Place } from '../types';
-import { allPlaces, categories, filteredPlaces, filters, modes, navigate, pickHistory, recordPick, saveModes, shakeEnabled, userLocation, weatherDefault } from '../state';
+import { allPlaces, categories, dietTags, filteredPlaces, filters, hasHours, hasSeasons, modes, navigate, pickHistory, recordPick, saveModes, shakeEnabled, userLocation, weatherDefault } from '../state';
 import { onShake } from '../lib/shake';
 import { locale } from '../i18n';
 import { pickCombo, weightedPick } from '../lib/random';
@@ -24,6 +24,7 @@ const DIET = [
   { tag: 'vegan', label: t.filterPanel.vegan },
   { tag: 'gluten-free', label: t.filterPanel.glutenFree },
 ];
+const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const toggleIn = <T,>(arr: T[], v: T): T[] => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
 function defaultModeName(): string {
@@ -85,11 +86,13 @@ function Picker() {
           </button>
         ))}
       </div>
-      <div class="chip-row" role="group" aria-label={t.filterPanel.diet}>
-        {DIET.map((d) => (
-          <button key={d.tag} class={'chip' + (f.diet.includes(d.tag) ? ' on' : '')} aria-pressed={f.diet.includes(d.tag)} onClick={() => set({ diet: toggleIn(f.diet, d.tag) })}>{d.label}</button>
-        ))}
-      </div>
+      {dietTags.value.length > 0 && (
+        <div class="chip-row" role="group" aria-label={t.filterPanel.diet}>
+          {DIET.filter((d) => dietTags.value.includes(d.tag)).map((d) => (
+            <button key={d.tag} class={'chip' + (f.diet.includes(d.tag) ? ' on' : '')} aria-pressed={f.diet.includes(d.tag)} onClick={() => set({ diet: toggleIn(f.diet, d.tag) })}>{d.label}</button>
+          ))}
+        </div>
+      )}
       <div class="chip-row">
         <button class={'chip' + (f.prices.length === 0 ? ' on' : '')} onClick={() => set({ prices: [] })}>{t.price.any}</button>
         {[1, 2, 3, 4].map((n) => (
@@ -98,9 +101,11 @@ function Picker() {
           </button>
         ))}
       </div>
-      <div class="chip-row" role="group" aria-label={t.filterPanel.openNowTitle}>
-        <button class={'chip' + (f.openNow ? ' on' : '')} aria-pressed={f.openNow} title={t.filterPanel.openNowHint} onClick={() => set({ openNow: !f.openNow })}>{t.filterPanel.openNow}</button>
-      </div>
+      {hasHours.value && (
+        <div class="chip-row" role="group" aria-label={t.filterPanel.openNowTitle}>
+          <button class={'chip' + (f.openNow ? ' on' : '')} aria-pressed={f.openNow} title={t.filterPanel.openNowHint} onClick={() => set({ openNow: !f.openNow })}>{t.filterPanel.openNow}</button>
+        </div>
+      )}
       {canSave && !naming && <button class="btn ghost save-mode" onClick={startNaming}>{t.random.saveMode}</button>}
       {naming && (
         <div class="mode-form">
@@ -205,9 +210,10 @@ export function RandomView() {
   const ctx: PickContext = {
     categories: categories.value,
     weather: weatherOn ? weatherKind(weather, now.getHours()) : null,
-    season: seasonOn ? seasonOf(now.getMonth()) : null,
+    season: seasonOn && hasSeasons.value ? seasonOf(now.getMonth()) : null,
   };
-  const reasons = contextReasons(ctx);
+  const reasons = contextReasons(ctx).filter((r) => hasSeasons.value || (r !== 'snow' && r !== 'summer' && r !== 'winter'));
+  const resultRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => clearInterval(timer.current), []);
 
@@ -263,6 +269,13 @@ export function RandomView() {
     return onShake(() => { if (!spinningRef.current) goRef.current(); });
   }, [shakeEnabled.value]);
   const spinning = spinName !== null;
+  useEffect(() => {
+    if (!result || spinning) return;
+    resultRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: result.length > 1 ? 'start' : 'nearest',
+    });
+  }, [result]);
   return (
     <div class="scroll random-view">
       <div class="random-hero">
@@ -272,7 +285,7 @@ export function RandomView() {
       <Picker />
       <div class="chip-row ctx-row" role="group">
         <button class={'chip small' + (weatherOn ? ' on' : '')} aria-pressed={weatherOn} title={t.random.weatherHint} onClick={() => setWeatherOn(!weatherOn)}>{t.random.weather}</button>
-        <button class={'chip small' + (seasonOn ? ' on' : '')} aria-pressed={seasonOn} title={t.random.seasonHint} onClick={() => setSeasonOn(!seasonOn)}>{t.random.season}</button>
+        {hasSeasons.value && <button class={'chip small' + (seasonOn ? ' on' : '')} aria-pressed={seasonOn} title={t.random.seasonHint} onClick={() => setSeasonOn(!seasonOn)}>{t.random.season}</button>}
       </div>
       {weatherOn && weatherLoading && !weather && <div class="muted ctx-badge">{t.random.weatherLoading}</div>}
       {reasons.length > 0 && (
@@ -291,12 +304,16 @@ export function RandomView() {
       </label>
       {shakeEnabled.value && <div class="muted">📳 {t.random.shakeHint}</div>}
       {msg && <div class="hint">{msg}</div>}
-      {!spinning && result && result.map((p, i) => (
-        <div key={p.id}>
-          {i > 0 && <div class="plus">{t.random.plus}</div>}
-          <Result place={p} />
+      {!spinning && result && (
+        <div class="result-stack" ref={resultRef}>
+          {result.map((p, i) => (
+            <div key={p.id}>
+              {i > 0 && <div class="plus">{t.random.plus}</div>}
+              <Result place={p} />
+            </div>
+          ))}
         </div>
-      ))}
+      )}
       <History />
     </div>
   );

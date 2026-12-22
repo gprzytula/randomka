@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { allPlaces, data, loadError, navigate, reload, route, selectedPlaceId, sharePrefill, showToast, toast } from './state';
+import { allPlaces, data, loadError, closePlace, reload, route, selectedPlaceId, sharePrefill, showToast, toast } from './state';
 import { parseShare } from './lib/share';
 import { t } from './i18n';
 import { TopBar } from './components/TopBar';
@@ -54,7 +54,7 @@ export function App() {
   return (
     <div class="app">
       {bgTab !== 'settings' && <Notices />}
-      {showBar && <TopBar />}
+      {showBar && <TopBar key={bgTab} />}
       <main class="main">
         {!data.value && !loadError.value && <div class="center-msg">{t.loading}</div>}
         {loadError.value && !data.value && (
@@ -76,7 +76,7 @@ export function App() {
         )}
       </main>
       {r.placeId && data.value && (
-        <PlaceSheet place={place} onClose={() => navigate('#/' + lastTab.current)} />
+        <PlaceSheet place={place} onClose={() => closePlace('#/' + lastTab.current)} />
       )}
       <TabBar current={bgTab === 'settings' || bgTab === 'stats' ? 'settings' : bgTab} />
       {toast.value && <div class={'toast ' + toast.value.kind} role="status">{toast.value.msg}</div>}

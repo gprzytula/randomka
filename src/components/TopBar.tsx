@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { filters, filteredPlaces, locationState, startLocation, navigate } from '../state';
+import { filters, filteredPlaces, locateRequest, locationState, startLocation, navigate } from '../state';
 import { activeFilterCount } from '../lib/filter';
 import { FilterPanel } from './FilterPanel';
 import { t } from '../i18n';
@@ -8,11 +8,15 @@ export function TopBar() {
   const [open, setOpen] = useState(false);
   const count = activeFilterCount(filters.value);
   const loc = locationState.value;
+  const locate = () => {
+    startLocation();
+    locateRequest.value++;
+  };
   return (
     <header class="topbar">
       <div class="topbar-row">
         <h1 class="brand"><span class="brand-pin">📍</span>{t.appName}</h1>
-        <button class={'chip small' + (loc === 'on' ? ' on' : '')} onClick={startLocation} aria-label={t.nearMe}>
+        <button class={'chip small' + (loc === 'on' ? ' on' : '')} onClick={locate} aria-label={t.nearMe}>
           {loc === 'on' ? t.nearMeOn : loc === 'locating' ? t.locating : t.nearMe}
         </button>
         <button class="icon-btn" onClick={() => navigate('#/settings')} aria-label={t.settings}>⚙️</button>

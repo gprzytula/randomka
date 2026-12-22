@@ -10,6 +10,7 @@ export interface GhIssue {
   comments?: number;
   comments_url?: string;
   html_url?: string;
+  created_at?: string;
   pull_request?: unknown;
 }
 

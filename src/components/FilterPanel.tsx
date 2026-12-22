@@ -1,10 +1,10 @@
-import { allDistricts, allTags, categories, filters } from '../state';
+import { allDistricts, allTags, categories, dietTags, filters, hasHours } from '../state';
 import { defaultFilters } from '../lib/filter';
 import type { SortKey } from '../types';
 import { priceLabel } from '../lib/price';
 import { t } from '../i18n';
 
-const DIET_TAGS = ['vegan', 'gluten-free'];
+const DIET_LABEL: Record<string, string> = { vegan: t.filterPanel.vegan, 'gluten-free': t.filterPanel.glutenFree };
 function toggle<T>(arr: T[], v: T): T[] {
   return arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
 }
@@ -12,6 +12,7 @@ function toggle<T>(arr: T[], v: T): T[] {
 export function FilterPanel({ onClose }: { onClose: () => void }) {
   const f = filters.value;
   const set = (p: Partial<typeof f>) => (filters.value = { ...filters.value, ...p });
+  const diet = dietTags.value;
   return (
     <div class="filter-panel">
       <section>
@@ -24,18 +25,20 @@ export function FilterPanel({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       </section>
-      <section>
-        <h3>{t.filterPanel.diet}</h3>
-        <div class="chips">
-          {[['vegan', t.filterPanel.vegan], ['gluten-free', t.filterPanel.glutenFree]].map(([tag, label]) => (
-            <button key={tag} class={'chip' + (f.diet.includes(tag) ? ' on' : '')} aria-pressed={f.diet.includes(tag)} onClick={() => set({ diet: toggle(f.diet, tag) })}>{label}</button>
-          ))}
-        </div>
-      </section>
+      {diet.length > 0 && (
+        <section>
+          <h3>{t.filterPanel.diet}</h3>
+          <div class="chips">
+            {diet.map((tag) => (
+              <button key={tag} class={'chip' + (f.diet.includes(tag) ? ' on' : '')} aria-pressed={f.diet.includes(tag)} onClick={() => set({ diet: toggle(f.diet, tag) })}>{DIET_LABEL[tag]}</button>
+            ))}
+          </div>
+        </section>
+      )}
       <section>
         <h3>{t.filterPanel.tags}</h3>
         <div class="chips">
-          {allTags.value.filter((tg) => !DIET_TAGS.includes(tg)).map((tg) => (
+          {allTags.value.filter((tg) => !diet.includes(tg)).map((tg) => (
             <button key={tg} class={'chip' + (f.tags.includes(tg) ? ' on' : '')} onClick={() => set({ tags: toggle(f.tags, tg) })}>
               #{tg}
             </button>
@@ -52,13 +55,15 @@ export function FilterPanel({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       </section>
-      <section>
-        <h3>{t.filterPanel.openNowTitle}</h3>
-        <div class="chips">
-          <button class={'chip' + (f.openNow ? ' on' : '')} aria-pressed={f.openNow} title={t.filterPanel.openNowHint} onClick={() => set({ openNow: !f.openNow })}>{t.filterPanel.openNow}</button>
-        </div>
-        <small class="muted">{t.filterPanel.openNowHint}</small>
-      </section>
+      {hasHours.value && (
+        <section>
+          <h3>{t.filterPanel.openNowTitle}</h3>
+          <div class="chips">
+            <button class={'chip' + (f.openNow ? ' on' : '')} aria-pressed={f.openNow} title={t.filterPanel.openNowHint} onClick={() => set({ openNow: !f.openNow })}>{t.filterPanel.openNow}</button>
+          </div>
+          <small class="muted">{t.filterPanel.openNowHint}</small>
+        </section>
+      )}
       <section class="grid2">
         <label>
           <h3>{t.filterPanel.district}</h3>

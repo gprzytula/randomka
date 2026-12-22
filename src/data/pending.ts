@@ -39,10 +39,19 @@ export function addPending(ops: Op[], ref?: string, summary?: string) {
 }
 
 /** Distinct refs of pending entries (old entries without a ref are never checked). */
-export function pendingRefs(): { ref: string; summary: string }[] {
-  const m = new Map<string, string>();
-  for (const e of read()) if (e.ref && !m.has(e.ref)) m.set(e.ref, e.summary ?? '');
-  return [...m].map(([ref, summary]) => ({ ref, summary }));
+export function pendingRefs(): { ref: string; summary: string; at: number }[] {
+  const m = new Map<string, { summary: string; at: number }>();
+  for (const e of read()) {
+    if (!e.ref) continue;
+    const cur = m.get(e.ref);
+    if (!cur) m.set(e.ref, { summary: e.summary ?? '', at: e.at });
+    else if (e.at < cur.at) cur.at = e.at;
+  }
+  return [...m].map(([ref, v]) => ({ ref, ...v }));
+}
+/** All ops that were submitted under `ref`. */
+export function opsForRef(ref: string): Op[] {
+  return read().filter((e) => e.ref === ref).map((e) => e.op);
 }
 export function oldestPendingAt(): number | null {
   const ts = read().filter((e) => e.ref).map((e) => e.at);

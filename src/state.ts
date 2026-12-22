@@ -7,6 +7,7 @@ import { openChangeIssue } from './data/issue';
 import { newRef } from './lib/issueMatch';
 import { diffToOps } from './lib/changes';
 import { applyFilters, defaultFilters } from './lib/filter';
+import { parseOpeningHours } from './lib/openingHours';
 import { t } from './i18n';
 
 export const data = signal<PlacesFile | null>(null);
@@ -124,6 +125,13 @@ export const allTags = computed(() => {
   for (const p of allPlaces.value) for (const tg of p.tags) m.set(tg, (m.get(tg) ?? 0) + 1);
   return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
 });
+const MIN_FOR_CONTROL = 5;
+/** Filters that only make sense once enough places have the data behind them. */
+export const hasHours = computed(() => allPlaces.value.filter((p) => p.hours && parseOpeningHours(p.hours)).length >= MIN_FOR_CONTROL);
+export const dietTags = computed<string[]>(() =>
+  ['vegan', 'gluten-free'].filter((tag) => allPlaces.value.filter((p) => p.tags.includes(tag)).length >= MIN_FOR_CONTROL),
+);
+export const hasSeasons = computed(() => allPlaces.value.filter((p) => p.seasons?.length).length >= MIN_FOR_CONTROL);
 export const allDistricts = computed(() =>
   [...new Set(allPlaces.value.map((p) => p.district).filter((d): d is string => !!d))].sort((a, b) =>
     a.localeCompare(b, 'pl'),
@@ -139,11 +147,32 @@ export function showToast(msg: string, kind: 'ok' | 'err' = 'ok', ms = 3200) {
   toastTimer = window.setTimeout(() => (toast.value = null), ms);
 }
 
+let closing = false;
 export function navigate(hash: string) {
-  if (location.hash === hash) route.value = hash;
-  else location.hash = hash;
+  if (location.hash !== hash) history.pushState({ inApp: true }, '', hash);
+  route.value = hash;
 }
 window.addEventListener('hashchange', () => (route.value = location.hash || '#/map'));
+// back/forward within the app (pushState + back fires popstate and hashchange)
+window.addEventListener('popstate', () => {
+  closing = false;
+  route.value = location.hash || '#/map';
+});
+
+/** Close the place sheet: go back if we got here from inside the app, else replace with `fallback`. */
+export function closePlace(fallback: string) {
+  if (closing || !route.value.startsWith('#/place/')) return;
+  if (history.state?.inApp) {
+    closing = true;
+    history.back();
+  } else {
+    history.replaceState(null, '', fallback);
+    route.value = fallback;
+  }
+}
+
+/** Bumped on every tap of "near me"; the map centres on the user once per request. */
+export const locateRequest = signal(0);
 
 export async function reload(silent = false) {
   try {

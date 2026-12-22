@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { Place, Season, Setting } from '../types';
-import { allTags, categories, commit, navigate, settings, showToast, updatePlace, userLocation } from '../state';
+import { allTags, categories, commit, navigate, settings, updatePlace, userLocation } from '../state';
 import { isOpenNow, parseOpeningHours } from '../lib/openingHours';
 import { averageRating, ratingEntries, raterName, withRating } from '../lib/ratings';
 import { settingOf } from '../lib/weather';
@@ -9,6 +9,70 @@ import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
 import { priceLabel } from '../lib/price';
 import { t, formatDate } from '../i18n';
+
+/** Unsaved text drafts survive closing the sheet; keyed by `placeId:field`. */
+const drafts = new Map<string, string>();
+
+/** Text field that is only saved on an explicit tap of Save (or Enter for single-line inputs). */
+function DraftField({ id, stored, multiline, valid = true, maxLength, placeholder, label, onSave, onChange }: {
+  id: string;
+  stored: string;
+  multiline?: boolean;
+  valid?: boolean;
+  maxLength?: number;
+  placeholder: string;
+  label: string;
+  onSave: (v: string) => void;
+  onChange?: (v: string) => void;
+}) {
+  const [value, setValue] = useState(() => drafts.get(id) ?? stored);
+  const trimmed = value.trim();
+  const changed = trimmed !== stored;
+  const set = (v: string) => {
+    setValue(v);
+    onChange?.(v);
+    if (v.trim() !== stored) drafts.set(id, v);
+    else drafts.delete(id);
+  };
+  const save = () => {
+    if (!changed || !valid) return;
+    drafts.delete(id);
+    setValue(trimmed);
+    onChange?.(trimmed);
+    onSave(trimmed);
+  };
+  const discard = () => {
+    drafts.delete(id);
+    setValue(stored);
+    onChange?.(stored);
+  };
+  const common = {
+    value,
+    maxLength,
+    placeholder,
+    'aria-label': label,
+    'aria-invalid': !valid,
+  };
+  return (
+    <>
+      {multiline ? (
+        <textarea rows={3} {...common} onInput={(e) => set((e.target as HTMLTextAreaElement).value)} />
+      ) : (
+        <input
+          {...common}
+          onInput={(e) => set((e.target as HTMLInputElement).value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } }}
+        />
+      )}
+      {changed && (
+        <div class="field-actions">
+          <button class="btn primary" disabled={!valid} onClick={save}>{t.random.save}</button>
+          <button class="btn ghost" onClick={discard}>{t.random.cancel}</button>
+        </div>
+      )}
+    </>
+  );
+}
 
 const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in local tz
 
@@ -50,33 +114,21 @@ export function PlaceSheet({ place, onClose }: { place?: Place; onClose: () => v
 function Body({ place, onClose }: { place: Place; onClose: () => void }) {
   const cat = categories.value.find((c) => c.id === place.category);
   const km = distanceTo(place, userLocation.value);
-  const [notes, setNotes] = useState(place.notes ?? '');
-  const [desc, setDesc] = useState(place.description ?? '');
-  const saveDesc = () => {
-    const v = desc.trim();
-    if ((place.description ?? '') === v) return;
-    updatePlace(place.id, { description: v || undefined }, 'description');
-  };
+  const saveDesc = (v: string) => updatePlace(place.id, { description: v || undefined }, 'description');
+  const saveNotes = (v: string) => updatePlace(place.id, { notes: v || undefined }, 'notes');
   const [tagInput, setTagInput] = useState('');
-  const saveTimer = useRef<number | undefined>(undefined);
-  const dirty = useRef(false);
-  const [hours, setHours] = useState(place.hours ?? '');
-  const hoursOk = !hours.trim() || !!parseOpeningHours(hours);
+  const [hoursDraft, setHoursDraft] = useState(drafts.get(`${place.id}:hours`) ?? place.hours ?? '');
+  const hoursOk = !hoursDraft.trim() || !!parseOpeningHours(hoursDraft);
   const open = place.hours ? isOpenNow(place.hours) : undefined;
   const me = raterName(settings.value);
   const mine = me ? place.ratings?.[me] : undefined;
-  const [myNote, setMyNote] = useState(mine?.note ?? '');
   const avg = averageRating(place);
-  const saveHours = () => {
-    const v = hours.trim();
-    if ((place.hours ?? '') === v || !hoursOk) return;
-    updatePlace(place.id, { hours: v || undefined }, 'hours');
-  };
+  const saveHours = (v: string) => updatePlace(place.id, { hours: v || undefined }, 'hours');
   const rateAs = (n: number) =>
-    updatePlace(place.id, { ratings: withRating(place, me, mine?.rating === n ? null : { rating: n as 1, note: myNote.trim() || undefined }) }, 'rate-person');
-  const saveMyNote = () => {
-    if (!mine || (mine.note ?? '') === myNote.trim()) return;
-    updatePlace(place.id, { ratings: withRating(place, me, { rating: mine.rating, note: myNote.trim() || undefined }) }, 'note-person');
+    updatePlace(place.id, { ratings: withRating(place, me, mine?.rating === n ? null : { rating: n as 1, note: mine?.note }) }, 'rate-person');
+  const saveMyNote = (v: string) => {
+    if (!mine) return;
+    updatePlace(place.id, { ratings: withRating(place, me, { rating: mine.rating, note: v || undefined }) }, 'note-person');
   };
   const toggleSeason = (x: Season) => {
     const cur = place.seasons ?? [];
@@ -86,27 +138,13 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
   const setSetting = (v: string) => updatePlace(place.id, { setting: (v || undefined) as Setting | undefined }, 'setting');
   const effSetting = settingOf(place, categories.value);
 
-  const saveNotes = () => {
-    clearTimeout(saveTimer.current);
-    if (!dirty.current) return;
-    dirty.current = false;
-    updatePlace(place.id, { notes: notes.trim() || undefined }, 'notes');
-  };
-  const notesRef = useRef(saveNotes);
-  notesRef.current = saveNotes;
-  useEffect(() => () => notesRef.current(), []);
-
   const setRating = (n: number) =>
     updatePlace(place.id, { rating: (place.rating === n ? undefined : n) as Place['rating'] }, 'rate');
   const setPrice = (n: number) =>
     updatePlace(place.id, { price: (place.price === n ? undefined : n) as Place['price'] }, 'price');
   const visitedToday = () => {
     const d = today();
-    updatePlace(
-      place.id,
-      { visits: [d, ...place.visits.filter((v) => v !== d)] },
-      'visit',
-    ).then((ok) => ok && showToast(t.toast.visited));
+    updatePlace(place.id, { visits: [d, ...place.visits.filter((v) => v !== d)] }, 'visit');
   };
   const addTag = (raw: string) => {
     const tag = raw.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-');
@@ -180,15 +218,7 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
               ))}
             </div>
             {mine && (
-              <input
-                value={myNote}
-                maxLength={200}
-                placeholder={t.place.ratingNote}
-                aria-label={t.place.ratingNote}
-                onInput={(e) => setMyNote((e.target as HTMLInputElement).value)}
-                onBlur={saveMyNote}
-                onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-              />
+              <DraftField id={`${place.id}:myNote`} stored={mine.note ?? ''} maxLength={200} placeholder={t.place.ratingNote} label={t.place.ratingNote} onSave={saveMyNote} />
             )}
           </>
         ) : (
@@ -197,16 +227,7 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
       </div>
 
       <div class="field-label">{t.place.hours}{open !== undefined && <span class={'open-badge ' + (open ? 'open' : 'closed')}>{open ? t.place.openNow : t.place.closedNow}</span>}</div>
-      <input
-        value={hours}
-       
-        placeholder={t.place.hoursPlaceholder}
-        aria-label={t.place.hours}
-        aria-invalid={!hoursOk}
-        onInput={(e) => setHours((e.target as HTMLInputElement).value)}
-        onBlur={saveHours}
-        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-      />
+      <DraftField id={`${place.id}:hours`} stored={place.hours ?? ''} valid={hoursOk} placeholder={t.place.hoursPlaceholder} label={t.place.hours} onSave={saveHours} onChange={setHoursDraft} />
       {!hoursOk && <div class="hint err">{t.place.hoursInvalid}</div>}
 
       <div class="field-label">{t.place.setting}</div>
@@ -229,30 +250,10 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
       <button class="btn block" onClick={visitedToday}>{t.place.visitedToday}</button>
 
       <div class="field-label">{t.place.description}</div>
-      <input
-        value={desc}
-        maxLength={200}
-        placeholder={t.place.descriptionPlaceholder}
-        aria-label={t.place.description}
-        onInput={(e) => setDesc((e.target as HTMLInputElement).value)}
-        onBlur={saveDesc}
-        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-      />
+      <DraftField id={`${place.id}:description`} stored={place.description ?? ''} maxLength={200} placeholder={t.place.descriptionPlaceholder} label={t.place.description} onSave={saveDesc} />
 
       <div class="field-label">{t.place.notes}</div>
-      <textarea
-        rows={3}
-        placeholder={t.place.notesPlaceholder}
-        value={notes}
-       
-        onInput={(e) => {
-          setNotes((e.target as HTMLTextAreaElement).value);
-          dirty.current = true;
-          clearTimeout(saveTimer.current);
-          saveTimer.current = window.setTimeout(() => notesRef.current(), 1500);
-        }}
-        onBlur={saveNotes}
-      />
+      <DraftField id={`${place.id}:notes`} stored={place.notes ?? ''} multiline placeholder={t.place.notesPlaceholder} label={t.place.notes} onSave={saveNotes} />
 
       <div class="field-label">{t.place.tags}</div>
       <div class="chips">

@@ -1,34 +1,69 @@
 # randomka — roadmap
 
-Everything here must stay 100% free (no paid APIs, no backend).
+Everything here must stay 100% free (no paid APIs, no backend, no token on the device).
 
-## Done
+**Goal:** open the app, tap once, get a place you are happy to go to. It should feel soft, playful and quick.
 
-MVP (map, list, random pick, add flow); GitHub write-back (now via issues + Action); Android share target; marker clustering; Polish UI with English option; imports of the "jedzenie" and "atrakcje" lists (138 places); the random-pick panel with category and price chips and saved modes; price levels for 85 places.
+Based on a UX review of the running app at 375 px, light and dark, on 2026-12-22. Phases are in priority order. Size: S / M / L.
 
-## Fixes and tech debt (do first)
+## Phase 1: Fix what is broken
 
-- [x] **Date combo is broken.** (Fixed: categories now have a `kind` of `food` or `activity`, and the combo uses it.) `lib/random.ts` treats food as category `restaurants` or tag `food`, but the `restaurants` category no longer exists. Food should be asian/italian/burgers/georgian/cafes/other; the activity should be bars/dates/activities/outdoor. Ideally add a per-category `kind` flag (`food` | `activity`) in `places.json` instead of hard-coded ids.
-- [x] **Categories editor in Settings** (add/rename/emoji/color/delete; delete blocked while the category is in use). It is in DESIGN §4.9 but not built. Saves through `commit` (an issue).
-- [ ] **Missing price levels.** (12 filled; 16 have no price on Google.) Still open: Kumo To Yaki and Indigo Family Cafe&Art have wrong/stale googleUrl; look up by hand. About 27 food/bar places have none. Fill them manually or with a retry scrape. Kumo To Yaki needs a manual check because the scrape matched the wrong place.
-- [x] **WaWa Golf Club has no `googleUrl`** (its CID was redacted in the shared list). Look it up manually.
-- [ ] **Untested paths to verify:** install and share target on a real Android phone; the issue-based write path end to end (issue → Action → deploy); offline behaviour of the service worker; light theme.
-- [x] **Google Maps list sync script.** The in-browser extraction used for the "jedzenie"/"atrakcje" imports isn't in the repo. Add a helper in `scripts/` (plus docs) that turns a pasted getlist JSON into places, de-duplicated against `places.json`.
+- [x] **Squashed draw button** (S). After a draw, the 120 px button shrinks to about 36 px and the weather/season chips collapse to slivers. Children of the `.scroll` flex column need `flex-shrink: 0`.
+- [x] **Result lands below the fold** (S). At 375×812 most of the result card is behind the tab bar. Scroll to it now; Phase 2 replaces it with a full reveal.
+- [x] **Notes open GitHub while typing** (S). The notes field saves after a 1.5 s pause, which opens a GitHub tab mid-sentence. Save only on an explicit tap.
+- [x] **False "submitted" message** (S). The app reports success even if the popup was blocked or the issue was never sent, and shows the change locally for up to 3 days. Say "waiting for you to send it" until the issue is found.
+- [x] **Back reopens a closed place** (S). Closing the sheet pushes a new history entry. Closing should go back instead.
+- [x] **Location button hidden behind the tab bar** (S). Fix the `.maplibregl-ctrl-bottom-right` offset. Also merge it with "Blisko mnie", so there is one location control.
+- [x] **Controls with no data behind them** (S). "Otwarte teraz" always gives 0 results (0 of 138 places have hours), "Bez glutenu" gives 0, "Wegańskie" gives 1, and "Sezon" claims a winter preference while no place has `seasons`. Hide each control until enough places support it.
+- [x] **Filter panel stays open** when switching tabs (S).
 
-## Planned features
+## Phase 2: Cute look and the draw moment
 
-- [x] **Weather-aware random pick** (Open-Meteo, free, no key). Rain → indoor only; snow → winter tags get priority; warm evening → outdoor/rooftops. Needs an indoor/outdoor flag per place or per category.
-- [x] **"Open now" filter and opening hours.** Pull OSM `opening_hours` via Overpass (free) once into `places.json`, or do a one-time Google Places import within the free tier. Parse with a small `opening_hours` parser.
-- [ ] **Offline map.** A Warsaw PMTiles extract (Protomaps) served from Pages and cached by the service worker.
-- [x] **Per-person ratings and notes** keyed by display name, so two people can rate separately; show the average.
-- [x] **District polygons overlay** and a district filter on the map.
-- [x] **Shake the phone to pick** (DeviceMotion).
-- [x] **Stats screen:** visited count per category, a heatmap of visited places, a "not visited in a while" list.
-- [x] **Shared modes.** Move saved random modes from localStorage into `places.json` so they sync between phones.
-- [x] **Seasonal tags** (summer/winter) for activities and a season-aware default in the random pick.
+- [ ] **Design tokens** (M). Rounded self-hosted font with Polish characters (e.g. Nunito), a spacing scale, larger radii, one shadow style, shared motion timings.
+- [ ] **Pastel category colours** (S). Pale tint + dark text instead of white on a saturated colour. White text currently fails 4.5:1 on 7 of 14 categories (worst: Kuchnia świata, 2.27:1). Red text on the dark theme also fails (3.4–3.7:1) and needs a lighter red.
+- [ ] **Mascot** (M). A small blushing die, as inline SVG, with a few moods: idle, rolling, happy, sleepy (empty list), confused (offline). Use it for loading, empty and error states and for the app icon.
+- [ ] **One icon set** for navigation and actions (S). Keep emoji for categories only, where they add charm.
+- [ ] **"Losuj" becomes the home screen** (S). It is the point of the app; the map is a tool.
+- [ ] **Calmer draw screen** (M). Drop the search bar. Show the mascot, the button and three questions: what / how much / how far. Everything else goes into "Więcej". The date combo becomes a visible "Jedzenie / Atrakcja / Randka" switch.
+- [ ] **Full-screen reveal** (M). The die rolls, lands and opens into the place card, with a light vibration and a little confetti. Actions: "Idziemy!", "Losuj dalej", "Nie dziś". Tapping skips the animation.
+- [ ] **Smooth motion** (M). Sheet follows the finger and respects flick speed, card-to-sheet transition, pressed states on every control, cross-fade between tabs. Honour `prefers-reduced-motion`.
 
-## Ideas / maybe
+## Phase 3: Places that are nice to read and easy to update
 
-- [x] Dietary tags (vegan, gluten-free) as filter chips.
-- [ ] Photo per place (an OSM/Wikimedia link, not stored in the repo).
-- [x] History of random picks ("what we drew last time").
+- [ ] **Place sheet: view first, edit second** (M). It has 28 controls today, two star rows, and sits open in edit mode. Show name, description, price, distance, "Prowadź" and "Byliśmy!". Move editing and delete behind a pencil button.
+- [ ] **Save instantly, send later** (L). Hearts, visits, ratings and notes save on the phone at once. A small "3 zmiany do wysłania" pill sends them as one GitHub issue (the change format already accepts several ops). There are 0 visits and 0 ratings in the data today, and a GitHub form per tap is a likely reason.
+- [ ] **One rating** (S). Keep the per-person rating, drop the separate `rating` stars, and ask for a name in place on first use.
+- [ ] **"Byliśmy!" moment** (S). One tap marks the visit, then asks for a quick reaction (😍 / 🙂 / 😕).
+- [ ] **Filter bottom sheet** (M). The panel has 87 chips over three screens. Show categories, price and distance first, with a live "Pokaż 24 miejsca" button; tags become searchable.
+- [ ] **Add in three steps** (M). Paste a link or search → confirm the spot on the map → choose a category. The rest is optional. Do not preselect "Azjatyckie".
+- [ ] **Settings tidy-up** (S). Move the category editor to its own page and Statystyki out of Settings.
+
+## Phase 4: Made for two
+
+- [ ] **Swipe to decide** (L). Draw five places, pass the phone, each person swipes, the app reveals a match. Works on one phone, so it needs no backend.
+- [ ] **Send an invitation** (S). Share the result through the Android share menu as text + a place link ("Dziś idziemy do… 💕"); later, as an image card.
+- [ ] **Memories** (M). Turn Statystyki into a stamp book: a stamp per visit, district badges, "rok temu byliśmy w…".
+- [ ] **Gentle nudges in the draw** (S). "Dawno nie byliśmy", "coś nowego", "blisko domu" as one-tap moods.
+
+## Phase 5: Richer data and polish
+
+- [ ] **Better descriptions** (M). Most only repeat category and district ("Koreańska restauracja na Woli"). Write one line on why to go or what to order.
+- [ ] **Opening hours** (M). Run `scripts/fetch-hours.mjs` and review the results, then bring back "Otwarte teraz" with unknown hours marked, not hidden.
+- [ ] **Polish tag names** (S). Tags are English (`#outside-warsaw`) in a Polish interface. Translate labels and keep the ids.
+- [ ] **Seasons, settings and missing prices** (M). 41 places have no price (some are activities). Kumo To Yaki and Indigo Family Cafe&Art have wrong or stale Google links.
+- [ ] **Map that starts useful** (S). Open on central Warsaw or the user's location; cluster colours matching the new palette.
+- [ ] **Photo per place** (L). An OSM/Wikimedia link, not stored in the repo.
+- [ ] **Offline map** (L). A Warsaw PMTiles extract served from Pages.
+- [ ] **Accessibility pass** (S). 44 px targets (chips are 32–36 px), visible keyboard focus, focus kept inside the sheet, Escape closes it, `lang` follows the chosen language.
+- [ ] **Real Android check** (S). Install, share target, shake, vibration, offline, and the full issue → Action → deploy path.
+
+## How we know it works
+
+- Open to drawn place in 2 taps and under 5 seconds.
+- A visit or reaction takes 1–2 taps and never leaves the app.
+- No visible control leads to a guaranteed empty result.
+- Text contrast is at least 4.5:1 in both themes.
+
+## Already done
+
+MVP (map, list, random pick, add flow); GitHub write-back through issues + Action; Android share target; clustering; Polish and English; imports of the "jedzenie" and "atrakcje" lists (138 places) and the list sync script; category and price chips; shared and saved modes; date combo with category `kind`; categories editor; weather-aware pick; opening-hours parser and filter; per-person ratings; district overlay; shake to pick; stats; seasonal weighting; dietary chips; draw history.

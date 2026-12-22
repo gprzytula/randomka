@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type * as maplibregl from 'maplibre-gl';
 import { loadMaplibre, currentStyle, darkQuery, type ML } from '../lib/maplibre';
-import { categories, filteredPlaces, filters, navigate, selectedPlaceId, startLocation, userLocation } from '../state';
+import { categories, filteredPlaces, filters, locateRequest, navigate, selectedPlaceId, userLocation } from '../state';
 import { loadDistricts } from '../lib/districts';
 import { t } from '../i18n';
-import { CENTER, MAX_BOUNDS } from '../lib/geo';
+import { CENTER, MAX_BOUNDS, inWarsaw } from '../lib/geo';
 import type { Category, Place } from '../types';
 
 const SRC = 'places';
@@ -69,16 +69,6 @@ export function MapView({ active }: { active: boolean }) {
       });
       m.touchZoomRotate.disableRotation();
       m.keyboard.disableRotation();
-      const geo = new lib.GeolocateControl({
-        positionOptions: { enableHighAccuracy: true },
-        trackUserLocation: false,
-        showUserLocation: false,
-      });
-      (geo as any).on('trigger', () => startLocation());
-      geo.on('geolocate', (e: any) => {
-        userLocation.value = { lat: e.coords.latitude, lng: e.coords.longitude };
-      });
-      m.addControl(geo, 'bottom-right');
       const mq = darkQuery();
       const onScheme = () => {
         m.setStyle(currentStyle());
@@ -274,7 +264,7 @@ export function MapView({ active }: { active: boolean }) {
     const m = map.current;
     if (!m || !ml || !active) return;
     m.resize();
-    const key = places.map((p) => p.id).join(',');
+    const key = places.map((p) => p.id).sort().join(',');
     if (key === lastFitKey.current || !places.length) return;
     lastFitKey.current = key;
     const b = new ml.LngLatBounds();
@@ -304,6 +294,22 @@ export function MapView({ active }: { active: boolean }) {
       userMarker.current = new ml.Marker({ element: d }).setLngLat([loc.lng, loc.lat]).addTo(m);
     } else userMarker.current.setLngLat([loc.lng, loc.lat]);
   }, [loc, ml]);
+
+  // centre on the user once per "near me" tap (also when the first fix arrives after the tap)
+  const request = locateRequest.value;
+  const handledRequest = useRef(request);
+  useEffect(() => {
+    if (request === handledRequest.current) return;
+    if (!active) {
+      handledRequest.current = request;
+      return;
+    }
+    const m = map.current;
+    if (!m || !ml || !loc) return;
+    handledRequest.current = request;
+    if (!inWarsaw(loc.lat, loc.lng)) return;
+    m.easeTo({ center: [loc.lng, loc.lat], zoom: Math.max(m.getZoom(), 14), duration: 600 });
+  }, [request, loc, active, ml]);
 
   return (
     <>
