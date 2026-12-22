@@ -1,0 +1,249 @@
+import { computed, effect, signal } from '@preact/signals';
+import type { Place } from './types';
+import { allPlaces, categories, filteredPlaces, filters, leaveOverlay, locationState, navigate, recordPick, route, showToast, startLocation, userLocation, weatherDefault, hasSeasons } from './state';
+import { defaultFilters, distanceTo } from './lib/filter';
+import { pickCombo, weightedPick, kindOf } from './lib/random';
+import { contextReasons, contextualPool, fetchWeather, seasonOf, weatherKind, type PickContext, type WeatherInfo } from './lib/weather';
+import { CENTER } from './lib/geo';
+import { t } from './i18n';
+
+export type DrawKind = 'food' | 'activity' | 'date';
+export const DRAW_ROUTE = '#/random/draw';
+const ROLL_MS = 1100;
+const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const localDate = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD, local tz
+
+/** Bumped when the app comes back to the foreground so the time-based context (hour, month, day) is re-read. */
+const nowTick = signal(0);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) nowTick.value++; });
+
+// ---------------------------------------------------------------- kind / distance / context
+
+const KIND_KEY = 'randomka.drawKind';
+function loadKind(): DrawKind {
+  try {
+    const v = localStorage.getItem(KIND_KEY);
+    if (v === 'food' || v === 'activity' || v === 'date') return v;
+  } catch { /* storage unavailable */ }
+  return 'food';
+}
+export const drawKind = signal<DrawKind>(loadKind());
+effect(() => {
+  try { localStorage.setItem(KIND_KEY, drawKind.value); } catch { /* storage unavailable */ }
+});
+
+/** Max distance from the user in km; null = any. Not persisted, independent of the list filters. */
+export const drawMaxKm = signal<number | null>(null);
+export function setMaxKm(km: number | null) {
+  drawMaxKm.value = km;
+  if (km !== null) startLocation();
+}
+// location refused: the distance limit can never apply, so drop it (the existing toast explains)
+effect(() => {
+  if (locationState.value === 'denied' && drawMaxKm.peek() !== null) drawMaxKm.value = null;
+});
+
+export const weatherOn = signal(weatherDefault.value);
+export const seasonOn = signal(true);
+export const weather = signal<WeatherInfo | null>(null);
+export const weatherLoading = signal(false);
+effect(() => {
+  if (!weatherOn.value) return;
+  const loc = userLocation.value;
+  const lat = Math.round((loc?.lat ?? CENTER[1]) * 50) / 50;
+  const lng = Math.round((loc?.lng ?? CENTER[0]) * 50) / 50;
+  let dead = false;
+  weatherLoading.value = true;
+  fetchWeather(lat, lng).then((w) => {
+    if (dead) return;
+    weather.value = w;
+    weatherLoading.value = false;
+  });
+  return () => { dead = true; };
+});
+
+const ctx = computed<PickContext>(() => {
+  nowTick.value;
+  const now = new Date();
+  return {
+    categories: categories.value,
+    weather: weatherOn.value ? weatherKind(weather.value, now.getHours()) : null,
+    season: seasonOn.value && hasSeasons.value ? seasonOf(now.getMonth()) : null,
+  };
+});
+/** Weather/season reasons that change the pool (only the ones that can apply). */
+export const drawReasons = computed(() =>
+  contextReasons(ctx.value).filter((r) => hasSeasons.value || (r !== 'snow' && r !== 'summer' && r !== 'winter')),
+);
+
+// ---------------------------------------------------------------- hidden today
+
+const HIDDEN_KEY = 'randomka.notToday.v1';
+interface Hidden { date: string; ids: string[] }
+function loadHidden(): Hidden {
+  try {
+    const v = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? 'null');
+    if (v && typeof v.date === 'string' && Array.isArray(v.ids)) return { date: v.date, ids: v.ids.filter((x: unknown) => typeof x === 'string') };
+  } catch { /* ignore */ }
+  return { date: localDate(), ids: [] };
+}
+const hiddenState = signal<Hidden>(loadHidden());
+effect(() => {
+  try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenState.value)); } catch { /* storage unavailable */ }
+});
+/** Ids hidden until tomorrow; a list saved on another date is ignored. */
+export const hiddenToday = computed<string[]>(() => {
+  nowTick.value;
+  const h = hiddenState.value;
+  return h.date === localDate() ? h.ids : [];
+});
+export function hideToday(ids: string[]) {
+  hiddenState.value = { date: localDate(), ids: [...new Set([...hiddenToday.value, ...ids])] };
+}
+export function restoreHidden() {
+  hiddenState.value = { date: localDate(), ids: [] };
+}
+
+// ---------------------------------------------------------------- pool
+
+const withinKm = (p: Place) => {
+  const km = drawMaxKm.value;
+  if (km === null) return true;
+  const d = distanceTo(p, userLocation.value);
+  return d === null || d <= km; // no fix yet: the CTA is disabled while locating
+};
+const notHidden = (p: Place) => !hiddenToday.value.includes(p.id);
+
+export const drawPool = computed<Place[]>(() => {
+  const kind = drawKind.value;
+  const cats = categories.value;
+  const base = filteredPlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && withinKm(p) && notHidden(p));
+  return contextualPool(base, ctx.value);
+});
+/** All places that are still live (not hidden today, within the distance): the combo's fallback. */
+const livePlaces = computed(() => allPlaces.value.filter((p) => withinKm(p) && notHidden(p)));
+
+/** Category kinds: a category without `kind` counts as activity, like places do. */
+export const catKind = (id: string) => categories.value.find((c) => c.id === id)?.kind ?? 'activity';
+
+/** Align the kind with the selected categories: all one kind -> that kind (unless date), mixed -> date. */
+export function syncKindFromFilters() {
+  const kinds = new Set(filters.value.categories.map(catKind));
+  if (kinds.size > 1) drawKind.value = 'date';
+  else if (kinds.size === 1 && drawKind.value !== 'date') drawKind.value = [...kinds][0];
+}
+export function setKind(k: DrawKind) {
+  drawKind.value = k;
+  if (k !== 'date') {
+    const cats = filters.value.categories.filter((id) => catKind(id) === k);
+    if (cats.length !== filters.value.categories.length) filters.value = { ...filters.value, categories: cats };
+  }
+}
+
+// ---------------------------------------------------------------- the draw
+
+export interface Reveal { phase: 'rolling' | 'shown'; places: Place[]; note?: string; seq: number }
+export const reveal = signal<Reveal | null>(null);
+
+const seen = new Set<string>();
+let rollTimer: number | undefined;
+let seq = 0;
+
+function pick(): { places: Place[]; note?: string } | 'empty' | 'nopair' {
+  const pool = drawPool.value;
+  if (!pool.length) return 'empty';
+  const loc = userLocation.value;
+  const c = ctx.value;
+  if (drawKind.value === 'date') {
+    const cats = categories.value;
+    let pair = pickCombo(pool, livePlaces.value, cats, loc, 1.5, seen, c);
+    let note: string | undefined;
+    if (!pair && seen.size) {
+      seen.clear();
+      note = t.random.exhausted;
+      pair = pickCombo(pool, livePlaces.value, cats, loc, 1.5, [], c);
+    }
+    return pair ? { places: pair, note } : 'nopair';
+  }
+  let note: string | undefined;
+  let p = weightedPick(pool, loc, seen, c);
+  if (!p && seen.size) {
+    seen.clear();
+    note = t.random.exhausted;
+    p = weightedPick(pool, loc, seen, c);
+  }
+  return p ? { places: [p], note } : 'empty';
+}
+
+function land() {
+  clearTimeout(rollTimer);
+  rollTimer = undefined;
+  const r = reveal.peek();
+  if (!r || r.phase !== 'rolling') return;
+  r.places.forEach((p) => seen.add(p.id));
+  recordPick(r.places);
+  reveal.value = { ...r, phase: 'shown' };
+  navigator.vibrate?.([15, 40, 25]);
+}
+
+/** Start (or redo) a draw. A first draw pushes the reveal route; a redraw stays on it. */
+export function startDraw(): 'ok' | 'empty' | 'nopair' {
+  const res = pick();
+  if (typeof res === 'string') return res;
+  clearTimeout(rollTimer);
+  rollTimer = undefined;
+  const reduced = reducedMotion();
+  const first = !reveal.peek();
+  // set before navigating: the route effect below only clears a reveal that already exists
+  reveal.value = { phase: 'rolling', places: res.places, note: res.note, seq: ++seq };
+  if (first && route.peek() !== DRAW_ROUTE) navigate(DRAW_ROUTE);
+  if (reduced) land();
+  else rollTimer = window.setTimeout(land, ROLL_MS);
+  return 'ok';
+}
+export function skipRoll() {
+  if (reveal.peek()?.phase === 'rolling') land();
+}
+/** Hide the shown places until tomorrow and draw again; closes the reveal when nothing is left. */
+export function notToday() {
+  const r = reveal.peek();
+  if (!r) return;
+  hideToday(r.places.map((p) => p.id));
+  const res = startDraw();
+  if (res !== 'ok') {
+    closeReveal();
+    showToast(res === 'nopair' ? t.random.noCombo : t.random.none, 'err');
+  }
+}
+
+function clearReveal() {
+  clearTimeout(rollTimer);
+  rollTimer = undefined;
+  reveal.value = null;
+}
+export function closeReveal() {
+  if (!reveal.peek()) return;
+  if (route.peek() !== DRAW_ROUTE) return clearReveal();
+  leaveOverlay('#/random'); // the route effect clears the reveal once the route has left
+  if (route.peek() !== DRAW_ROUTE) clearReveal(); // replaceState path
+}
+
+// The reveal lives on #/random/draw (and under a place sheet opened from it). Any other route ends it;
+// arriving on the draw route without a reveal (reload, forward) goes home.
+effect(() => {
+  const r = route.value;
+  const open = reveal.peek();
+  if (r === DRAW_ROUTE) {
+    if (!open) {
+      history.replaceState(null, '', '#/random');
+      route.value = '#/random';
+    }
+  } else if (open && !r.startsWith('#/place/')) clearReveal();
+});
+
+/** Reset everything that narrows the pool (used by the empty-pool button). */
+export function clearDrawNarrowing() {
+  filters.value = defaultFilters();
+  drawMaxKm.value = null;
+  restoreHidden();
+}

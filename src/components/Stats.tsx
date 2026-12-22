@@ -1,6 +1,7 @@
 import { allPlaces, categories, navigate } from '../state';
 import type { Place } from '../types';
 import { formatDate, locale, t } from '../i18n';
+import { Icon } from './Icon';
 
 const s_ = t.stats;
 const isVisited = (p: Place) => p.visits.length > 0;
@@ -60,7 +61,7 @@ export function Stats() {
   return (
     <div class="scroll form">
       <div class="page-head">
-        <button class="icon-btn" onClick={() => (history.length > 1 ? history.back() : navigate('#/settings'))} aria-label={t.aria.back}>←</button>
+        <button class="icon-btn" onClick={() => (history.length > 1 ? history.back() : navigate('#/settings'))} aria-label={t.aria.back}><Icon name="back" /></button>
         <h2 class="page-title">{s_.title}</h2>
       </div>
 

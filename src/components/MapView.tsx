@@ -4,6 +4,7 @@ import { loadMaplibre, currentStyle, darkQuery, type ML } from '../lib/maplibre'
 import { categories, filteredPlaces, filters, locateRequest, navigate, selectedPlaceId, userLocation } from '../state';
 import { loadDistricts } from '../lib/districts';
 import { t } from '../i18n';
+import { Icon } from './Icon';
 import { CENTER, MAX_BOUNDS, inWarsaw } from '../lib/geo';
 import type { Category, Place } from '../types';
 
@@ -316,11 +317,11 @@ export function MapView({ active }: { active: boolean }) {
       <div ref={el} class="map" />
       <div class="map-tools">
         <button class={'map-tool' + (overlay ? ' on' : '')} aria-pressed={overlay} title={overlay ? t.map.districtsOn : t.map.districtsOff} onClick={() => setOverlay(!overlay)}>
-          🗺 {t.map.districts}
+          <Icon name="map" size={16} />{t.map.districts}
         </button>
         {district && (
           <button class="map-tool on" onClick={() => (filters.value = { ...filters.value, district: '' })} aria-label={t.filterPanel.allDistricts}>
-            {district} ✕
+            {district}<Icon name="close" size={14} />
           </button>
         )}
       </div>

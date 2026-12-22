@@ -84,7 +84,8 @@ src/
   App.tsx               layout, tab routing, global state wiring
   i18n.ts               all UI strings
   types.ts              interfaces above
-  state.ts              signals: data, filters, selectedPlaceId, userLocation, settings, modes (localStorage)
+  state.ts              signals: data, filters, selectedPlaceId, userLocation, settings, modes (localStorage), route; leaveOverlay()
+  draw.ts               draw state (kind, max distance, hidden today, pool) and the reveal: startDraw, skipRoll, notToday, closeReveal
   data/
     load.ts             loadPlaces(): fetch BASE_URL+'data/places.json' (no-cache), then re-apply pending ops
     issue.ts, repo.ts   build the prefilled issue URL (title `[randomka] …`, one `randomka-change` block); repo constants
@@ -92,26 +93,30 @@ src/
     settings.ts         localStorage: { name } (old token/owner/repo fields are dropped on load)
   lib/
     filter.ts           applyFilters(places, filters, userLocation) → sorted list
-    random.ts           weightedPick(places, userLocation, excludeIds) → Place
-    links.ts            googlePlaceLink, googleDriveLink, googleWalkLink, jakdojadeLink
+    random.ts           weightedPick(places, userLocation, excludeIds) → Place; pickCombo
+    morph.ts            card-to-sheet view transition helper
+    links.ts            googlePlaceLink, googleDriveLink, googleWalkLink, googleComboLink, jakdojadeLink
     geo.ts              haversineKm, inWarsaw(lat,lng)
     nominatim.ts        search(query) restricted to bbox; returns candidates incl. district
     share.ts            parseShare(params) → { name?, address?, url? }
   components/
-    TopBar.tsx          title, search box, filter toggle, settings gear
+    TopBar.tsx          brand + mini mascot, search box, filter toggle, settings (map and list tabs only)
     FilterPanel.tsx     category chips, tag chips, price chips, status chips, district select, sort select, "open filters" count badge
     MapView.tsx         MapLibre map, category-colored emoji pins, user-location dot, tap pin → PlaceSheet
     ListView.tsx        cards sorted by current sort, distance shown when location known
-    RandomView.tsx      big "Surprise me" button, slot animation, result card, Reroll, "Date combo" toggle
+    RandomView.tsx      home: mascot, Food/Activity/Date switch, three question rows, "More", pinned "Losuj!" button
+    DrawReveal.tsx      full-screen reveal (rolling → landing, confetti, "Idziemy!", "Losuj dalej", "Nie dziś")
+    Icon.tsx, Mascot.tsx  inline SVG icon set and the die mascot
     PlaceSheet.tsx      bottom sheet: details, nav buttons, status, rating, notes, tags, "Visited today", Delete
     AddPlace.tsx        add flow (manual or from share target)
     Settings.tsx        display name, categories editor, pending changes, export JSON
-    TabBar.tsx          Map | List | Random | Add
+    TabBar.tsx          Random | Map | List | Add
 ```
 
 ### 4.1 Routing
-Hash routes: `#/map` (default), `#/list`, `#/random`, `#/add`, `#/settings`, `#/place/<id>`.
-Filters are shared by Map, List and Random.
+Hash routes: `#/random` (default, the home screen), `#/random/draw` (the reveal), `#/map`, `#/list`, `#/add`, `#/settings`, `#/stats`, `#/place/<id>`.
+Filters are shared by Map, List and Random. The map is mounted (and maplibre loaded) only after the map tab is first shown.
+Starting a draw pushes `#/random/draw`; a redraw does not push. Android back closes the reveal. Opening details pushes `#/place/<id>` over the reveal, and closing the sheet returns to it. Loading or going forward to `#/random/draw` without a reveal goes to `#/random`.
 
 ### 4.2 Loading and saving (GitHub issues)
 - Read: `fetch(BASE_URL + 'data/places.json', {cache:'no-cache'})`, then pending ops are re-applied on top.
@@ -147,9 +152,10 @@ Candidates = currently filtered places, minus `nope`, minus ids already shown in
 - If text, tags or district are active, a note "List filters are active too · Clear" (Clear resets only text, tags and district).
 - **Modes**: named presets `{id, name, categories[], prices[], tags[]}` in localStorage `randomka.modes.v1` (device-local, none seeded). Tapping a mode sets categories/prices/tags and clears text and district; a mode is highlighted when the filters match it exactly. "＋ Save as mode" appears when categories, prices or tags are set and no mode matches; it opens an inline name input (default name built from the selection, e.g. "Asian · Pricey") with Save/Cancel. An "Edit" toggle shows ✕ on each mode to delete it.
 
-UI: a ~1.2 s "slot machine" cycling through random candidate names, then the result card
-(name, category, distance, rating, Drive / Open in Maps buttons). "Reroll" excludes the shown ones.
-**Date combo** toggle: pick a food place + an activity where `haversine ≤ 1.5 km`.
+**Draw screen** (`RandomView`, no top bar): a segmented control Food / Activity / Date (`drawKind`, persisted `randomka.drawKind`), then three chip rows: "Na co?" (categories of the current kind), "Za ile?" (price), "Jak daleko?" (`drawMaxKm`: any / 2 / 5 / 10 km, not persisted, needs the location). "More" holds modes, diet, open now, weather, season, "hidden today" and history. The "Losuj!" button is pinned above the tab bar with the pool count; an empty pool disables it and offers "Wyczyść filtry".
+Pool (`draw.ts`): filtered places → kind → distance → not hidden today (`randomka.notToday.v1`, valid for one local day) → weather/season context.
+**Reveal** (`DrawReveal`, z-index 15): the die rolls for 1.1 s (tap skips; none with reduced motion), then lands with a vibration, spring-in card and confetti. Actions: "Idziemy!" (Maps route; for a date, via the food place to the activity), "Losuj dalej", "Nie dziś" (hides the shown places until tomorrow and draws again). The rest of the app is `inert` while it is open. Shake works on the home screen and in the reveal.
+**Date** kind: pick a food place + an activity where `haversine ≤ 1.5 km`.
 A place's kind is its category's `kind` (`food` | `activity`); without it, tag `food` → food, else activity.
 Each side is drawn from the filtered pool if the pool has places of that kind, otherwise from all non-`nope`
 places. So selecting "asian" gives an Asian dinner + any nearby activity, and "dates" gives any food + a date
@@ -218,14 +224,17 @@ Each change is one `commit` call (one issue).
 - Mobile-first, max content width 640px. Light theme with automatic dark theme via `prefers-color-scheme`.
 - Palette: background `#FBF7F2` (warm cream) / dark `#16130F`; ink `#1F1A15`; accent **Warsaw red** `#D7263D`;
   secondary `#F4B942` (mustard). Category colors from a fixed 8-color palette.
-- Font: the system stack (`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`). Headings 700, 18–22px.
-- Bottom tab bar (64px, safe-area inset), large touch targets (≥ 44px), rounded 14px cards, soft shadows.
-- The bottom sheet slides up and can be dragged down to dismiss (a simple pointer-events implementation).
-- Icon: `public/icon.svg`, a red rounded square with a white map pin containing a fork. Generate PNGs 64/192/512 + maskable.
+- Font: Nunito Variable, self-hosted (`@fontsource-variable/nunito`, only the latin and latin-ext woff2). Body 500, labels and buttons 700, headings 800. Group labels are sentence case, 14 px.
+- Tokens in `styles.css`: spacing `--s1..s6` (4–32 px), radii `--r-sm/md/lg/full`, one `--shadow` (+ `--shadow-lg`), motion `--t-fast/med/slow` and `--ease-out/spring`. Accent as text is `--accent-text` (`#C81E35` / dark `#FF8E9B`); filled accent surfaces keep `--accent` with white text. Every text/background pair is ≥ 4.5:1 in both themes.
+- Category colours are pastel: `--tint` and `--tint-ink` are derived with `color-mix` from the inline `--c`; map pins get a 3 px border in the full colour.
+- Mascot: a red die with a face (`Mascot.tsx`, moods idle / rolling / happy / sleepy / confused), used for loading, empty, error, not-found, the brand and the reveal. Icons: `Icon.tsx` (24 px stroke set). Emoji stay for categories only.
+- Bottom tab bar (64px, safe-area inset): Losuj, Mapa, Lista, Dodaj; the active tab's icon sits in a soft pill. Touch targets ≥ 44px.
+- Motion: the bottom sheet follows the finger (from the grip, or from the content when scrolled to the top), closes on a 35 % drag or a fast flick, and the scrim fades with it. A card tap morphs its emoji into the sheet's (View Transitions, with a plain fallback). Pressed controls scale to ~.96, tabs fade in, and `prefers-reduced-motion` switches animations off.
+- Icon: `public/icon.svg`, the happy mascot tilted -8° on a `#FFE3E0` rounded square. Generate PNGs 64/192/512 + maskable (`npm run icons`).
 
 ## 6. PWA
 - `vite-plugin-pwa`: `registerType: 'autoUpdate'`. Manifest: name "randomka", short_name "randomka",
-  `start_url: './'`, `scope: './'`, `display: 'standalone'`, theme `#D7263D`, background `#FBF7F2`, `share_target` as above.
+  `start_url: './'`, `scope: './'`, `display: 'standalone'`, theme `#FBF7F2`, background `#FBF7F2` (the HTML has light/dark `theme-color` metas), `share_target` as above.
 - Workbox runtime caching:
   - `data/places.json` → NetworkFirst
   - `tiles.openfreemap.org` → StaleWhileRevalidate, max 3000 entries, 30 days

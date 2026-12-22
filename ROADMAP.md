@@ -19,14 +19,14 @@ Based on a UX review of the running app at 375 px, light and dark, on 2026-12-22
 
 ## Phase 2: Cute look and the draw moment
 
-- [ ] **Design tokens** (M). Rounded self-hosted font with Polish characters (e.g. Nunito), a spacing scale, larger radii, one shadow style, shared motion timings.
-- [ ] **Pastel category colours** (S). Pale tint + dark text instead of white on a saturated colour. White text currently fails 4.5:1 on 7 of 14 categories (worst: Kuchnia świata, 2.27:1). Red text on the dark theme also fails (3.4–3.7:1) and needs a lighter red.
-- [ ] **Mascot** (M). A small blushing die, as inline SVG, with a few moods: idle, rolling, happy, sleepy (empty list), confused (offline). Use it for loading, empty and error states and for the app icon.
-- [ ] **One icon set** for navigation and actions (S). Keep emoji for categories only, where they add charm.
-- [ ] **"Losuj" becomes the home screen** (S). It is the point of the app; the map is a tool.
-- [ ] **Calmer draw screen** (M). Drop the search bar. Show the mascot, the button and three questions: what / how much / how far. Everything else goes into "Więcej". The date combo becomes a visible "Jedzenie / Atrakcja / Randka" switch.
-- [ ] **Full-screen reveal** (M). The die rolls, lands and opens into the place card, with a light vibration and a little confetti. Actions: "Idziemy!", "Losuj dalej", "Nie dziś". Tapping skips the animation.
-- [ ] **Smooth motion** (M). Sheet follows the finger and respects flick speed, card-to-sheet transition, pressed states on every control, cross-fade between tabs. Honour `prefers-reduced-motion`.
+- [x] **Design tokens** (M). Rounded self-hosted font with Polish characters (e.g. Nunito), a spacing scale, larger radii, one shadow style, shared motion timings.
+- [x] **Pastel category colours** (S). Pale tint + dark text instead of white on a saturated colour. White text currently fails 4.5:1 on 7 of 14 categories (worst: Kuchnia świata, 2.27:1). Red text on the dark theme also fails (3.4–3.7:1) and needs a lighter red.
+- [x] **Mascot** (M). A small blushing die, as inline SVG, with a few moods: idle, rolling, happy, sleepy (empty list), confused (offline). Use it for loading, empty and error states and for the app icon.
+- [x] **One icon set** for navigation and actions (S). Keep emoji for categories only, where they add charm.
+- [x] **"Losuj" becomes the home screen** (S). It is the point of the app; the map is a tool.
+- [x] **Calmer draw screen** (M). Drop the search bar. Show the mascot, the button and three questions: what / how much / how far. Everything else goes into "Więcej". The date combo becomes a visible "Jedzenie / Atrakcja / Randka" switch.
+- [x] **Full-screen reveal** (M). The die rolls, lands and opens into the place card, with a light vibration and a little confetti. Actions: "Idziemy!", "Losuj dalej", "Nie dziś". Tapping skips the animation.
+- [x] **Smooth motion** (M). Sheet follows the finger and respects flick speed, card-to-sheet transition, pressed states on every control, cross-fade between tabs. Honour `prefers-reduced-motion`.
 
 ## Phase 3: Places that are nice to read and easy to update
 

@@ -6,6 +6,7 @@ import { clearPending, pendingCount } from '../data/pending';
 import type { Category, Setting } from '../types';
 import { settingOf } from '../lib/weather';
 import { t, lang, setLang, type Lang } from '../i18n';
+import { Icon } from './Icon';
 
 const PALETTE = ['#D7263D', '#C2338A', '#2B7BB9', '#2E9E6B', '#E07B1F', '#7B52C9', '#0F9CA8', '#8A6D3B'];
 const s_ = t.settings_;
@@ -62,7 +63,7 @@ export function Settings() {
 
   return (
     <div class="scroll form">
-      <div class="page-head"><button class="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate('#/map')} aria-label={t.aria.back}>←</button><h2 class="page-title">{s_.title}</h2></div>
+      <div class="page-head"><button class="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate('#/random')} aria-label={t.aria.back}><Icon name="back" /></button><h2 class="page-title">{s_.title}</h2></div>
 
       <section class="card pad">
         <label class="field"><span class="field-label">{s_.language}</span>
@@ -88,7 +89,7 @@ export function Settings() {
           <input type="text" autocomplete="off" maxLength={40} value={f.name} onInput={(e) => { const name = (e.target as HTMLInputElement).value; setF({ ...f, name }); settings.value = { ...settings.value, name: name.trim() }; }} />
         </label>
         <small class="muted">{s_.nameHelp}</small>
-        <button class="btn" onClick={() => navigate('#/stats')}>{s_.stats}</button>
+        <button class="btn" onClick={() => navigate('#/stats')}><Icon name="chart" size={20} />{s_.stats}</button>
       </section>
 
       <section class="card pad">
@@ -105,7 +106,7 @@ export function Settings() {
                 <option value="activity">{s_.kindActivity}</option>
               </select>
               <select class="setting-in" value={c.setting ?? ''} aria-label={s_.setting} onChange={(e) => upCat(c.id, { setting: ((e.target as HTMLSelectElement).value || undefined) as Setting | undefined })}>
-                <option value="">↺ {({ indoor: s_.settingIndoor, outdoor: s_.settingOutdoor, both: s_.settingBoth })[settingOf({ category: c.id } as any, categories.value)]}</option>
+                <option value="">{t.place.settingAuto} ({({ indoor: s_.settingIndoor, outdoor: s_.settingOutdoor, both: s_.settingBoth })[settingOf({ category: c.id } as any, categories.value)]})</option>
                 <option value="indoor">{s_.settingIndoor}</option>
                 <option value="outdoor">{s_.settingOutdoor}</option>
                 <option value="both">{s_.settingBoth}</option>
@@ -114,7 +115,7 @@ export function Settings() {
                 {PALETTE.map((p) => <option key={p} value={p} style={{ background: p }}>{p}</option>)}
                 {!PALETTE.includes(c.color) && <option value={c.color}>{c.color}</option>}
               </select>
-              <button class="icon-btn" disabled={used} title={used ? s_.deleteBlocked : t.place.delete} onClick={() => delCat(c)}>🗑</button>
+              <button class="icon-btn" disabled={used} title={used ? s_.deleteBlocked : t.place.delete} aria-label={t.place.delete} onClick={() => delCat(c)}><Icon name="trash" size={20} /></button>
             </div>
           );
         })}
@@ -126,7 +127,7 @@ export function Settings() {
             <option value="activity">{s_.kindActivity}</option>
           </select>
         </div>
-        <button class="btn" disabled={!newName.trim()} onClick={addCat}>＋ {s_.addCategory}</button>
+        <button class="btn" disabled={!newName.trim()} onClick={addCat}><Icon name="plus" size={20} />{s_.addCategory}</button>
       </section>
 
       <section class="card pad">

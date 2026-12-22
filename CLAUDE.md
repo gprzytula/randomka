@@ -21,16 +21,17 @@ Vite + Preact + TypeScript, `@preact/signals`, `maplibre-gl` (lazy-loaded; its w
 
 ```
 src/
-  state.ts        signals: data, filters, selection, location, settings, modes
+  state.ts        signals: data, filters, selection, location, settings, modes, route
+  draw.ts         draw state: kind, distance, pool, hidden-today, reveal + startDraw/skipRoll/notToday/closeReveal
   i18n.ts         all UI strings (pl + en)
   data/           load.ts, github.ts (contents API write-back), settings.ts
   lib/            filter, random, geo, links, nominatim, share, price, maplibre
-  components/     MapView, ListView, RandomView, AddPlace, PlaceSheet, Settings, ...
+  components/     RandomView (home), DrawReveal, MapView, ListView, AddPlace, PlaceSheet, Settings, Icon, Mascot, ...
 public/data/places.json   the data
 scripts/import-takeout.mjs
 ```
 
-Hash routes: `#/map` `#/list` `#/random` `#/add` `#/settings` `#/place/<id>`.
+Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/map` `#/list` `#/add` `#/settings` `#/stats` `#/place/<id>`. `leaveOverlay()` in `state.ts` is the one guarded way to close the sheet or reveal (back when we pushed it, else replaceState).
 
 ## Data rules (important)
 

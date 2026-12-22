@@ -18,7 +18,7 @@ export const userLocation = signal<UserLocation | null>(null);
 export const locationState = signal<'off' | 'locating' | 'on' | 'denied'>('off');
 export const settings = signal<Settings>(loadSettings());
 export const toast = signal<{ msg: string; kind: 'ok' | 'err' } | null>(null);
-export const route = signal<string>(location.hash || '#/map');
+export const route = signal<string>(location.hash || '#/random');
 export const sharePrefill = signal<import('./lib/share').ParsedShare | null>(null);
 
 const MODES_KEY = 'randomka.modes.v1';
@@ -152,16 +152,19 @@ export function navigate(hash: string) {
   if (location.hash !== hash) history.pushState({ inApp: true }, '', hash);
   route.value = hash;
 }
-window.addEventListener('hashchange', () => (route.value = location.hash || '#/map'));
+window.addEventListener('hashchange', () => (route.value = location.hash || '#/random'));
 // back/forward within the app (pushState + back fires popstate and hashchange)
 window.addEventListener('popstate', () => {
   closing = false;
-  route.value = location.hash || '#/map';
+  route.value = location.hash || '#/random';
 });
 
-/** Close the place sheet: go back if we got here from inside the app, else replace with `fallback`. */
-export function closePlace(fallback: string) {
-  if (closing || !route.value.startsWith('#/place/')) return;
+/**
+ * Leave an overlay route: go back if we got here from inside the app, else replace with `fallback`.
+ * Guarded so a second call while a history.back() is still pending does not go back twice.
+ */
+export function leaveOverlay(fallback: string) {
+  if (closing) return;
   if (history.state?.inApp) {
     closing = true;
     history.back();
@@ -169,6 +172,12 @@ export function closePlace(fallback: string) {
     history.replaceState(null, '', fallback);
     route.value = fallback;
   }
+}
+
+/** Close the place sheet. */
+export function closePlace(fallback: string) {
+  if (!route.value.startsWith('#/place/')) return;
+  leaveOverlay(fallback);
 }
 
 /** Bumped on every tap of "near me"; the map centres on the user once per request. */

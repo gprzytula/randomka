@@ -4,6 +4,7 @@ import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
 import { priceLabel } from '../lib/price';
 import { t } from '../i18n';
+import { morphOpen } from '../lib/morph';
 
 export function Stars({ n }: { n?: number }) {
   if (!n) return null;
@@ -14,7 +15,7 @@ export function PlaceCard({ place, onClick }: { place: Place; onClick?: () => vo
   const cat = categories.value.find((c) => c.id === place.category);
   const km = distanceTo(place, userLocation.value);
   return (
-    <button class="card place-card" style={{ '--c': cat?.color ?? '#888' }} onClick={onClick ?? (() => navigate('#/place/' + encodeURIComponent(place.id)))}>
+    <button class="card place-card" style={{ '--c': cat?.color ?? '#888' }} onClick={(e) => (onClick ? onClick() : morphOpen((e.currentTarget as HTMLElement).querySelector('.pin-emoji'), () => navigate('#/place/' + encodeURIComponent(place.id))))}>
       <span class="pin-emoji">{cat?.emoji ?? '📍'}</span>
       <span class="card-body">
         <span class="card-title">{place.name}</span>

@@ -7,6 +7,7 @@ import { search, reverseDistrict, type Candidate } from '../lib/nominatim';
 import { CENTER, MAX_BOUNDS, haversineKm, inWarsaw } from '../lib/geo';
 import { norm } from '../lib/filter';
 import { t } from '../i18n';
+import { Icon } from './Icon';
 
 const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'place';
 const rand4 = () => Math.random().toString(36).slice(2, 6).padEnd(4, '0');
@@ -160,7 +161,7 @@ export function AddPlace() {
 
       <div class="field"><span class="field-label">{t.add.tags}</span>
         <div class="chips">
-          {tags.map((tg) => <span key={tg} class="chip on static">#{tg}<button class="x" onClick={() => setTags(tags.filter((x) => x !== tg))}>×</button></span>)}
+          {tags.map((tg) => <span key={tg} class="chip on static">#{tg}<button class="x" onClick={() => setTags(tags.filter((x) => x !== tg))} aria-label={t.aria.removeTag(tg)}><Icon name="close" size={14} /></button></span>)}
           <input class="tag-input" value={tagInput} placeholder={t.place.addTag}
             onInput={(e) => setTagInput((e.target as HTMLInputElement).value)}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ',') && (e.preventDefault(), addTag(tagInput))} />
@@ -178,10 +179,10 @@ export function AddPlace() {
             <span>{c.address}{c.district ? ` · ${c.district}` : ''}</span>
           </button>
         ))}
-        <button class="btn" onClick={() => setPickMode(!pickMode)}>{t.add.pickOnMap}</button>
+        <button class="btn" onClick={() => setPickMode(!pickMode)}><Icon name="locate" size={20} />{t.add.pickOnMap}</button>
         {pickMode && (<><div class="muted">{t.add.pickHint}</div><PickMap point={loc} onPick={pickOnMap} /></>)}
         {loc && (
-          <div class="selected-loc">✔ {t.add.selected}: {loc.address ?? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}`}{loc.district ? ` · ${loc.district}` : ''}</div>
+          <div class="selected-loc"><Icon name="check" size={18} /><span>{t.add.selected}: {loc.address ?? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}`}{loc.district ? ` · ${loc.district}` : ''}</span></div>
         )}
       </div>
 

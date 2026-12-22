@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Place, Season, Setting } from '../types';
 import { allTags, categories, commit, navigate, settings, updatePlace, userLocation } from '../state';
 import { isOpenNow, parseOpeningHours } from '../lib/openingHours';
@@ -9,6 +9,9 @@ import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
 import { priceLabel } from '../lib/price';
 import { t, formatDate } from '../i18n';
+import { morphing } from '../lib/morph';
+import { Icon } from './Icon';
+import { Mascot } from './Mascot';
 
 /** Unsaved text drafts survive closing the sheet; keyed by `placeId:field`. */
 const drafts = new Map<string, string>();
@@ -74,36 +77,120 @@ function DraftField({ id, stored, multiline, valid = true, maxLength, placeholde
   );
 }
 
+const prefersReducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const today = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in local tz
 
 export function PlaceSheet({ place, onClose }: { place?: Place; onClose: () => void }) {
-  const [dy, setDy] = useState(0);
-  const drag = useRef<{ y: number } | null>(null);
+  const sheet = useRef<HTMLElement>(null);
+  const scrim = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const closed = useRef(false);
+  const closing = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
+  const noAnim = useRef(morphing.value); // a view transition slides the sheet in: no second CSS entrance
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
-  const onDown = (e: PointerEvent) => {
-    drag.current = { y: e.clientY };
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  const finish = () => {
+    clearTimeout(timer.current);
+    if (closed.current) return;
+    closed.current = true;
+    onCloseRef.current();
   };
-  const onMove = (e: PointerEvent) => {
-    if (drag.current) setDy(Math.max(0, e.clientY - drag.current.y));
+  /** Slide out (scrim fading), then close exactly once. */
+  const requestClose = () => {
+    if (closed.current || closing.current) return;
+    closing.current = true;
+    const el = sheet.current;
+    if (!el || prefersReducedMotion()) return finish();
+    el.style.transition = 'transform var(--t-med) var(--ease-out)';
+    el.style.transform = 'translateY(100%)';
+    if (scrim.current) { scrim.current.style.transition = 'opacity var(--t-med)'; scrim.current.style.opacity = '0'; }
+    timer.current = window.setTimeout(finish, 240);
   };
-  const onUp = () => {
-    if (!drag.current) return;
-    drag.current = null;
-    if (dy > 110) onClose();
-    else setDy(0);
-  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // drag from the grip, or from the content when it is scrolled to the top and pulled down (1:1 with the finger)
+  useEffect(() => {
+    const el = sheet.current!;
+    const sc = scroller.current!;
+    let st: { x0: number; y0: number; grip: boolean; drag: boolean; h: number; samples: { t: number; y: number }[] } | null = null;
+    const reset = (ms: number) => {
+      el.style.transition = 'transform var(--t-med) var(--ease-spring)';
+      el.style.transform = 'translateY(0)';
+      if (scrim.current) { scrim.current.style.transition = 'opacity var(--t-med)'; scrim.current.style.opacity = ''; }
+      window.setTimeout(() => {
+        if (closing.current) return;
+        el.style.transition = ''; el.style.transform = '';
+        if (scrim.current) scrim.current.style.transition = '';
+      }, ms);
+    };
+    const onStart = (e: TouchEvent) => {
+      st = null;
+      if (closing.current || e.touches.length !== 1) return;
+      const tg = e.target as Element;
+      const grip = !!tg.closest('.sheet-grip');
+      if (!grip && (tg.closest('input,textarea,select') || sc.scrollTop > 0)) return; // normal scrolling / editing
+      const p = e.touches[0];
+      st = { x0: p.clientX, y0: p.clientY, grip, drag: false, h: el.offsetHeight, samples: [{ t: e.timeStamp, y: p.clientY }] };
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!st || closing.current) return;
+      const p = e.touches[0];
+      if (!st.drag) {
+        const dy = p.clientY - st.y0;
+        if (dy <= 0) { st.y0 = p.clientY; return; } // moving up: let the content scroll
+        if (!st.grip && sc.scrollTop > 0) { st = null; return; }
+        if (Math.abs(p.clientX - st.x0) > dy) return;
+        if (e.cancelable) e.preventDefault();
+        if (dy < 6) return;
+        st.drag = true;
+        st.y0 = p.clientY;
+        el.style.transition = 'none';
+        if (scrim.current) scrim.current.style.transition = 'none';
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      const dy = Math.max(0, p.clientY - st.y0);
+      el.style.transform = `translateY(${dy}px)`;
+      if (scrim.current) scrim.current.style.opacity = String(Math.max(0, 1 - dy / st.h));
+      st.samples.push({ t: e.timeStamp, y: p.clientY });
+      while (st.samples.length > 2 && e.timeStamp - st.samples[0].t > 80) st.samples.shift();
+    };
+    const onEnd = (e: TouchEvent) => {
+      const s = st;
+      st = null;
+      if (!s || !s.drag) return;
+      const last = s.samples[s.samples.length - 1];
+      const first = s.samples[0];
+      const dy = Math.max(0, last.y - s.y0);
+      const v = (last.y - first.y) / Math.max(1, last.t - first.t); // px/ms, + = down
+      if (e.type === 'touchcancel' || v < -0.5) reset(260);
+      else if (dy > s.h * 0.35 || v > 0.5) requestClose();
+      else reset(260);
+    };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onEnd);
+    };
+  }, []);
 
   return (
     <>
-      <div class="scrim" onClick={onClose} />
-      <section class="sheet" style={{ transform: `translateY(${dy}px)`, transition: drag.current ? 'none' : undefined }} role="dialog" aria-modal="true">
-        <div class="sheet-grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      <div class="scrim" ref={scrim} onClick={requestClose} />
+      <section ref={sheet} class={'sheet' + (noAnim.current ? ' no-anim' : '')} style={morphing.value ? { viewTransitionName: 'place-sheet' } : undefined} role="dialog" aria-modal="true">
+        <div class="sheet-grip">
           <span />
         </div>
-        <div class="sheet-scroll">
-          {place ? <Body key={place.id} place={place} onClose={onClose} /> : (
-            <div class="center-msg"><p>{t.place.notFound}</p><button class="btn" onClick={onClose}>{t.place.close}</button></div>
+        <div class="sheet-scroll" ref={scroller}>
+          {place ? <Body key={place.id} place={place} onClose={requestClose} /> : (
+            <div class="center-msg"><Mascot mood="confused" size={96} /><p>{t.place.notFound}</p><button class="btn" onClick={requestClose}>{t.place.close}</button></div>
           )}
         </div>
       </section>
@@ -163,7 +250,7 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
   return (
     <div class="sheet-body" style={{ '--c': cat?.color ?? '#888' }}>
       <header class="sheet-head">
-        <span class="pin-emoji big">{cat?.emoji ?? '📍'}</span>
+        <span class="pin-emoji big" style={morphing.value ? { viewTransitionName: 'place-emoji' } : undefined}>{cat?.emoji ?? '📍'}</span>
         <div>
           <h2>{place.name}</h2>
           <div class="card-meta">
@@ -177,10 +264,10 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
       </header>
 
       <div class="nav-row">
-        <a class="btn primary grow" href={googleDriveLink(place)} target="_blank" rel="noopener">🚗 {t.place.drive}</a>
-        <a class="btn" href={googleWalkLink(place)} target="_blank" rel="noopener">🚶 {t.place.walk}</a>
-        <a class="btn" href={jakdojadeLink(place)} target="_blank" rel="noopener">🚇 {t.place.transit}</a>
-        <a class="btn" href={googlePlaceLink(place)} target="_blank" rel="noopener">🗺️ {t.place.openMaps}</a>
+        <a class="btn primary grow" href={googleDriveLink(place)} target="_blank" rel="noopener"><Icon name="car" size={20} />{t.place.drive}</a>
+        <a class="btn" href={googleWalkLink(place)} target="_blank" rel="noopener"><Icon name="walk" size={20} />{t.place.walk}</a>
+        <a class="btn" href={jakdojadeLink(place)} target="_blank" rel="noopener"><Icon name="transit" size={20} />{t.place.transit}</a>
+        <a class="btn" href={googlePlaceLink(place)} target="_blank" rel="noopener"><Icon name="external" size={20} />{t.place.openMaps}</a>
       </div>
 
 
@@ -242,12 +329,12 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
       <div class="chips">
         {(['summer', 'winter'] as Season[]).map((x) => (
           <button key={x} class={'chip' + (place.seasons?.includes(x) ? ' on' : '')} aria-pressed={!!place.seasons?.includes(x)} onClick={() => toggleSeason(x)}>
-            {x === 'summer' ? t.place.seasonSummer : t.place.seasonWinter}
+            <Icon name={x === 'summer' ? 'sun' : 'snow'} size={16} />{x === 'summer' ? t.place.seasonSummer : t.place.seasonWinter}
           </button>
         ))}
       </div>
 
-      <button class="btn block" onClick={visitedToday}>{t.place.visitedToday}</button>
+      <button class="btn block" onClick={visitedToday}><Icon name="check" size={20} />{t.place.visitedToday}</button>
 
       <div class="field-label">{t.place.description}</div>
       <DraftField id={`${place.id}:description`} stored={place.description ?? ''} maxLength={200} placeholder={t.place.descriptionPlaceholder} label={t.place.description} onSave={saveDesc} />
@@ -260,7 +347,7 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
         {place.tags.map((tg) => (
           <span key={tg} class="chip on static">
             #{tg}
-            {<button class="x" aria-label={t.aria.removeTag(tg)} onClick={() => updatePlace(place.id, { tags: place.tags.filter((x) => x !== tg) }, 'untag')}>×</button>}
+            {<button class="x" aria-label={t.aria.removeTag(tg)} onClick={() => updatePlace(place.id, { tags: place.tags.filter((x) => x !== tg) }, 'untag')}><Icon name="close" size={14} /></button>}
           </span>
         ))}
         {(
@@ -280,7 +367,7 @@ function Body({ place, onClose }: { place: Place; onClose: () => void }) {
       <div class="field-label">{t.place.visits}</div>
       {place.visits.length ? <ul class="visits">{place.visits.map((v) => <li key={v}>{formatDate(v)}</li>)}</ul> : <div class="muted">{t.place.noVisits}</div>}
 
-      <button class="btn danger block" onClick={del}>🗑 {t.place.delete}</button>
+      <button class="btn danger block" onClick={del}><Icon name="trash" size={20} />{t.place.delete}</button>
     </div>
   );
 }

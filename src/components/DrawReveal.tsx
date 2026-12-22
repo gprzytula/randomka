@@ -1,0 +1,141 @@
+import { Fragment } from 'preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Place } from '../types';
+import { categories, navigate, route, showToast, userLocation } from '../state';
+import { closeReveal, drawPool, notToday, reveal, skipRoll, startDraw, type Reveal } from '../draw';
+import { distanceTo } from '../lib/filter';
+import { formatKm } from '../lib/geo';
+import { googleComboLink, googleDriveLink } from '../lib/links';
+import { priceLabel } from '../lib/price';
+import { t } from '../i18n';
+import { Icon } from './Icon';
+import { Mascot } from './Mascot';
+import { Stars } from './PlaceCard';
+
+const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function Confetti({ colors }: { colors: string[] }) {
+  const [on, setOn] = useState(!reduced());
+  const bits = useMemo(
+    () => Array.from({ length: 24 }, (_, i) => {
+      const a = (i / 24) * Math.PI * 2 + Math.random() * 0.4;
+      const d = 90 + Math.random() * 130;
+      return { x: Math.cos(a) * d, y: Math.sin(a) * d - 60, r: Math.random() * 540 - 270, delay: Math.random() * 120, c: colors[i % colors.length], w: 6 + Math.random() * 5 };
+    }),
+    [],
+  );
+  useEffect(() => {
+    const id = window.setTimeout(() => setOn(false), 1600);
+    return () => clearTimeout(id);
+  }, []);
+  if (!on) return null;
+  return (
+    <div class="confetti" aria-hidden="true">
+      {bits.map((b, i) => (
+        <span key={i} style={{ '--x': b.x + 'px', '--y': b.y + 'px', '--r': b.r + 'deg', '--d': b.delay + 'ms', '--col': b.c, '--w': b.w + 'px' }} />
+      ))}
+    </div>
+  );
+}
+
+function RevealCard({ place, compact, headingRef }: { place: Place; compact: boolean; headingRef?: preact.Ref<HTMLHeadingElement> }) {
+  const cat = categories.value.find((c) => c.id === place.category);
+  const km = distanceTo(place, userLocation.value);
+  const meta = [cat?.name, place.district, km !== null ? formatKm(km) : '', place.price ? priceLabel(place.price) : ''].filter(Boolean).join(' · ');
+  return (
+    <article class={'reveal-card' + (compact ? ' compact' : '')} style={{ '--c': cat?.color ?? '#888' }}>
+      <span class="pin-emoji xl">{cat?.emoji ?? '📍'}</span>
+      <h2 ref={headingRef} tabIndex={-1}>{place.name}</h2>
+      <div class="card-meta">{meta}</div>
+      {place.description && <p class="reveal-desc">{place.description}</p>}
+      <Stars n={place.rating} />
+      <button class="link-btn" onClick={() => navigate('#/place/' + encodeURIComponent(place.id))}>{t.random.open}</button>
+    </article>
+  );
+}
+
+function Inner({ r }: { r: Reveal }) {
+  const root = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [flick, setFlick] = useState('');
+  const sheetOpen = route.value.startsWith('#/place/');
+  const rolling = r.phase === 'rolling';
+  const cat = categories.value.find((c) => c.id === r.places[0]?.category);
+  const accent = cat?.color ?? '#D7263D';
+
+  useEffect(() => { root.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => {
+    if (!rolling && !sheetOpen) heading.current?.focus({ preventScroll: true });
+  }, [rolling, sheetOpen, r.seq]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !route.peek().startsWith('#/place/')) closeReveal(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+  // flickering name slot while rolling
+  useEffect(() => {
+    if (!rolling) return;
+    const names = drawPool.peek().map((p) => p.name);
+    if (!names.length) return;
+    const tick = () => setFlick(names[Math.floor(Math.random() * names.length)]);
+    tick();
+    const id = window.setInterval(tick, 80);
+    return () => clearInterval(id);
+  }, [rolling, r.seq]);
+
+  const again = () => { if (startDraw() === 'nopair') showToast(t.random.noCombo, 'err'); };
+  const href = r.places.length === 2 ? googleComboLink(r.places[0], r.places[1]) : googleDriveLink(r.places[0]);
+
+  return (
+    <div
+      ref={root}
+      class={'reveal' + (rolling ? ' rolling' : '')}
+      style={{ '--c': accent }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.random.title}
+      tabIndex={-1}
+      onClick={rolling ? skipRoll : undefined}
+      {...({ inert: sheetOpen } as object)}
+    >
+      <button class="icon-btn reveal-close" aria-label={t.place.close} onClick={(e) => { e.stopPropagation(); closeReveal(); }}><Icon name="close" /></button>
+      {rolling ? (
+        <div class="reveal-roll">
+          <Mascot mood="rolling" size={180} />
+          <div class="slot" aria-hidden="true">{flick}</div>
+          <div class="muted">{t.random.skipHint}</div>
+        </div>
+      ) : (
+        <>
+          <div class="reveal-body">
+            <div class="reveal-stage" key={r.seq}>
+              <div class="reveal-mascot"><Mascot mood="happy" size={96} /></div>
+              {r.note && <div class="hint">{r.note}</div>}
+              <div class={'reveal-cards' + (r.places.length > 1 ? ' two' : '')}>
+                {r.places.map((p, i) => (
+                  <Fragment key={p.id}>
+                    {i > 0 && <div class="plus" aria-hidden="true">{t.random.plus}</div>}
+                    <RevealCard place={p} compact={r.places.length > 1} headingRef={i === 0 ? heading : undefined} />
+                  </Fragment>
+                ))}
+              </div>
+              <Confetti colors={[accent, '#D7263D', '#F4B942']} />
+            </div>
+          </div>
+          <div class="reveal-actions">
+            <a class="btn primary big" href={href} target="_blank" rel="noopener"><Icon name="car" size={22} />{t.random.letsGo}</a>
+            <div class="reveal-row">
+              <button class="btn" onClick={again}><Icon name="refresh" size={20} />{t.random.again}</button>
+              <button class="btn" onClick={notToday}><Icon name="clock" size={20} />{t.random.notToday}</button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function DrawReveal() {
+  const r = reveal.value;
+  return r ? <Inner r={r} /> : null;
+}
