@@ -119,6 +119,26 @@
       "name": "Łyżwy",
       "type": "activity",
       "emoji": "⛸️"
+    },
+    {
+      "id": "charlotte",
+      "name": "Charlotte",
+      "type": "chain"
+    },
+    {
+      "id": "k-bar",
+      "name": "K-Bar",
+      "type": "chain"
+    },
+    {
+      "id": "yes-butcher",
+      "name": "Yes Butcher!",
+      "type": "chain"
+    },
+    {
+      "id": "manekin",
+      "name": "Manekin",
+      "type": "chain"
     }
   ],
   "places": [
@@ -586,25 +606,6 @@
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "smazalnia-ryb-u-stasia-lym4",
-      "name": "Smażalnia Ryb „U Stasia”",
-      "category": "seafood",
-      "tags": [
-        "polish",
-        "seafood",
-        "outside-warsaw"
-      ],
-      "lat": 52.06768,
-      "lng": 20.6133,
-      "address": "Radziejowicka 37, 05-825 Mościska",
-      "district": "Mościska",
-      "googleUrl": "https://maps.google.com/?cid=13845466551815199467",
-      "price": 2,
-      "description": "Dorsz smażony z frytkami i inne ryby prosto ze smażalni.",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
       "id": "miska-pho-bubblefly-94wf",
       "name": "Miska Pho & BubbleFly",
       "category": "asian",
@@ -676,24 +677,6 @@
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "senor-lucas-0ruj",
-      "name": "Señor Lucas",
-      "category": "world",
-      "tags": [
-        "mexican",
-        "outside-warsaw"
-      ],
-      "lat": 52.027078,
-      "lng": 21.036298,
-      "address": "Pionierów 11/13, 05-540 Zalesie Górne",
-      "district": "Zalesie Górne",
-      "googleUrl": "https://maps.google.com/?cid=10750512583407864485",
-      "price": 2,
-      "description": "Burrito i zwijane quesadille z tortillami robionymi na miejscu; zaczynało jako food truck.",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
       "id": "arigatorii-house-of-udon-3pw2",
       "name": "Arigatorii House of Udon",
       "category": "asian",
@@ -725,43 +708,6 @@
       "googleUrl": "https://maps.google.com/?cid=6686928555242575031",
       "price": 2,
       "description": "Żeberka BBQ, steki i warzywa z grilla.",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "restauracja-winogrono-p1ej",
-      "name": "Restauracja Winogrono",
-      "category": "polish",
-      "tags": [
-        "polish",
-        "outside-warsaw"
-      ],
-      "lat": 52.099714,
-      "lng": 20.637374,
-      "address": "Mieszka I 1, 05-825 Grodzisk Mazowiecki",
-      "district": "Grodzisk Mazowiecki",
-      "googleUrl": "https://maps.google.com/?cid=13666513641467684961",
-      "price": 3,
-      "description": "Rosół, tatar, steki i burger BBQ, a do tego koktajle.",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "restauracja-blue-63-2a4c",
-      "name": "Restauracja Blue 63",
-      "category": "polish",
-      "tags": [
-        "polish",
-        "outside-warsaw"
-      ],
-      "lat": 52.101486,
-      "lng": 20.638823,
-      "address": "Nadarzyńska 63A, 05-825 Grodzisk Mazowiecki",
-      "district": "Grodzisk Mazowiecki",
-      "googleUrl": "https://maps.google.com/?cid=13360757565275377429",
-      "price": 3,
-      "description": "Stek z kalmara i burger z dorszem dla tych, którzy wolą ryby od mięsa.",
-      "hours": "Mo-Th 15:00-22:00; Fr 14:00-23:00; Sa 12:00-23:00; Su 12:00-22:00",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1170,24 +1116,6 @@
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "wloski-ogrod-klwj",
-      "name": "Włoski Ogród",
-      "category": "italian",
-      "tags": [
-        "italian",
-        "outside-warsaw"
-      ],
-      "lat": 52.171943,
-      "lng": 20.883899,
-      "address": "Raszyńska 20, 05-816 Michałowice",
-      "district": "Michałowice",
-      "googleUrl": "https://maps.google.com/?cid=11565211147141709770",
-      "price": 2,
-      "description": "Paccheri alla vodka z salsiccią i tiramisu.",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
       "id": "bar-mleczny-lindleya-14-l6n1",
       "name": "Bar Mleczny Lindleya 14",
       "category": "polish",
@@ -1239,6 +1167,7 @@
       "price": 1,
       "description": "Tradycyjna kuchnia francuska w formule bouillon, w umiarkowanych cenach.",
       "hours": "Mo-Th 07:00-24:00; Fr 07:00-01:00; Sa 08:00-01:00; Su 08:00-22:00",
+      "group": "charlotte",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1257,23 +1186,7 @@
       "googleUrl": "https://maps.google.com/?cid=963753898740867524",
       "price": 1,
       "description": "Francuska piekarnia: croissanty, kanapki, domowy chleb i śniadania przez cały dzień.",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "chinczyk-na-estrady-ws7u",
-      "name": "Chińczyk na Estrady",
-      "category": "asian",
-      "tags": [
-        "chinese"
-      ],
-      "lat": 52.288754,
-      "lng": 20.876177,
-      "address": "Estrady 13D, 05-080 Warszawa",
-      "district": "Mościska",
-      "googleUrl": "https://maps.google.com/?cid=1182176134881335820",
-      "price": 2,
-      "description": "Chrupiący kurczak w kilku wersjach i sajgonki.",
+      "group": "charlotte",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1434,119 +1347,6 @@
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "rybarbar-76ds",
-      "name": "RybarBar",
-      "category": "seafood",
-      "tags": [
-        "seafood",
-        "outside-warsaw"
-      ],
-      "lat": 52.079749,
-      "lng": 20.659034,
-      "address": "Fiołkowa 2, 05-825 Szczęsne",
-      "district": "Opypy",
-      "googleUrl": "https://maps.google.com/?cid=14107238578925840275",
-      "price": 3,
-      "description": "Rosół rybny, tom yam i ryby w karcie; dobry cel wycieczki za miasto.",
-      "hours": "Mo-Tu off; We-Su 12:00-19:00",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "burger-shop-sulejowek-qr1r",
-      "name": "Burger Shop Sulejówek",
-      "category": "burgers",
-      "tags": [
-        "burger",
-        "outside-warsaw"
-      ],
-      "lat": 52.244468,
-      "lng": 21.275294,
-      "address": "Ignacego Jana Paderewskiego 54, 05-070 Sulejówek",
-      "district": "Sulejówek",
-      "googleUrl": "https://maps.google.com/?cid=11974201282655466929",
-      "price": 2,
-      "description": "Burger Paryżak i frytki z batatów.",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "piekarnia-gruzinska-puri-piaseczno-8uvs",
-      "name": "Piekarnia Gruzińska PURI Piaseczno",
-      "category": "georgian",
-      "tags": [
-        "georgian",
-        "outside-warsaw"
-      ],
-      "lat": 52.076332,
-      "lng": 21.021064,
-      "address": "Szkolna, 05-500 Piaseczno",
-      "district": "Piaseczno",
-      "googleUrl": "https://maps.google.com/?cid=14801099582929015330",
-      "price": 1,
-      "description": "Gruzińska piekarnia z pieczywem w Piasecznie.",
-      "hours": "Mo-Fr 08:00-18:00; Sa 07:30-15:30; Su off",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "so-smashed-burger-k81j",
-      "name": "So Smashed Burger",
-      "category": "burgers",
-      "tags": [
-        "burger",
-        "outside-warsaw"
-      ],
-      "lat": 52.077019,
-      "lng": 21.010891,
-      "address": "Jarząbka 8, 05-500 Piaseczno",
-      "district": "Piaseczno",
-      "googleUrl": "https://maps.google.com/?cid=6815762593115357662",
-      "price": 2,
-      "description": "Burgery smash w kilku wersjach: klasyk, z jajkiem, pikantny i potrójny.",
-      "hours": "Mo-Su 12:00-21:00",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "negai-sushi-yn3h",
-      "name": "Negai Sushi",
-      "category": "asian",
-      "tags": [
-        "japanese",
-        "sushi",
-        "outside-warsaw"
-      ],
-      "lat": 52.072705,
-      "lng": 21.027405,
-      "address": "Tadeusza Kościuszki 9, 05-500 Piaseczno",
-      "district": "Piaseczno",
-      "googleUrl": "https://maps.google.com/?cid=17106179479961284834",
-      "price": 3,
-      "description": "Sushi, wołowy ramen i frytki z batatów.",
-      "hours": "Mo-Th 12:00-21:00; Fr-Sa 12:00-21:30; Su 12:00-21:00",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "gaumarjos-restauracja-gruzinska-3qjt",
-      "name": "Gaumarjos Restauracja Gruzińska",
-      "category": "georgian",
-      "tags": [
-        "georgian",
-        "outside-warsaw"
-      ],
-      "lat": 52.071519,
-      "lng": 21.027659,
-      "address": "Sierakowskiego 29, 05-500 Piaseczno",
-      "district": "Piaseczno",
-      "googleUrl": "https://maps.google.com/?cid=12748731968716814692",
-      "price": 2,
-      "description": "Chinkali z serem, lulakebab i kawa po turecku.",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
       "id": "domowa-kuchnia-syczuanska-r0ce",
       "name": "Domowa Kuchnia Syczuanska喵呜家私房菜",
       "category": "asian",
@@ -1680,7 +1480,7 @@
     {
       "id": "bydlo-i-powidlo-vfa3",
       "name": "BYDŁO i POWIDŁO",
-      "category": "polish",
+      "category": "burgers",
       "tags": [
         "polish"
       ],
@@ -1795,23 +1595,6 @@
       "price": 2,
       "description": "Polskie dania w babcinym duchu, na deser kluski z twarogiem i jabłkami; warto rezerwować stolik.",
       "hours": "Mo-Sa 12:00-21:00; Su 12:00-20:00",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "villa-mamma-ra5o",
-      "name": "Villa Mamma",
-      "category": "polish",
-      "tags": [
-        "polish",
-        "outside-warsaw"
-      ],
-      "lat": 52.103991,
-      "lng": 20.803617,
-      "address": "Pruszkowska 52, 05-830 Nadarzyn",
-      "district": "Nadarzyn",
-      "googleUrl": "https://maps.google.com/?cid=17654326537109364105",
-      "description": "Polska restauracja w Nadarzynie, poza Warszawą.",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -2290,29 +2073,6 @@
       "googleUrl": "https://maps.google.com/?cid=11227659021775537778",
       "description": "Wodorowe spa z basenem rekreacyjnym, jacuzzi, dużą sauną fińską i łaźnią marokańską.",
       "setting": "indoor",
-      "visits": [],
-      "addedAt": "2026-12-20T16:02:36.731Z"
-    },
-    {
-      "id": "suntago-a3ta",
-      "name": "Suntago",
-      "category": "wellness",
-      "tags": [
-        "aquapark",
-        "spa",
-        "outside-warsaw"
-      ],
-      "lat": 51.987838,
-      "lng": 20.459835,
-      "address": "Nowy Świat 1, 96-300 Wręcza",
-      "district": "Wręcza",
-      "googleUrl": "https://maps.google.com/?cid=1819271660294947991",
-      "description": "Największy park wodny w Polsce: strefa zjeżdżalni Jamango oraz strefa saun z rytuałami saunamistrzów.",
-      "photo": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Suntago_exterior.jpg/960px-Suntago_exterior.jpg",
-        "page": "https://commons.wikimedia.org/wiki/File:Suntago_exterior.jpg",
-        "credit": "Radosław Botev, CC BY-SA 4.0"
-      },
       "visits": [],
       "addedAt": "2026-12-20T16:02:36.731Z"
     },
@@ -3080,6 +2840,205 @@
       "setting": "outdoor",
       "visits": [],
       "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "akashia-sushi-61u5",
+      "name": "Akashia Sushi",
+      "category": "asian",
+      "tags": [
+        "japanese",
+        "sushi",
+        "ramen"
+      ],
+      "lat": 52.23153,
+      "lng": 21.002186,
+      "address": "Sienna 39, 00-121 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=13168295812126897343",
+      "price": 2,
+      "description": "Sushi w dużych zestawach, a do tego ramen i lunche, w Warsaw Towers przy Siennej.",
+      "visits": [],
+      "addedAt": "2026-12-22T19:06:55.553Z"
+    },
+    {
+      "id": "miss-kimchi-m1v7",
+      "name": "Miss Kimchi",
+      "category": "asian",
+      "tags": [
+        "korean"
+      ],
+      "lat": 52.230004,
+      "lng": 20.994069,
+      "address": "Żelazna 28/30, 00-832 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=16383964731614115764",
+      "price": 2,
+      "description": "Bibimbap, koreańskie zestawy bento i kimchi w bezpretensjonalnym lokalu, do którego często stoi kolejka.",
+      "visits": [],
+      "addedAt": "2026-12-22T19:06:55.553Z"
+    },
+    {
+      "id": "k-bar-piekna-uc0e",
+      "name": "K-Bar Piękna",
+      "category": "asian",
+      "tags": [
+        "korean"
+      ],
+      "lat": 52.223685,
+      "lng": 21.017536,
+      "address": "Piękna 28/lok. 9, 00-547 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=880362222700027151",
+      "price": 2,
+      "description": "Klasyczna kuchnia koreańska: bibimbap i zupa kimchi we wnętrzu w stylu vintage.",
+      "group": "k-bar",
+      "visits": [],
+      "addedAt": "2026-12-22T19:16:48.346Z"
+    },
+    {
+      "id": "k-bar-zoliborz-9ap9",
+      "name": "K-Bar Żoliborz",
+      "category": "asian",
+      "tags": [
+        "korean"
+      ],
+      "lat": 52.265287,
+      "lng": 20.990643,
+      "address": "Stefana Czarnieckiego 9, 01-511 Warszawa",
+      "district": "Żoliborz",
+      "googleUrl": "https://maps.google.com/?cid=8412998607059279960",
+      "price": 2,
+      "description": "Koreański smażony kurczak, bibimbap (także wegański) i zestawy banchan.",
+      "group": "k-bar",
+      "visits": [],
+      "addedAt": "2026-12-22T19:16:48.346Z"
+    },
+    {
+      "id": "yes-butcher-zoliborz-r595",
+      "name": "Yes Butcher! Żoliborz",
+      "category": "burgers",
+      "tags": [
+        "burger",
+        "bbq"
+      ],
+      "lat": 52.259202,
+      "lng": 20.972056,
+      "address": "Ludwika Rydygiera 16, 01-793 Warszawa",
+      "district": "Żoliborz",
+      "googleUrl": "https://maps.google.com/?cid=18310132804201859907",
+      "price": 4,
+      "description": "Bistro przy sklepie mięsnym: burgery, steki i tatar.",
+      "group": "yes-butcher",
+      "visits": [],
+      "addedAt": "2026-12-22T19:16:48.346Z"
+    },
+    {
+      "id": "yes-butcher-mokotow-252x",
+      "name": "Yes Butcher! Mokotów",
+      "category": "burgers",
+      "tags": [
+        "burger",
+        "bbq"
+      ],
+      "lat": 52.204267,
+      "lng": 21.010137,
+      "address": "al. Niepodległości 132/136, 02-554 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=17630166440436514035",
+      "price": 4,
+      "description": "Bistro przy sklepie mięsnym: burgery, steki i tatar.",
+      "group": "yes-butcher",
+      "visits": [],
+      "addedAt": "2026-12-22T19:16:48.346Z"
+    },
+    {
+      "id": "yes-butcher-saska-kepa-9gmp",
+      "name": "Yes Butcher! Saska Kępa",
+      "category": "burgers",
+      "tags": [
+        "burger",
+        "bbq"
+      ],
+      "lat": 52.231653,
+      "lng": 21.057775,
+      "address": "Wandy 16, 03-949 Warszawa",
+      "district": "Praga-Południe",
+      "googleUrl": "https://maps.google.com/?cid=18145676804328570655",
+      "price": 4,
+      "description": "Bistro przy sklepie mięsnym: burgery, steki i tatar.",
+      "group": "yes-butcher",
+      "visits": [],
+      "addedAt": "2026-12-22T19:16:48.346Z"
+    },
+    {
+      "id": "manekin-marszalkowska-vv9i",
+      "name": "Manekin Marszałkowska",
+      "category": "polish",
+      "tags": [
+        "pancakes"
+      ],
+      "lat": 52.237701,
+      "lng": 21.007503,
+      "address": "Marszałkowska 140, 00-055 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=10458119557512807956",
+      "description": "Naleśnikarnia z naleśnikami na słodko i na wytrawnie.",
+      "group": "manekin",
+      "visits": [],
+      "addedAt": "2026-12-22T19:16:48.346Z"
+    },
+    {
+      "id": "manekin-plac-konstytucji-l1xo",
+      "name": "Manekin plac Konstytucji",
+      "category": "polish",
+      "tags": [
+        "pancakes"
+      ],
+      "lat": 52.222744,
+      "lng": 21.015033,
+      "address": "Plac Konstytucji 5, 00-657 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=3953590248183026317",
+      "description": "Naleśnikarnia z naleśnikami na słodko i na wytrawnie.",
+      "group": "manekin",
+      "visits": [],
+      "addedAt": "2026-12-22T19:16:48.346Z"
+    },
+    {
+      "id": "rico-2k3q",
+      "name": "Rico",
+      "category": "world",
+      "tags": [
+        "mexican",
+        "burger"
+      ],
+      "lat": 52.23011,
+      "lng": 20.975708,
+      "address": "Giełdowa 5, 01-211 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=9134112215440117218",
+      "price": 2,
+      "description": "Tacos, burrito, quesadille i smash burgery, a do tego koktajle w klimacie Miami.",
+      "visits": [],
+      "addedAt": "2026-12-22T19:16:48.346Z"
+    },
+    {
+      "id": "korty-macieja-6s24",
+      "name": "Korty Macieja",
+      "category": "sport",
+      "tags": [
+        "tennis",
+        "squash",
+        "outside-warsaw"
+      ],
+      "lat": 52.232409,
+      "lng": 20.88439,
+      "address": "Batalionów Chłopskich 106, 05-082 Blizne Łaszczyńskiego",
+      "district": "Blizne Łaszczyńskiego",
+      "googleUrl": "https://maps.google.com/?cid=5509540374425716555",
+      "description": "Korty tenisowe pod gołym niebem i kryte oraz korty do squasha, tuż za granicą Bemowa.",
+      "visits": [],
+      "addedAt": "2026-12-22T19:16:48.346Z"
     }
   ]
 }
