@@ -133,7 +133,7 @@ Starting a draw pushes `#/random/draw`; a redraw does not push. Android back clo
   `issues/new?title=[randomka] …&body=…` with up to 100 ops (one `randomka-change` block, compact JSON). If the URL exceeds ~7000 chars
   the body goes to the clipboard and the form asks the user to paste it.
 - The user needs a GitHub account and must press "Submit new issue". An Action validates the issue and commits `places.json`. An issue is
-  all-or-nothing; from non-collaborators, anything other than `add-place` and `rate` (so also `visit`) waits for maintainer approval.
+  all-or-nothing; from non-collaborators, anything other than `add-place` and a new `rate` (so also `visit`, a change to a saved rating, or more than 20 ops) waits for maintainer approval.
 - Sent ops move to `randomka.pending.v1`. If no matching issue is found, a "not sent yet" notice offers Send (same ref) and Discard. If the issue is rejected, its ops go back to the drafts and a notice shows the reason.
 - Modes: device-local unless `places.json` already has a `modes` key (then `set-modes` via issue).
 

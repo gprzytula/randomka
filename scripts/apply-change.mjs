@@ -19,6 +19,7 @@ export const BBOX = { south: 51.98, west: 20.40, north: 52.55, east: 21.36 };
 export const TITLE_PREFIX = '[randomka] ';
 const MAX_JSON_BYTES = 50 * 1024;
 const MAX_OPS = 100;
+const MAX_PUBLIC_OPS = 20; // more than this from a stranger waits for approval
 const MAX_VISITS = 1000;
 const MAX_PLACES = 5000;
 const TRUSTED_ASSOCIATIONS = ['OWNER', 'MEMBER', 'COLLABORATOR'];
@@ -258,12 +259,16 @@ function opDeletePlace(file, op) {
   return `deleted "${gone.name}"`;
 }
 
-function opRate(file, op) {
+function opRate(file, op, ctx) {
   checkKeys(op, ['op', 'id', 'who', 'rating'], 'rate');
   const i = findPlace(file, op.id);
   const who = str(op.who, 'who', 40);
   if (FORBIDDEN_KEYS.has(who)) fail('Invalid "who".');
   const place = file.places[i];
+  // `who` is only a typed name, so a stranger may add a rating but not touch one that is already saved.
+  if (!ctx.trusted && ctx.savedRating(place.id, who)) {
+    throw new ApprovalError(`Changing or removing ${who}'s rating of "${place.name}" needs maintainer approval (add label \`approved\`). Nothing was applied.`);
+  }
   if (op.rating === null) {
     if (place.ratings && Object.prototype.hasOwnProperty.call(place.ratings, who)) {
       delete place.ratings[who];
@@ -390,16 +395,23 @@ export function applyChange(file, change, { trusted = false, now } = {}) {
     if (bad.length) {
       throw new ApprovalError(`Op(s) ${bad.join(', ')} need maintainer approval (add label \`approved\`). Nothing was applied.`);
     }
+    if (change.ops.length > MAX_PUBLIC_OPS) {
+      throw new ApprovalError(`More than ${MAX_PUBLIC_OPS} changes at once need maintainer approval (add label \`approved\`). Nothing was applied.`);
+    }
   }
 
   const work = structuredClone(file);
   if (!Array.isArray(work.places) || !Array.isArray(work.categories)) fail('places.json is malformed.');
-  const ctx = { now: now || new Date().toISOString(), by };
+  const savedRating = (id, who) => {
+    const ratings = file.places.find((p) => p.id === id)?.ratings;
+    return !!ratings && Object.prototype.hasOwnProperty.call(ratings, who);
+  };
+  const ctx = { now: now || new Date().toISOString(), by, trusted, savedRating };
   const handlers = {
     'add-place': (o) => opAddPlace(work, o, ctx),
     'update-place': (o) => opUpdatePlace(work, o),
     'delete-place': (o) => opDeletePlace(work, o),
-    rate: (o) => opRate(work, o),
+    rate: (o) => opRate(work, o, ctx),
     visit: (o) => opVisit(work, o, ctx),
     'set-categories': (o) => opSetCategories(work, o),
     'set-modes': (o) => opSetModes(work, o),
@@ -408,6 +420,7 @@ export function applyChange(file, change, { trusted = false, now } = {}) {
     try {
       return handlers[o.op](o);
     } catch (e) {
+      if (e instanceof ApprovalError) throw e;
       if (e instanceof ValidationError) throw new ValidationError(`Op #${i + 1} (${o.op}): ${e.message}`);
       throw e;
     }
