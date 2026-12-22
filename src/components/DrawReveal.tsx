@@ -5,6 +5,7 @@ import { categories, navigate, route, showToast, userLocation } from '../state';
 import { closeReveal, drawPool, notToday, reveal, skipRoll, startDraw, type Reveal } from '../draw';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
+import { invite } from '../lib/invite';
 import { googleComboLink, googleDriveLink } from '../lib/links';
 import { priceLabel } from '../lib/price';
 import { roundedRating } from '../lib/ratings';
@@ -15,7 +16,7 @@ import { Stars } from './PlaceCard';
 
 const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function Confetti({ colors }: { colors: string[] }) {
+export function Confetti({ colors }: { colors: string[] }) {
   const [on, setOn] = useState(!reduced());
   const bits = useMemo(
     () => Array.from({ length: 24 }, (_, i) => {
@@ -39,7 +40,7 @@ function Confetti({ colors }: { colors: string[] }) {
   );
 }
 
-function RevealCard({ place, compact, headingRef }: { place: Place; compact: boolean; headingRef?: preact.Ref<HTMLHeadingElement> }) {
+export function RevealCard({ place, compact, headingRef, noDetails }: { place: Place; compact: boolean; headingRef?: preact.Ref<HTMLHeadingElement>; noDetails?: boolean }) {
   const cat = categories.value.find((c) => c.id === place.category);
   const km = distanceTo(place, userLocation.value);
   const meta = [cat?.name, place.district, km !== null ? formatKm(km) : '', place.price ? priceLabel(place.price) : ''].filter(Boolean).join(' · ');
@@ -50,8 +51,18 @@ function RevealCard({ place, compact, headingRef }: { place: Place; compact: boo
       <div class="card-meta">{meta}</div>
       {place.description && <p class="reveal-desc">{place.description}</p>}
       <Stars n={roundedRating(place)} />
-      <button class="link-btn" onClick={() => navigate('#/place/' + encodeURIComponent(place.id))}>{t.random.open}</button>
+      {!noDetails && <button class="link-btn" onClick={() => navigate('#/place/' + encodeURIComponent(place.id))}>{t.random.open}</button>}
     </article>
+  );
+}
+
+/** "Idziemy!" (navigation) next to "Zaproś" (share the invitation). */
+export function GoRow({ href, places }: { href: string; places: Place[] }) {
+  return (
+    <div class="go-row">
+      <a class="btn primary big" href={href} target="_blank" rel="noopener"><Icon name="car" size={22} />{t.random.letsGo}</a>
+      <button class="btn big invite-btn" onClick={() => invite(places)}><Icon name="send" size={20} />{t.invite.button}</button>
+    </div>
   );
 }
 
@@ -124,7 +135,7 @@ function Inner({ r }: { r: Reveal }) {
             </div>
           </div>
           <div class="reveal-actions">
-            <a class="btn primary big" href={href} target="_blank" rel="noopener"><Icon name="car" size={22} />{t.random.letsGo}</a>
+            <GoRow href={href} places={r.places} />
             <div class="reveal-row">
               <button class="btn" onClick={again}><Icon name="refresh" size={20} />{t.random.again}</button>
               <button class="btn" onClick={notToday}><Icon name="clock" size={20} />{t.random.notToday}</button>

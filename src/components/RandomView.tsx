@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
-import { allPlaces, categories, dietTags, filters, hasHours, hasSeasons, locationState, modes, navigate, pickHistory, saveModes, setMaxKm, showToast } from '../state';
-import { clearDrawNarrowing, drawKind, drawPool, drawReasons, hiddenToday, restoreHidden, seasonOn, setKind, startDraw, syncKindFromFilters, weather, weatherLoading, weatherOn, type DrawKind } from '../draw';
+import { allPlaces, categories, dietTags, filters, hasHours, hasSeasons, homeLocation, locationState, modes, navigate, pickHistory, saveModes, setMaxKm, showToast } from '../state';
+import { activeMood, availableMoods, clearDrawNarrowing, drawKind, drawMood, drawPool, homeIntent, drawReasons, hiddenToday, restoreHidden, seasonOn, setKind, startDraw, syncKindFromFilters, weather, weatherLoading, weatherOn, type DrawKind, type DrawMood } from '../draw';
+import { canDuel, startDuel } from '../duel';
 import { locale, t } from '../i18n';
 import { priceLabel } from '../lib/price';
 import type { Mode } from '../types';
@@ -21,6 +22,7 @@ const DIET = [
 const REASON_ICON: Record<string, IconName> = { rain: 'cloud-rain', snow: 'snow', warm: 'moon', summer: 'sun', winter: 'snow' };
 const KINDS: DrawKind[] = ['food', 'activity', 'date'];
 const DISTANCES = [null, 2, 5, 10];
+const MOOD_ICON: Record<DrawMood, IconName> = { longAgo: 'clock', new: 'sparkle', home: 'home' };
 const toggleIn = <T,>(arr: T[], v: T): T[] => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 const set = (p: Partial<typeof filters.value>) => (filters.value = { ...filters.value, ...p });
 
@@ -136,13 +138,17 @@ export function RandomView() {
   const moreCount = f.diet.length + (f.openNow ? 1 : 0) + (hidden ? 1 : 0);
   const cats = categories.value.filter((c) => kind === 'date' || (c.kind ?? 'activity') === kind);
   useEffect(() => { syncKindFromFilters(); }, []);
+  const pickMood = (m: DrawMood) => {
+    if (m === 'home' && !homeLocation.value) { homeIntent.value = true; navigate('#/settings/home'); return; } // saving it returns here with the mood on
+    drawMood.value = activeMood.value === m ? null : m;
+  };
 
   return (
     <div class="draw-home">
       <header class="draw-head">
         <h1 class="brand"><Mascot size={26} />{t.appName}</h1>
         <OutboxPill variant="head" />
-        <button class="icon-btn" onClick={() => navigate('#/stats')} aria-label={t.stats.title}><Icon name="chart" /></button>
+        <button class="icon-btn" onClick={() => navigate('#/stats')} aria-label={t.memories.title}><Icon name="book" /></button>
         <button class="icon-btn" onClick={() => navigate('#/settings')} aria-label={t.settings}><Icon name="settings" /></button>
       </header>
 
@@ -183,6 +189,17 @@ export function RandomView() {
             {DISTANCES.map((km) => (
               <button key={km ?? 'any'} class={'chip' + (f.maxKm === km ? ' on' : '')} aria-pressed={f.maxKm === km} onClick={() => setMaxKm(km)}>
                 {km === null ? t.random.indifferent : t.random.upTo(km)}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section class="q">
+          <h3>{t.random.qMood}</h3>
+          <div class="chip-row" role="group" aria-label={t.random.qMood}>
+            {availableMoods.value.map((m) => (
+              <button key={m} class={'chip' + (activeMood.value === m ? ' on' : '')} aria-pressed={activeMood.value === m} onClick={() => pickMood(m)}>
+                <Icon name={MOOD_ICON[m]} size={16} />{t.random.moods[m]}
               </button>
             ))}
           </div>
@@ -229,9 +246,14 @@ export function RandomView() {
             <button class="btn" onClick={clearDrawNarrowing}>{t.clearFilters}</button>
           </div>
         )}
-        <button class="go" disabled={pool.length === 0 || locating} onClick={() => { if (startDraw() === 'nopair') showToast(t.random.noCombo, 'err'); }}>
-          {locating ? t.locating : <><Icon name="dice" size={30} />{t.random.go}</>}
-        </button>
+        <div class="go-split">
+          <button class="go" disabled={pool.length === 0 || locating} onClick={() => { if (startDraw() === 'nopair') showToast(t.random.noCombo, 'err'); }}>
+            {locating ? t.locating : <><Icon name="dice" size={30} />{t.random.go}</>}
+          </button>
+          <button class="duel-btn" disabled={!canDuel.value || locating} onClick={() => { if (startDuel() === 'empty') showToast(t.random.none, 'err'); }}>
+            <Icon name="heart" size={20} />{t.random.together}
+          </button>
+        </div>
         <div class="pool-line">
           {t.random.pool(pool.length)}
           {drawReasons.value.length > 0 && (

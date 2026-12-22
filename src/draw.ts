@@ -1,10 +1,10 @@
 import { computed, effect, signal } from '@preact/signals';
 import type { Place } from './types';
-import { allPlaces, categories, filteredPlaces, filters, leaveOverlay, navigate, recordPick, route, showToast, userLocation, weatherDefault, hasSeasons } from './state';
+import { allPlaces, categories, filteredPlaces, filters, homeLocation, leaveOverlay, navigate, recordPick, route, showToast, userLocation, weatherDefault, hasSeasons } from './state';
 import { defaultFilters, distanceTo } from './lib/filter';
 import { pickCombo, weightedPick, kindOf } from './lib/random';
 import { contextReasons, contextualPool, fetchWeather, seasonOf, weatherKind, type PickContext, type WeatherInfo } from './lib/weather';
-import { CENTER } from './lib/geo';
+import { CENTER, haversineKm } from './lib/geo';
 import { t } from './i18n';
 
 export type DrawKind = 'food' | 'activity' | 'date';
@@ -65,6 +65,45 @@ export const drawReasons = computed(() =>
   contextReasons(ctx.value).filter((r) => hasSeasons.value || (r !== 'snow' && r !== 'summer' && r !== 'winter')),
 );
 
+// ---------------------------------------------------------------- moods
+
+export type DrawMood = 'longAgo' | 'new' | 'home';
+const MOODS: DrawMood[] = ['longAgo', 'new', 'home'];
+const LONG_AGO_DAYS = 60;
+const HOME_KM = 3;
+/** The chosen mood (single-select, not persisted). Read `activeMood`, which drops a mood that stopped making sense. */
+export const drawMood = signal<DrawMood | null>(null);
+/** Set when "near home" was tapped without a home: saving the home point then turns the mood on. */
+export const homeIntent = signal(false);
+
+/** Latest visit as a local date (max, not visits[0]); null when there is none or it is malformed. */
+function lastVisitDate(p: Place): Date | null {
+  const last = p.visits.reduce((m, v) => (v > m ? v : m), '');
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(last);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function moodOk(p: Place, mood: DrawMood, home: { lat: number; lng: number } | null): boolean {
+  if (mood === 'new') return p.visits.length === 0;
+  if (mood === 'home') return !!home && haversineKm(home, p) <= HOME_KM;
+  const d = lastVisitDate(p);
+  return !!d && (Date.now() - d.getTime()) / 86400000 > LONG_AGO_DAYS;
+}
+/** "Long ago" and "new" only show when they would change something; "near home" always does. */
+export const availableMoods = computed<DrawMood[]>(() => {
+  nowTick.value;
+  const all = allPlaces.value;
+  return MOODS.filter((m) => {
+    if (m === 'home') return true;
+    const n = all.filter((p) => moodOk(p, m, null)).length;
+    return n > 0 && n < all.length;
+  });
+});
+export const activeMood = computed<DrawMood | null>(() => {
+  const m = drawMood.value;
+  if (!m || !availableMoods.value.includes(m)) return null;
+  return m === 'home' && !homeLocation.value ? null : m;
+});
+
 // ---------------------------------------------------------------- hidden today
 
 const HIDDEN_KEY = 'randomka.notToday.v1';
@@ -103,15 +142,16 @@ const withinKm = (p: Place) => {
   return d === null || d <= km; // no fix yet: the CTA is disabled while locating
 };
 const notHidden = (p: Place) => !hiddenToday.value.includes(p.id);
+const inMood = (p: Place) => { const m = activeMood.value; return !m || moodOk(p, m, homeLocation.value); };
 
 export const drawPool = computed<Place[]>(() => {
   const kind = drawKind.value;
   const cats = categories.value;
-  const base = filteredPlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && notHidden(p));
+  const base = filteredPlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && notHidden(p) && inMood(p));
   return contextualPool(base, ctx.value);
 });
 /** All places that are still live (not hidden today, within the distance): the combo's fallback. */
-const livePlaces = computed(() => allPlaces.value.filter((p) => withinKm(p) && notHidden(p)));
+const livePlaces = computed(() => allPlaces.value.filter((p) => withinKm(p) && notHidden(p) && (activeMood.value !== 'home' || inMood(p))));
 
 /** Category kinds: a category without `kind` counts as activity, like places do. */
 export const catKind = (id: string) => categories.value.find((c) => c.id === id)?.kind ?? 'activity';
@@ -231,8 +271,12 @@ effect(() => {
   } else if (open && !r.startsWith('#/place/')) clearReveal();
 });
 
+/** One weighted pick from the current pool (used by the duel). */
+export const pickOne = (exclude: Iterable<string>) => weightedPick(drawPool.value, userLocation.value, exclude, ctx.value);
+
 /** Reset everything that narrows the pool (used by the empty-pool button). */
 export function clearDrawNarrowing() {
   filters.value = defaultFilters();
+  drawMood.value = null;
   restoreHidden();
 }

@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { data, leaveOverlay, navigate, rebuild, reload, settings, shakeEnabled, showToast, weatherDefault } from '../state';
+import { data, homeLocation, leaveOverlay, navigate, rebuild, reload, settings, shakeEnabled, showToast, weatherDefault } from '../state';
 import { Notices } from './Notices';
 import { requestShakePermission, shakeSupported } from '../lib/shake';
 import { clearPending, pendingCount } from '../data/pending';
@@ -59,6 +59,10 @@ export function Settings() {
 
       <button class="btn row-link" onClick={() => navigate('#/settings/categories')}>
         <span>{s_.categories}</span><Icon name="chevron" size={18} />
+      </button>
+
+      <button class="btn row-link" onClick={() => navigate('#/settings/home')}>
+        <span>{s_.home} <small class="muted">· {homeLocation.value ? s_.homeSet : s_.homeUnset}</small></span><Icon name="chevron" size={18} />
       </button>
 
       <section class="card pad">

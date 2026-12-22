@@ -40,13 +40,14 @@ Based on a UX review of the running app at 375 px, light and dark, on 2026-12-22
 
 ## Phase 4: Made for two
 
-- [ ] **Swipe to decide** (L). Draw five places, pass the phone, each person swipes, the app reveals a match. Works on one phone, so it needs no backend.
-- [ ] **Send an invitation** (S). Share the result through the Android share menu as text + a place link ("Dziś idziemy do… 💕"); later, as an image card.
-- [ ] **Memories** (M). Turn Statystyki into a stamp book: a stamp per visit, district badges, "rok temu byliśmy w…".
-- [ ] **Gentle nudges in the draw** (S). "Dawno nie byliśmy", "coś nowego", "blisko domu" as one-tap moods.
+- [x] **Swipe to decide** (L). Draw five places, pass the phone, each person swipes, the app reveals a match. Works on one phone, so it needs no backend.
+- [x] **Send an invitation** (S). Share the result through the Android share menu as text + a place link ("Dziś idziemy: … 💕"). The image card is still to come (Phase 5).
+- [x] **Memories** (M). Turn Statystyki into a stamp book: a stamp per visit, district badges, "rok temu byliśmy w…".
+- [x] **Gentle nudges in the draw** (S). "Dawno nie byliśmy", "coś nowego", "blisko domu" as one-tap moods.
 
 ## Phase 5: Richer data and polish
 
+- [ ] **Invitation as an image card** (S/M). A small picture of the chosen place to share, instead of plain text. Needs a canvas or SVG render and `navigator.share({ files })`.
 - [ ] **Better descriptions** (M). Most only repeat category and district ("Koreańska restauracja na Woli"). Write one line on why to go or what to order.
 - [ ] **Opening hours** (M). Run `scripts/fetch-hours.mjs` and review the results, then bring back "Otwarte teraz" with unknown hours marked, not hidden.
 - [ ] **Polish tag names** (S). Tags are English (`#outside-warsaw`) in a Polish interface. Translate labels and keep the ids.

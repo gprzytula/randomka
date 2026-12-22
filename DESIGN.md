@@ -85,7 +85,8 @@ src/
   i18n.ts               all UI strings
   types.ts              interfaces above
   state.ts              signals: data, filters, selectedPlaceId, userLocation, settings, modes (localStorage), route; leaveOverlay()
-  draw.ts               draw state (kind, max distance, hidden today, pool) and the reveal: startDraw, skipRoll, notToday, closeReveal
+  draw.ts               draw state (kind, max distance, mood, hidden today, pool) and the reveal: startDraw, skipRoll, notToday, closeReveal
+  duel.ts               "We dwoje" state: cards, votes per person, result, restart
   data/
     load.ts             loadPlaces(): fetch BASE_URL+'data/places.json' (no-cache); state.ts applies sent and draft ops
     drafts.ts           localStorage `randomka.drafts.v1`: ops saved on this phone and not sent yet (never expire)
@@ -100,6 +101,8 @@ src/
     geo.ts              haversineKm, inWarsaw(lat,lng)
     nominatim.ts        search(query) restricted to bbox; returns candidates incl. district
     share.ts            parseShare(params) → { name?, address?, url? }
+    invite.ts           inviteText / invite(places): `navigator.share({ text })`, else clipboard
+    memories.ts         stamps, anniversaries (±7 days, year boundary, Feb 29), district badges
   components/
     TopBar.tsx          brand + mini mascot, search box, filter toggle, settings (map and list tabs only)
     BottomSheet.tsx     shared sheet: scrim, drag and flick, Escape, fixed footer
@@ -109,7 +112,10 @@ src/
     MapView.tsx         MapLibre map, category-colored emoji pins, user-location dot, tap pin → PlaceSheet
     ListView.tsx        cards sorted by current sort, distance shown when location known
     RandomView.tsx      home: mascot, Food/Activity/Date switch, three question rows, "More", pinned "Losuj!" button
-    DrawReveal.tsx      full-screen reveal (rolling → landing, confetti, "Idziemy!", "Losuj dalej", "Nie dziś")
+    DrawReveal.tsx      full-screen reveal (rolling → landing, confetti, "Idziemy!" + "Zaproś", "Losuj dalej", "Nie dziś")
+    Duel.tsx            "We dwoje" overlay: intro, swipe cards, hand-off, result
+    Memories.tsx        #/stats: anniversaries, stamp book, district badges, collapsed numbers
+    HomeSetup.tsx       #/settings/home: pick the home point (device-local)
     Icon.tsx, Mascot.tsx  inline SVG icon set and the die mascot
     PlaceSheet.tsx      bottom sheet: view mode (details, Prowadź, Byliśmy!, my rating) and edit mode
     AddPlace.tsx        three-step add flow (find, confirm on PickMap, category)
@@ -119,9 +125,9 @@ src/
 ```
 
 ### 4.1 Routing
-Hash routes: `#/random` (default, the home screen), `#/random/draw` (the reveal), `#/map`, `#/map/filters`, `#/list`, `#/list/filters`, `#/add`, `#/settings`, `#/settings/categories`, `#/stats`, `#/changes`, `#/place/<id>`.
+Hash routes: `#/random` (default, the home screen), `#/random/draw` (the reveal), `#/random/duel` (swipe to decide), `#/map`, `#/map/filters`, `#/list`, `#/list/filters`, `#/add`, `#/settings`, `#/settings/categories`, `#/settings/home`, `#/stats` (Wspomnienia), `#/changes`, `#/place/<id>`.
 Filters are shared by Map, List and Random. The map is mounted (and maplibre loaded) only after the map tab is first shown.
-Starting a draw pushes `#/random/draw`; a redraw does not push. Android back closes the reveal. Opening details pushes `#/place/<id>` over the reveal, and closing the sheet returns to it. Loading or going forward to `#/random/draw` without a reveal goes to `#/random`.
+Starting a draw pushes `#/random/draw`; a redraw does not push. Android back closes the reveal. Opening details pushes `#/place/<id>` over the reveal, and closing the sheet returns to it. Loading or going forward to `#/random/draw` (or `#/random/duel`) without a reveal (duel) goes to `#/random`.
 
 ### 4.2 Loading and saving (GitHub issues)
 - Read: `raw` = the fetched file; `base` = raw + sent ops (`applyPending`); `data` = base + drafts. `rebuild()` recomputes this without a network call.
@@ -157,9 +163,9 @@ Candidates = currently filtered places, minus `nope`, minus ids already shown in
 - If text, tags or district are active, a note "List filters are active too · Clear" (Clear resets only text, tags and district).
 - **Modes**: named presets `{id, name, categories[], prices[], tags[]}` in localStorage `randomka.modes.v1` (device-local, none seeded). Tapping a mode sets categories/prices/tags and clears text and district; a mode is highlighted when the filters match it exactly. "＋ Save as mode" appears when categories, prices or tags are set and no mode matches; it opens an inline name input (default name built from the selection, e.g. "Asian · Pricey") with Save/Cancel. An "Edit" toggle shows ✕ on each mode to delete it.
 
-**Draw screen** (`RandomView`, no top bar): a segmented control Food / Activity / Date (`drawKind`, persisted `randomka.drawKind`), then three chip rows: "Na co?" (categories of the current kind), "Za ile?" (price), "Jak daleko?" (`filters.maxKm`, shared with the map and list: any / 2 / 5 / 10 km, not persisted, needs the location). "More" holds modes, diet, open now, weather, season, "hidden today" and history. The "Losuj!" button is pinned above the tab bar with the pool count; an empty pool disables it and offers "Wyczyść filtry".
+**Draw screen** (`RandomView`, no top bar): a segmented control Food / Activity / Date (`drawKind`, persisted `randomka.drawKind`), then three chip rows: "Na co?" (categories of the current kind), "Za ile?" (price), "Jak daleko?" (`filters.maxKm`, shared with the map and list: any / 2 / 5 / 10 km, not persisted, needs the location). A fourth row, "Nastrój", has one-tap moods (single select): "Dawno nie byliśmy" (latest visit over 60 days ago), "Coś nowego" (no visits), "Blisko domu" (within 3 km of the home point). The first two only show when they match some but not all places; "Blisko domu" without a home opens `#/settings/home` and turns on after saving. The home point lives only in `localStorage` (`randomka.home.v1`). "More" holds modes, diet, open now, weather, season, "hidden today" and history. The "Losuj!" button, with "We dwoje" beside it, is pinned above the tab bar with the pool count; an empty pool disables it and offers "Wyczyść filtry".
 Pool (`draw.ts`): filtered places → kind → distance → not hidden today (`randomka.notToday.v1`, valid for one local day) → weather/season context.
-**Reveal** (`DrawReveal`, z-index 15): the die rolls for 1.1 s (tap skips; none with reduced motion), then lands with a vibration, spring-in card and confetti. Actions: "Idziemy!" (Maps route; for a date, via the food place to the activity), "Losuj dalej", "Nie dziś" (hides the shown places until tomorrow and draws again). The rest of the app is `inert` while it is open. Shake works on the home screen and in the reveal.
+**Reveal** (`DrawReveal`, z-index 15): the die rolls for 1.1 s (tap skips; none with reduced motion), then lands with a vibration, spring-in card and confetti. Actions: "Idziemy!" (Maps route; for a date, via the food place to the activity) next to "Zaproś" (system share of text + Maps link(s); clipboard fallback), "Losuj dalej", "Nie dziś" (hides the shown places until tomorrow and draws again). The rest of the app is `inert` while it is open. Shake works on the home screen and in the reveal.
 **Date** kind: pick a food place + an activity where `haversine ≤ 1.5 km`.
 A place's kind is its category's `kind` (`food` | `activity`); without it, tag `food` → food, else activity.
 Each side is drawn from the filtered pool if the pool has places of that kind, otherwise from all non-`nope`
@@ -214,9 +220,14 @@ Edit mode (pencil): price, description, notes, my rating note, hours, setting, s
 
 ### 4.9 Settings
 - Display name (used for ratings and `addedBy`), changes to send, and a count of sent-but-unpublished changes with a clear button.
-- Categories editor on its own page: add/rename/emoji/color/delete (delete is blocked while places use it). Statystyki opens from the home header.
+- Categories editor on its own page: add/rename/emoji/color/delete (delete is blocked while places use it). Wspomnienia (`#/stats`) opens from the home header; "Dom" (`#/settings/home`) sets the home point.
 - "Export JSON" (download the current file) and "Reload data".
 - Show the app version (build time injected via `define`).
+
+### 4.10 Made for two
+**We dwoje** (`#/random/duel`, from the home button; needs a pool of 2+): five distinct places from the pool, avoiding ones from earlier duels. Person 1 swipes (drag, buttons or arrows; right = yes), the phone is handed over, person 2 swipes the same cards shuffled; choices stay hidden until the result. Places liked by both: one is shown (confetti, "Idziemy!", "Zaproś", chips for the others). No match: "Niech kostka zdecyduje" picks among everything liked.
+
+**Wspomnienia**: anniversary card (visits 1+ years ago within ±7 days), a stamp per visit (first 12), badges for the 18 districts (+ "Poza Warszawą"), and a collapsed "W liczbach" with the old statistics.
 
 ## 5. Visual design
 - Mobile-first, max content width 640px. Light theme with automatic dark theme via `prefers-color-scheme`.

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { allPlaces, data, loadError, closePlace, leaveOverlay, rebuild, reload, route, selectedPlaceId, sharePrefill, shakeEnabled, showToast, toast } from './state';
 import { drafts } from './data/drafts';
 import { DRAW_ROUTE, reveal, startDraw } from './draw';
+import { duel } from './duel';
 import { onShake } from './lib/shake';
 import { parseShare } from './lib/share';
 import { t } from './i18n';
@@ -15,25 +16,27 @@ import { AddPlace } from './components/AddPlace';
 import { Settings } from './components/Settings';
 import { Categories } from './components/Categories';
 import { FilterSheet } from './components/FilterSheet';
-import { Stats } from './components/Stats';
+import { Memories } from './components/Memories';
+import { HomeSetup } from './components/HomeSetup';
 import { Notices } from './components/Notices';
 import { OutboxSheet } from './components/OutboxSheet';
 import { OutboxPill } from './components/OutboxPill';
 import { DrawReveal } from './components/DrawReveal';
+import { DuelOverlay } from './components/Duel';
 import { Mascot } from './components/Mascot';
 import { startIssueWatcher } from './data/issueStatus';
 
 type Tab = 'map' | 'list' | 'random' | 'add' | 'settings' | 'stats';
 
-interface Parsed { tab: Tab; placeId: string | null; changes: boolean; filters: boolean; categories: boolean }
+interface Parsed { tab: Tab; placeId: string | null; changes: boolean; filters: boolean; categories: boolean; home: boolean }
 
 function parseRoute(h: string): Parsed {
   const m = h.replace(/^#\/?/, '').split('/');
-  const r: Parsed = { tab: 'random', placeId: null, changes: false, filters: false, categories: false };
+  const r: Parsed = { tab: 'random', placeId: null, changes: false, filters: false, categories: false, home: false };
   if (m[0] === 'place' && m[1]) return { ...r, tab: 'map', placeId: decodeURIComponent(m[1]) };
   if (m[0] === 'changes') return { ...r, tab: 'map', changes: true };
   if (m[0] === 'map' || m[0] === 'list') return { ...r, tab: m[0], filters: m[1] === 'filters' };
-  if (m[0] === 'settings') return { ...r, tab: 'settings', categories: m[1] === 'categories' };
+  if (m[0] === 'settings') return { ...r, tab: 'settings', categories: m[1] === 'categories', home: m[1] === 'home' };
   if (m[0] === 'random' || m[0] === 'add' || m[0] === 'stats') return { ...r, tab: m[0] };
   return r;
 }
@@ -57,7 +60,7 @@ export function App() {
   if (!overlay) { lastTab.current = r.tab; lastHash.current = r.filters ? '#/' + r.tab : route.value; } // never come back to the filters route
   const bgTab = overlay ? lastTab.current : r.tab;
   if (bgTab === 'map') mapMounted.current = true; // maplibre is only loaded once the map tab was shown
-  const revealOpen = reveal.value !== null;
+  const revealOpen = reveal.value !== null || duel.value !== null; // a full-screen overlay is open
   selectedPlaceId.value = r.placeId;
 
   useEffect(() => {
@@ -76,6 +79,7 @@ export function App() {
     return onShake(() => {
       const cur = route.peek();
       const rv = reveal.peek();
+      if (duel.peek()) return;
       if (cur === '#/random' && !rv) startDraw();
       else if (cur === DRAW_ROUTE && rv?.phase === 'shown') startDraw();
     });
@@ -104,8 +108,8 @@ export function App() {
             {bgTab === 'list' && <ListView />}
             {bgTab === 'random' && <RandomView />}
             {bgTab === 'add' && <AddPlace />}
-            {bgTab === 'settings' && (r.categories ? <Categories /> : <Settings />)}
-            {bgTab === 'stats' && <Stats />}
+            {bgTab === 'settings' && (r.categories ? <Categories /> : r.home ? <HomeSetup /> : <Settings />)}
+            {bgTab === 'stats' && <Memories />}
           </>
         )}
       </main>
@@ -117,6 +121,7 @@ export function App() {
       {floatPill && <OutboxPill variant="float" />}
       <TabBar current={bgTab === 'stats' ? 'random' : bgTab} inert={revealOpen} />
       <DrawReveal />
+      <DuelOverlay />
       {toast.value && <div class={'toast ' + toast.value.kind} role="status">{toast.value.msg}</div>}
     </div>
   );

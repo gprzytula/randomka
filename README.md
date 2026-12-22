@@ -13,6 +13,7 @@ A shared, public list of places in Warsaw: restaurants, date spots, and summer o
 - The app is in Polish, with English available in Settings
 - Categories with emoji and colour, plus free-form tags (`date`, `summer`, `rainy-day`, …)
 - "Surprise me" random pick, weighted by status, rating, distance and recency. Optional "date combo" (food + activity within 1.5 km)
+- "We dwoje": five places, each person swipes on one phone, the app shows what you both like. "Zaproś" shares the plan as text. Moods in the draw (long ago, something new, near home; the home point stays on the phone). "Wspomnienia": a stamp per visit, district badges, "a year ago"
 - Map of places (MapLibre + OpenFreeMap, no API key), with a "near me" button
 - List view with filters (category, tag, status, district) and sorting
 - One-tap navigation: Drive, Walk, public transport (Jakdojade), or open in Google Maps

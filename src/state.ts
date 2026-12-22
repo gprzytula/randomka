@@ -10,6 +10,7 @@ import { applyOps, diffToOps } from './lib/changes';
 import { describeOp } from './lib/describe';
 import { applyFilters, defaultFilters } from './lib/filter';
 import { parseOpeningHours } from './lib/openingHours';
+import { inWarsaw } from './lib/geo';
 import { t } from './i18n';
 
 export const data = signal<PlacesFile | null>(null);
@@ -94,6 +95,31 @@ export function recordPick(places: Place[]) {
   const entry: PickEntry = { at: new Date().toISOString(), places: places.map((p) => ({ id: p.id, name: p.name, category: p.category })) };
   pickHistory.value = [entry, ...pickHistory.value].slice(0, 20);
 }
+
+/**
+ * Home point for the "near home" mood. PRIVACY: device-local only. It is never part of places.json,
+ * drafts, issues, the JSON export, shared text or any request.
+ */
+const HOME_KEY = 'randomka.home.v1';
+function loadHome(): UserLocation | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(HOME_KEY) ?? 'null');
+    if (v && Number.isFinite(v.lat) && Number.isFinite(v.lng) && inWarsaw(v.lat, v.lng)) return { lat: v.lat, lng: v.lng };
+  } catch {
+    /* corrupt storage */
+  }
+  return null;
+}
+export const homeLocation = signal<UserLocation | null>(loadHome());
+effect(() => {
+  try {
+    const h = homeLocation.value;
+    if (h) localStorage.setItem(HOME_KEY, JSON.stringify({ lat: h.lat, lng: h.lng }));
+    else localStorage.removeItem(HOME_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+});
 
 /** Shake-to-pick toggle (device-local). */
 const SHAKE_KEY = 'randomka.shake';

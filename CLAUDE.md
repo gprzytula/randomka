@@ -22,16 +22,17 @@ Vite + Preact + TypeScript, `@preact/signals`, `maplibre-gl` (lazy-loaded; its w
 ```
 src/
   state.ts        signals: data, filters, selection, location, settings, modes, route
-  draw.ts         draw state: kind, distance, pool, hidden-today, reveal + startDraw/skipRoll/notToday/closeReveal
+  draw.ts         draw state: kind, distance, mood, pool, hidden-today, reveal + startDraw/skipRoll/notToday/closeReveal
+  duel.ts         "We dwoje": five cards, two people swipe, the match (overlay on `#/random/duel`)
   i18n.ts         all UI strings (pl + en)
   data/           load.ts, github.ts (contents API write-back), settings.ts
-  lib/            filter, random, geo, links, nominatim, share, price, maplibre
-  components/     RandomView (home), DrawReveal, MapView, ListView, AddPlace, PlaceSheet, Settings, Icon, Mascot, ...
+  lib/            filter, random, geo, links, nominatim, share, price, maplibre, invite (share text), memories (stamps, anniversaries, districts)
+  components/     RandomView (home), DrawReveal, Duel, Memories, HomeSetup, MapView, ListView, AddPlace, PlaceSheet, Settings, Icon, Mascot, ...
 public/data/places.json   the data
 scripts/import-takeout.mjs
 ```
 
-Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/map` `#/list` (both also `/filters`) `#/add` `#/settings` `#/settings/categories` `#/stats` `#/changes` (changes to send) `#/place/<id>`. `leaveOverlay()` in `state.ts` is the one guarded way to close the sheet or reveal (back when we pushed it, else replaceState).
+Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/random/duel` (swipe-to-decide overlay) `#/map` `#/list` (both also `/filters`) `#/add` `#/settings` `#/settings/categories` `#/settings/home` `#/stats` (Wspomnienia) `#/changes` (changes to send) `#/place/<id>`. `leaveOverlay()` in `state.ts` is the one guarded way to close the sheet or reveal (back when we pushed it, else replaceState).
 
 ## Data rules (important)
 
@@ -54,6 +55,8 @@ The app never holds a token. Changes are saved on the phone first (`src/data/dra
 Polish is the default; English is selectable in Settings. Every UI string goes in `src/i18n.ts` in both `pl` and `en`. Use the `plural()` helper for counts.
 
 ## Privacy (PUBLIC repo)
+
+The home point (`randomka.home.v1`, set at `#/settings/home`) is device-local only: never put it in places.json, drafts, issues, the JSON export, shared text or any request.
 
 Never commit personal data, tokens, Takeout exports, CSVs, `.env` or raw scrape dumps. Keep temporary files outside the repo (`.gitignore` already covers `Takeout/`, `*.csv`, `.env*`, `scripts/unresolved.json`, `.claude/`). Before committing data, grep for emails, `ghp_`, `github_pat_` and `AIza`.
 
