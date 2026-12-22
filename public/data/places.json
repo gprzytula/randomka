@@ -2428,6 +2428,19 @@
       "description": "W pełni wegańska kuchnia: szaszłyki z boczniaków, risotto kukurydziane i pierogi, w kamienicy na Pradze.",
       "visits": [],
       "addedAt": "2026-12-20T17:34:59.393Z"
+    },
+    {
+      "id": "trattoria-calabria-c060",
+      "name": "Trattoria Calabria",
+      "category": "italian",
+      "tags": [],
+      "lat": 52.195426,
+      "lng": 20.863032,
+      "address": "Warszawska, Warszawa",
+      "district": "Ursus",
+      "visits": [],
+      "addedAt": "2026-12-22T17:51:44.030Z",
+      "addedBy": "ola"
     }
   ]
 }
