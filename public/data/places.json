@@ -759,24 +759,6 @@
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "kawiarnia-symbioza-662r",
-      "name": "Kawiarnia Symbioza",
-      "category": "cafes",
-      "tags": [
-        "coffee"
-      ],
-      "lat": 52.2318,
-      "lng": 20.9876,
-      "address": "BioBazar, Fabryka Norblina, Żelazna 51/53, Warszawa",
-      "district": "Wola",
-      "status": "want",
-      "price": 1,
-      "description": "Kawiarnia na Woli, działająca w BioBazarze w Fabryce Norblina.",
-      "notes": "Moved from Hoża 51 to BioBazar at Fabryka Norblina (Thu–Sat)",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
       "id": "bush-grill-bar-noh9",
       "name": "Bush Grill & Bar",
       "category": "burgers",
@@ -1774,22 +1756,6 @@
       "price": 2,
       "description": "Zupy i dania z woka według bangkockich przepisów oraz tablica z daniami dnia.",
       "hours": "Mo-Th 12:00-23:00; Fr-Sa 12:00-24:00; Su 12:00-23:00",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
-      "id": "indigo-family-cafe-art-nalesniki-francus-ylnn",
-      "name": "Indigo Family Cafe&Art naleśniki francuskie",
-      "category": "cafes",
-      "tags": [
-        "dessert"
-      ],
-      "lat": 52.196997,
-      "lng": 20.984214,
-      "address": "Białej Floty 8/U1, 02-654 Warszawa",
-      "district": "Mokotów",
-      "status": "want",
-      "description": "Kawiarnia na Mokotowie z francuskimi naleśnikami, łącząca jedzenie ze sztuką.",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
