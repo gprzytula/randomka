@@ -48,7 +48,7 @@ Based on a UX review of the running app at 375 px, light and dark, on 2026-12-22
 ## Phase 5: Richer data and polish
 
 - [x] **Invitation as an image card** (S/M). "Zaproś" shares a 1080×1350 picture drawn on a canvas plus the text; text only where files cannot be shared.
-- [x] **Better descriptions** (M). Nearly all places now say what to order or do. Still generic: PURI Piaseczno, Villa Mamma and the places that look closed.
+- [x] **Better descriptions** (M). Nearly all places now say what to order or do. Still generic: PURI Piaseczno and Villa Mamma.
 - [ ] **Opening hours** (M). "Otwarte teraz" is back; unknown hours stay and are marked. 49 places have hours. The other places need a second pass outside a holiday week (Google showed Christmas hours; Overpass was overloaded).
 - [x] **Polish tag names** (S). Labels in `i18n.ts`, English ids in the data.
 - [x] **Seasons, settings and missing prices** (M). 32 places still have no price, because Google shows none (mostly activities). 4 summer places are drawn less often in winter. Kumo's name and address updated.
