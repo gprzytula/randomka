@@ -53,6 +53,7 @@ Based on a UX review of the running app at 375 px, light and dark, on 2026-12-22
 - [x] **Polish tag names** (S). Labels in `i18n.ts`, English ids in the data.
 - [x] **Seasons, settings and missing prices** (M). 32 places still have no price, because Google shows none (mostly activities). 4 summer places are drawn less often in winter. Kumo's name and address updated.
 - [x] **Map that starts useful** (S). Opens on central Warsaw or the known location; pastel clusters.
+- [x] **Smoother map** (M). Pins and clusters are one set of markers that fly out of and into clusters; tapping a cluster always splits it.
 - [ ] **Photo per place** (L). `photo` is supported (Wikimedia link + credit); 3 places have one. Few restaurants have a free photo.
 - [ ] **Offline map** (L). A Warsaw PMTiles extract served from Pages. Not started: it adds a large file to the public repo and needs a second map style.
 - [x] **Accessibility pass** (S). 44 px targets, visible keyboard focus, focus kept inside the sheet, Escape closes the top layer, `lang` follows the chosen language.

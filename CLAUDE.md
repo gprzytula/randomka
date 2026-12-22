@@ -26,7 +26,7 @@ src/
   duel.ts         "We dwoje": five cards, two people swipe, the match (overlay on `#/random/duel`)
   i18n.ts         all UI strings (pl + en)
   data/           load.ts, github.ts (contents API write-back), settings.ts
-  lib/            filter, random, geo, links, nominatim, share, price, maplibre, invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts)
+  lib/            filter, random, geo, links, nominatim, share, price, maplibre, cluster (map clustering), invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts)
   components/     RandomView (home), DrawReveal, Duel, Memories, HomeSetup, MapView, ListView, AddPlace, PlaceSheet, PlacePhoto, Settings, Icon, Mascot, ...
 public/data/places.json   the data
 scripts/import-takeout.mjs

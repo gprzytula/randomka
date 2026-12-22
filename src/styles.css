@@ -114,8 +114,19 @@ button { cursor: pointer; font-weight: 700; }
 
 /* map */
 .map { position: absolute; inset: 0; }
-.map-pin { width: 38px; height: 38px; border-radius: 50%; background: var(--tint); color: var(--tint-ink); border: 3px solid var(--c); box-shadow: var(--shadow); font-size: 18px; line-height: 1; display: grid; place-items: center; padding: 0; transition: transform var(--t-fast); }
-.map-pin.sel { transform: scale(1.3); z-index: 2; }
+.map-mk { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; border-radius: 50%; z-index: 1; }
+.map-mk.cl { z-index: 2; }
+.map-mk.sel { z-index: 3; }
+.map-mk.leaving { pointer-events: none; }
+.map-mk > span { transition: transform var(--t-med) var(--ease-out), opacity var(--t-med) var(--ease-out); }
+.map-mk.out > span { opacity: 0; transform: scale(.6); }
+.map-mk.sel > span { transform: scale(1.3); }
+.map-mk:active > span { transform: scale(.92); }
+.map-pin { width: 38px; height: 38px; border-radius: 50%; background: var(--tint); color: var(--tint-ink); border: 3px solid var(--c); box-shadow: var(--shadow); font-size: 18px; line-height: 1; display: grid; place-items: center; }
+.map-cluster { width: 38px; height: 38px; border-radius: 50%; background: #FFE3E0; border: 2.5px solid #D7263D; color: #8C1221; box-shadow: var(--shadow); font-size: 14px; font-weight: 800; line-height: 1; display: grid; place-items: center; }
+.map-cluster.m { width: 44px; height: 44px; }
+.map-cluster.l { width: 54px; height: 54px; }
+@media (prefers-color-scheme: dark) { .map-cluster { background: #3B2024; border-color: #FF8E9B; color: #FFD9DD; } }
 .user-dot { width: 16px; height: 16px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26, 115, 232, .25); }
 .maplibregl-ctrl-bottom-right { bottom: calc(var(--tabbar) + var(--sab)); }
 .pick-map .maplibregl-ctrl-bottom-right { bottom: 0; }
@@ -283,7 +294,7 @@ textarea { padding: 10px 14px; resize: vertical; }
 
 /* pressed states */
 .btn, .chip, .icon-btn, .link-btn, .tab, .map-tool, .more-btn, .go, .seg button, .place-card { transition: transform var(--t-fast) var(--ease-out); }
-button:not(.map-pin):not(:disabled):active, a.btn:active, .tab:active { transform: scale(.96); }
+button:not(.map-mk):not(:disabled):active, a.btn:active, .tab:active { transform: scale(.96); }
 button.place-card:not(:disabled):active { transform: scale(.985); }
 
 /* draw home */
@@ -499,7 +510,7 @@ button.place-card:not(:disabled):active { transform: scale(.985); }
   .more-btn::after { inset: -3px 0; }
 }
 /* visible keyboard focus (programmatically focused headings and the sheet itself stay outline-free) */
-:is(button, a, summary, [role=radio], [role=button], .map-pin):focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+:is(button, a, summary, [role=radio], [role=button], .map-mk):focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
 .price-seg button:focus-visible { outline-offset: -3px; }
 .sheet:focus, .reveal:focus, .duel:focus { outline: none; }
 

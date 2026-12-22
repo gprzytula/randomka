@@ -326,6 +326,7 @@ export const pl = {
     districts: 'Dzielnice',
     districtsOn: 'Ukryj granice dzielnic',
     districtsOff: 'Pokaż granice dzielnic',
+    cluster: (n: number) => `${n} ${plural(n, 'miejsce', 'miejsca', 'miejsc')}, przybliż`,
   },
   stats: {
     title: 'W liczbach',
@@ -679,6 +680,7 @@ export const en: Dict = {
     districts: 'Districts',
     districtsOn: 'Hide district borders',
     districtsOff: 'Show district borders',
+    cluster: (n: number) => `${n} ${n === 1 ? 'place' : 'places'}, zoom in`,
   },
   stats: {
     title: 'In numbers',
