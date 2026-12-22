@@ -5,7 +5,7 @@ import { CENTER, MAX_BOUNDS } from '../lib/geo';
 import { t } from '../i18n';
 
 /** A small map: centred on `point` (when there is one), a pin on it, a tap moves the pin. */
-export function PickMap({ onPick, point }: { onPick: (lat: number, lng: number) => void; point: { lat: number; lng: number } | null }) {
+export function PickMap({ onPick, point, zoom = 16 }: { onPick: (lat: number, lng: number) => void; point: { lat: number; lng: number } | null; zoom?: number }) {
   const el = useRef<HTMLDivElement>(null);
   const mk = useRef<maplibregl.Marker | null>(null);
   const map = useRef<maplibregl.Map | null>(null);
@@ -19,7 +19,7 @@ export function PickMap({ onPick, point }: { onPick: (lat: number, lng: number) 
       if (dead || !el.current) return;
       const m = new lib.Map({
         container: el.current, style: currentStyle(),
-        center: point ? [point.lng, point.lat] : CENTER, zoom: point ? 16 : 11, maxBounds: MAX_BOUNDS,
+        center: point ? [point.lng, point.lat] : CENTER, zoom: point ? zoom : 11, maxBounds: MAX_BOUNDS,
         attributionControl: { compact: true },
         dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0,
       });
@@ -36,6 +36,7 @@ export function PickMap({ onPick, point }: { onPick: (lat: number, lng: number) 
     if (!point || !map.current || !ml) return;
     if (!mk.current) mk.current = new ml.Marker({ color: '#D7263D' }).setLngLat([point.lng, point.lat]).addTo(map.current);
     else mk.current.setLngLat([point.lng, point.lat]);
+    if (!map.current.getBounds().contains([point.lng, point.lat])) map.current.easeTo({ center: [point.lng, point.lat] }); // keep the pin in view
   }, [point?.lat, point?.lng, ml]);
   return <div ref={el} class="pick-map" role="application" aria-label={t.tabs.map} />;
 }

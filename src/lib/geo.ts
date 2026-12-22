@@ -21,6 +21,17 @@ export function inWarsaw(lat: number, lng: number): boolean {
   return lat >= BBOX.south && lat <= BBOX.north && lng >= BBOX.west && lng <= BBOX.east;
 }
 
+/**
+ * Snaps a point to a fixed grid (about 500 m). A grid, not random noise, so saving repeatedly
+ * reveals nothing more. At most ~400 m off.
+ */
+export function coarsePoint(p: { lat: number; lng: number }): { lat: number; lng: number } {
+  return {
+    lat: Number((Math.round(p.lat / 0.005) * 0.005).toFixed(3)),
+    lng: Number((Math.round(p.lng / 0.008) * 0.008).toFixed(3)),
+  };
+}
+
 const nf1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const nf0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
 

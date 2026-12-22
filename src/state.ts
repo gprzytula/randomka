@@ -10,7 +10,7 @@ import { applyOps, diffToOps } from './lib/changes';
 import { describeOp } from './lib/describe';
 import { applyFilters, defaultFilters } from './lib/filter';
 import { parseOpeningHours } from './lib/openingHours';
-import { inWarsaw } from './lib/geo';
+import { coarsePoint, inWarsaw } from './lib/geo';
 import { t } from './i18n';
 
 export const data = signal<PlacesFile | null>(null);
@@ -98,13 +98,14 @@ export function recordPick(places: Place[]) {
 
 /**
  * Home point for the "near home" mood. PRIVACY: device-local only. It is never part of places.json,
- * drafts, issues, the JSON export, shared text or any request.
+ * drafts, issues, the JSON export, shared text or any request. Only a point snapped to a ~500 m grid
+ * is ever stored; exact points saved by older versions are replaced at the next start.
  */
 const HOME_KEY = 'randomka.home.v1';
 function loadHome(): UserLocation | null {
   try {
     const v = JSON.parse(localStorage.getItem(HOME_KEY) ?? 'null');
-    if (v && Number.isFinite(v.lat) && Number.isFinite(v.lng) && inWarsaw(v.lat, v.lng)) return { lat: v.lat, lng: v.lng };
+    if (v && Number.isFinite(v.lat) && Number.isFinite(v.lng) && inWarsaw(v.lat, v.lng)) return coarsePoint(v);
   } catch {
     /* corrupt storage */
   }
@@ -114,7 +115,7 @@ export const homeLocation = signal<UserLocation | null>(loadHome());
 effect(() => {
   try {
     const h = homeLocation.value;
-    if (h) localStorage.setItem(HOME_KEY, JSON.stringify({ lat: h.lat, lng: h.lng }));
+    if (h) localStorage.setItem(HOME_KEY, JSON.stringify(coarsePoint(h)));
     else localStorage.removeItem(HOME_KEY);
   } catch {
     /* storage unavailable */

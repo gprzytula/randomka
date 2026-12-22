@@ -56,7 +56,7 @@ Polish is the default; English is selectable in Settings. Every UI string goes i
 
 ## Privacy (PUBLIC repo)
 
-The home point (`randomka.home.v1`, set at `#/settings/home`) is device-local only: never put it in places.json, drafts, issues, the JSON export, shared text or any request.
+The home point (`randomka.home.v1`, set at `#/settings/home`) is device-local only: never put it in places.json, drafts, issues, the JSON export, shared text or any request. It is stored only snapped to a ~500 m grid (`coarsePoint`). Workflow actions are pinned to commit SHAs.
 
 Never commit personal data, tokens, Takeout exports, CSVs, `.env` or raw scrape dumps. Keep temporary files outside the repo (`.gitignore` already covers `Takeout/`, `*.csv`, `.env*`, `scripts/unresolved.json`, `.claude/`). Before committing data, grep for emails, `ghp_`, `github_pat_` and `AIza`.
 

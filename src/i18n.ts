@@ -311,7 +311,7 @@ export const pl = {
   },
   homePage: {
     title: 'Dom',
-    hint: 'Używamy go tylko do nastroju „Blisko domu” (do 3 km). Zapisane tylko na tym telefonie.',
+    hint: 'Używamy go tylko do nastroju „Blisko domu” (do 3 km). Zapisujemy tylko przybliżony punkt (do ok. 400 m od domu) i tylko na tym telefonie.',
     pick: 'Stuknij mapę, aby ustawić dom.',
     useLocation: 'Użyj mojej lokalizacji',
     save: 'Zapisz',
@@ -658,7 +658,7 @@ export const en: Dict = {
   },
   homePage: {
     title: 'Home',
-    hint: 'Only used for the "Near home" mood (within 3 km). Saved only on this phone.',
+    hint: 'Only used for the "Near home" mood (within 3 km). Only an approximate point (up to about 400 m away) is saved, and only on this phone.',
     pick: 'Tap the map to set your home.',
     useLocation: 'Use my location',
     save: 'Save',
