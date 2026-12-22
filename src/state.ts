@@ -11,6 +11,7 @@ import { describeOp } from './lib/describe';
 import { applyFilters, defaultFilters } from './lib/filter';
 import { parseOpeningHours } from './lib/openingHours';
 import { coarsePoint, inWarsaw } from './lib/geo';
+import { buildGroups } from './lib/groups';
 import { t } from './i18n';
 
 export const data = signal<PlacesFile | null>(null);
@@ -146,6 +147,8 @@ effect(() => {
 
 export const categories = computed<Category[]>(() => data.value?.categories ?? []);
 export const allPlaces = computed<Place[]>(() => data.value?.places ?? []);
+/** Effective place groups (several places that count as one in the draw). */
+export const groupIdx = computed(() => buildGroups(allPlaces.value, data.value?.groups));
 /** The location only matters to the result with a distance limit or the distance sort (no refresh on every GPS tick otherwise). */
 const filtered = (f: Filters) => applyFilters(allPlaces.value, f, f.maxKm !== null || f.sort === 'distance' ? userLocation.value : null, categories.value);
 export const filteredPlaces = computed(() => filtered(filters.value));
@@ -182,6 +185,11 @@ export function showToast(msg: string, kind: 'ok' | 'err' = 'ok', ms = 3200) {
 let closing = false;
 export function navigate(hash: string) {
   if (location.hash !== hash) history.pushState({ inApp: true }, '', hash);
+  route.value = hash;
+}
+/** Swap the current route without a new history entry (the place sheet switching to a sibling location). */
+export function replaceRoute(hash: string) {
+  history.replaceState(history.state, '', hash);
   route.value = hash;
 }
 window.addEventListener('hashchange', () => (route.value = location.hash || '#/random'));

@@ -1,11 +1,12 @@
 import { computed, effect, signal } from '@preact/signals';
 import type { Place } from './types';
-import { allPlaces, categories, drawablePlaces, filters, homeLocation, leaveOverlay, navigate, recordPick, route, showToast, userLocation, weatherDefault, hasSeasons } from './state';
+import { allPlaces, categories, groupIdx, drawablePlaces, filters, homeLocation, leaveOverlay, navigate, recordPick, route, showToast, userLocation, weatherDefault, hasSeasons } from './state';
 import { defaultFilters, distanceTo } from './lib/filter';
-import { pickCombo, weightedPick, kindOf } from './lib/random';
+import { pickCombo, weightedPick, weightOf, kindOf } from './lib/random';
 import { contextReasons, contextualPool, fetchWeather, seasonOf, weatherKind, type PickContext, type WeatherInfo } from './lib/weather';
 import { CENTER, haversineKm } from './lib/geo';
-import { lastVisitDate, restingUntil } from './lib/revisit';
+import { lastVisitDate } from './lib/revisit';
+import { expandIds, groupKey, groupRestingUntil, groupVisits, membersOf } from './lib/groups';
 import { t } from './i18n';
 
 export type DrawKind = 'food' | 'activity' | 'date';
@@ -59,6 +60,7 @@ const ctx = computed<PickContext>(() => {
     categories: categories.value,
     weather: weatherOn.value ? weatherKind(weather.value, now.getHours()) : null,
     season: seasonOn.value && hasSeasons.value ? seasonOf(now.getMonth()) : null,
+    visitsOf: (p) => groupVisits(groupIdx.value, p),
   };
 });
 
@@ -73,12 +75,13 @@ export const drawMood = signal<DrawMood | null>(null);
 /** Set when "near home" was tapped without a home: saving the home point then turns the mood on. */
 export const homeIntent = signal(false);
 
-/** On a break after a visit (`revisitMonths`); call it inside a computed that reads `nowTick`. */
-const resting = (p: Place) => !!restingUntil(p);
+/** On a break after a visit (`revisitMonths`, a visit to any location counts for the group); call it inside a computed that reads `nowTick`. */
+const resting = (p: Place) => !!groupRestingUntil(groupIdx.value, p);
 function moodOk(p: Place, mood: DrawMood, home: { lat: number; lng: number } | null): boolean {
-  if (mood === 'new') return p.visits.length === 0;
+  const visits = groupVisits(groupIdx.value, p);
+  if (mood === 'new') return visits.length === 0;
   if (mood === 'home') return !!home && haversineKm(home, p) <= HOME_KM;
-  const d = lastVisitDate(p);
+  const d = lastVisitDate({ visits });
   return !!d && !resting(p) && (Date.now() - d.getTime()) / 86400000 > LONG_AGO_DAYS;
 }
 /** "Long ago" and "new" only show when they would change something; "near home" always does. */
@@ -134,15 +137,31 @@ const withinKm = (p: Place) => {
   const d = distanceTo(p, userLocation.value);
   return d === null || d <= km; // no fix yet: the CTA is disabled while locating
 };
-const notHidden = (p: Place) => !hiddenToday.value.includes(p.id);
+/** Hiding a place hides its whole group (the stored list keeps the shown ids only). */
+const hiddenSet = computed(() => expandIds(groupIdx.value, hiddenToday.value));
+const notHidden = (p: Place) => !hiddenSet.value.has(p.id);
 const inMood = (p: Place) => { const m = activeMood.value; return !m || moodOk(p, m, homeLocation.value); };
 
-export const drawPool = computed<Place[]>(() => {
+/** Everything that passes the filters, one entry per place (the date combo needs the exact locations). */
+export const candidates = computed<Place[]>(() => {
   const kind = drawKind.value;
   const cats = categories.value;
   nowTick.value; // a break can end while the app is open
   const base = drawablePlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && notHidden(p) && !resting(p) && inMood(p));
   return contextualPool(base, ctx.value);
+});
+/** The pool: `candidates` with each group collapsed to its best-weighted location (the nearest with a fix), so a group has the odds of one place. */
+export const drawPool = computed<Place[]>(() => {
+  const gi = groupIdx.value;
+  if (!gi.members.size) return candidates.value;
+  const best = new Map<string, { p: Place; w: number }>();
+  for (const p of candidates.value) {
+    const k = groupKey(gi, p);
+    const w = weightOf(p, userLocation.value, ctx.value);
+    const cur = best.get(k);
+    if (!cur || w > cur.w) best.set(k, { p, w });
+  }
+  return [...best.values()].map((x) => x.p);
 });
 /** Weather/season reasons to show: only the ones that really change the odds in this pool. */
 export const drawReasons = computed(() =>
@@ -191,21 +210,26 @@ function pick(): { places: Place[]; note?: string } | 'empty' | 'nopair' {
   const c = ctx.value;
   if (drawKind.value === 'date') {
     const cats = categories.value;
-    let pair = pickCombo(pool, livePlaces.value, cats, loc, 1.5, seen, c);
+    const gi = groupIdx.value;
+    const keyOf = (p: Place) => groupKey(gi, p);
+    const cand = candidates.value;
+    const ex = expandIds(gi, seen);
+    let pair = pickCombo(cand, livePlaces.value, cats, loc, 1.5, ex, c, keyOf);
     let note: string | undefined;
     if (!pair && seen.size) {
       seen.clear();
       note = t.random.exhausted;
-      pair = pickCombo(pool, livePlaces.value, cats, loc, 1.5, [], c);
+      pair = pickCombo(cand, livePlaces.value, cats, loc, 1.5, [], c, keyOf);
     }
     return pair ? { places: pair, note } : 'nopair';
   }
   let note: string | undefined;
-  let p = weightedPick(pool, loc, seen, c);
+  const ex = expandIds(groupIdx.value, seen);
+  let p = weightedPick(pool, loc, ex, c);
   if (!p && seen.size) {
     seen.clear();
     note = t.random.exhausted;
-    p = weightedPick(pool, loc, seen, c);
+    p = weightedPick(pool, loc, [], c);
   }
   return p ? { places: [p], note } : 'empty';
 }
@@ -235,6 +259,13 @@ export function startDraw(): 'ok' | 'empty' | 'nopair' {
   if (reduced) land();
   else rollTimer = window.setTimeout(land, ROLL_MS);
   return 'ok';
+}
+/** Switch a shown place to another location of its group (no new draw). */
+export function chooseLocation(index: number, place: Place) {
+  const r = reveal.peek();
+  const cur = r?.places[index];
+  if (!r || r.phase !== 'shown' || !cur || cur.id === place.id || !membersOf(groupIdx.peek(), cur).some((m) => m.id === place.id)) return;
+  reveal.value = { ...r, places: r.places.map((p, i) => (i === index ? place : p)) };
 }
 export function skipRoll() {
   if (reveal.peek()?.phase === 'rolling') land();
@@ -277,7 +308,7 @@ effect(() => {
 });
 
 /** One weighted pick from the current pool (used by the duel). */
-export const pickOne = (exclude: Iterable<string>) => weightedPick(drawPool.value, userLocation.value, exclude, ctx.value);
+export const pickOne = (exclude: Iterable<string>) => weightedPick(drawPool.value, userLocation.value, expandIds(groupIdx.value, exclude), ctx.value);
 
 /** Reset everything that narrows the pool (used by the empty-pool button). */
 export function clearDrawNarrowing() {

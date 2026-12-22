@@ -1,5 +1,6 @@
 import type { Place } from '../types';
-import { categories, filters, navigate, userLocation } from '../state';
+import { categories, filters, groupIdx, navigate, userLocation } from '../state';
+import { groupOf, membersOf } from '../lib/groups';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
 import { priceLabel } from '../lib/price';
@@ -24,6 +25,7 @@ export function OpenMark({ place }: { place: Place }) {
 export function PlaceCard({ place, onClick }: { place: Place; onClick?: () => void }) {
   const cat = categories.value.find((c) => c.id === place.category);
   const km = distanceTo(place, userLocation.value);
+  const g = groupOf(groupIdx.value, place);
   return (
     <button class="card place-card" style={{ '--c': cat?.color ?? '#888' }} onClick={(e) => (onClick ? onClick() : morphOpen((e.currentTarget as HTMLElement).querySelector('.pin-emoji'), () => navigate('#/place/' + encodeURIComponent(place.id))))}>
       <span class="pin-emoji">{cat?.emoji ?? '📍'}</span>
@@ -31,6 +33,7 @@ export function PlaceCard({ place, onClick }: { place: Place; onClick?: () => vo
         <span class="card-title">{place.name}</span>
         <span class="card-meta">
           {cat?.name}{place.district ? ` · ${place.district}` : ''}{km !== null ? ` · ${formatKm(km)}` : ''}{place.price ? ` · ${priceLabel(place.price)}` : ''}
+          {g && <span class="cat-chip count-chip">{t.groups.count(g.type, membersOf(groupIdx.value, place).length)}</span>}
         </span>
         {place.description && <span class="card-desc">{place.description}</span>}
         <span class="card-meta">

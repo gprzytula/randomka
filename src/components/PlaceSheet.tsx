@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PersonRating, Place, Season, Setting } from '../types';
-import { allTags, categories, commit, hasHours, settings, updatePlace, userLocation } from '../state';
+import { allTags, categories, commit, groupIdx, hasHours, replaceRoute, settings, updatePlace, userLocation } from '../state';
+import { groupOf, groupRestingUntil, membersOf, shortAddress } from '../lib/groups';
 import { isOpenNow, parseOpeningHours, todayHours } from '../lib/openingHours';
 import { tagFromInput, tagMatches } from '../lib/tags';
 import { averageRating, raterName, ratingEntries, withRating } from '../lib/ratings';
 import { settingOf } from '../lib/weather';
-import { REVISIT_MONTHS, restingUntil } from '../lib/revisit';
+import { REVISIT_MONTHS } from '../lib/revisit';
 import { googleDriveLink, googlePlaceLink, googleWalkLink, jakdojadeLink } from '../lib/links';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
@@ -135,7 +136,10 @@ function ViewBody({ place, onEdit }: { place: Place; onEdit: () => void }) {
   const avg = averageRating(place);
   const day = today();
   const visitedToday = place.visits.includes(day);
-  const back = restingUntil(place);
+  const gi = groupIdx.value;
+  const group = groupOf(gi, place);
+  const others = group ? membersOf(gi, place).filter((m) => m.id !== place.id) : [];
+  const back = groupRestingUntil(gi, place);
   const [panel, setPanel] = useState(false);
   const [thanks, setThanks] = useState(false);
   const [askStar, setAskStar] = useState<number | null>(null);
@@ -203,6 +207,21 @@ function ViewBody({ place, onEdit }: { place: Place; onEdit: () => void }) {
         <a class="btn ghost" href={jakdojadeLink(place)} target="_blank" rel="noopener"><Icon name="transit" size={18} />{t.place.transit}</a>
         <a class="btn ghost" href={googlePlaceLink(place)} target="_blank" rel="noopener"><Icon name="external" size={18} />{t.place.openMaps}</a>
       </div>
+      {group && others.length > 0 && (
+        <div class="group-sec">
+          <div class="field-label">{t.groups.others(group.type, group.name)}</div>
+          {others.map((m) => {
+            const mk = distanceTo(m, userLocation.value);
+            return (
+              <button key={m.id} class="loc-opt" onClick={() => replaceRoute('#/place/' + encodeURIComponent(m.id))}>
+                <span class="loc-name">{m.name}</span>
+                <span class="loc-meta">{[shortAddress(m.address), m.district, mk !== null ? formatKm(mk) : ''].filter(Boolean).join(' · ')}</span>
+              </button>
+            );
+          })}
+          <div class="muted">{t.groups.hint}</div>
+        </div>
+      )}
       {visitedToday && <button class="link-btn undo-link" onClick={undo}>{t.place.visitUndo}</button>}
 
       {panel && visitedToday && (

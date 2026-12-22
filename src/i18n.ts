@@ -178,6 +178,12 @@ export const pl = {
     moods: { longAgo: 'Dawno nie byliśmy', new: 'Coś nowego', home: 'Blisko domu' },
     together: 'We dwoje',
   },
+  groups: {
+    count: (type: 'chain' | 'activity', n: number) => type === 'chain' ? `${n} ${plural(n, 'lokalizacja', 'lokalizacje', 'lokalizacji')}` : `${n} ${plural(n, 'miejsce', 'miejsca', 'miejsc')}`,
+    pick: (type: 'chain' | 'activity'): string => type === 'chain' ? 'Wybierz lokalizację' : 'Wybierz miejsce',
+    others: (type: 'chain' | 'activity', name: string): string => type === 'chain' ? 'Inne lokalizacje' : `Inne miejsca: ${name}`,
+    hint: 'W losowaniu liczą się jako jedno miejsce',
+  },
   place: {
     drive: 'Prowadź',
     walk: 'Pieszo',
@@ -535,6 +541,12 @@ export const en: Dict = {
     qMood: 'Mood',
     moods: { longAgo: 'Been a while', new: 'Something new', home: 'Near home' },
     together: 'Together',
+  },
+  groups: {
+    count: (type: 'chain' | 'activity', n: number) => type === 'chain' ? `${n} ${n === 1 ? 'location' : 'locations'}` : `${n} ${n === 1 ? 'place' : 'places'}`,
+    pick: (type: 'chain' | 'activity'): string => type === 'chain' ? 'Choose a location' : 'Choose a place',
+    others: (type: 'chain' | 'activity', name: string): string => type === 'chain' ? 'Other locations' : `Other places: ${name}`,
+    hint: 'In the draw they count as one place',
   },
   place: {
     drive: 'Take me there',

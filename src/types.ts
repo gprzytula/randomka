@@ -4,6 +4,16 @@ export interface PlacesFile {
   places: Place[];
   /** Shared random-pick presets. Optional: older files lack it. */
   modes?: Mode[];
+  /** Hand-maintained in places.json (never sent in issues): places that count as one in the draw. */
+  groups?: PlaceGroup[];
+}
+
+/** chain = one business with several locations; activity = one activity at different venues. */
+export interface PlaceGroup {
+  id: string;
+  name: string;
+  type: 'chain' | 'activity';
+  emoji?: string;
 }
 
 export interface Category {
@@ -43,6 +53,8 @@ export interface Place {
   notes?: string;
   /** Hand-maintained in places.json (not editable in the app, never sent in issues): hotlinked Wikimedia thumbnail. */
   photo?: { url: string; page: string; credit: string };
+  /** Id of its `PlaceGroup`; hand-maintained like `photo`. Only effective while 2+ places share it. */
+  group?: string;
   /** Per-place override of the category's indoor/outdoor setting. */
   setting?: Setting;
   /** Seasons the place is best in. Missing/empty = year-round. */

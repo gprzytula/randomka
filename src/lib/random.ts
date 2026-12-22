@@ -11,7 +11,8 @@ export function weightOf(p: Place, loc: UserLocation | null, ctx?: PickContext):
   const avg = averageRating(p);
   const ratingW = avg ? 0.6 + 0.2 * avg.avg : 1;
   const distanceW = loc ? 1 / (1 + haversineKm(loc, p) / 3) : 1;
-  const recencyW = p.visits[0] && daysSince(p.visits[0]) < 14 ? 0.2 : 1;
+  const last = (ctx?.visitsOf?.(p) ?? p.visits)[0];
+  const recencyW = last && daysSince(last) < 14 ? 0.2 : 1;
   return ratingW * distanceW * recencyW * (ctx ? contextMultiplier(p, ctx) : 1);
 }
 
@@ -53,6 +54,7 @@ export function pickCombo(
   maxKm = 1.5,
   excludeIds: Iterable<string> = [],
   ctx?: PickContext,
+  keyOf: (p: Place) => string = (p) => p.id,
 ): [Place, Place] | null {
   const ex = new Set(excludeIds);
   const live = (xs: Place[]) => xs.filter((p) => !ex.has(p.id));
@@ -63,10 +65,17 @@ export function pickCombo(
   if (!live(pool).length) return null;
   const food = side('food');
   const acts = side('activity');
-  const pairs: { pair: [Place, Place]; w: number }[] = [];
+  // one pair per (food key, activity key): a group is not over-represented, its best pair stands for it
+  const best = new Map<string, { pair: [Place, Place]; w: number }>();
   for (const f of food)
-    for (const a of acts)
-      if (f.id !== a.id && haversineKm(f, a) <= maxKm) pairs.push({ pair: [f, a], w: weightOf(f, loc, ctx) * weightOf(a, loc, ctx) });
+    for (const a of acts) {
+      const kf = keyOf(f), ka = keyOf(a);
+      if (kf === ka || haversineKm(f, a) > maxKm) continue;
+      const w = weightOf(f, loc, ctx) * weightOf(a, loc, ctx);
+      const k = kf + '\n' + ka;
+      if (!best.has(k) || w > best.get(k)!.w) best.set(k, { pair: [f, a], w });
+    }
+  const pairs = [...best.values()];
   if (!pairs.length) return null;
   const usable = pairs.filter((x) => x.w > 0);
   const opts = usable.length ? usable : pairs;

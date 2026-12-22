@@ -103,25 +103,25 @@
       "kind": "activity"
     }
   ],
-  "places": [
+  "groups": [
     {
-      "id": "oliana-m66i",
-      "name": "Oliana",
-      "category": "cafes",
-      "tags": [
-        "dessert",
-        "outside-warsaw"
-      ],
-      "lat": 52.075199,
-      "lng": 20.699204,
-      "address": "Mazowiecka 93, 05-825 Książenice",
-      "district": "Książenice",
-      "googleUrl": "https://maps.google.com/?cid=14015338772533842832",
-      "description": "Cukiernia z tortami na zamówienie, w tym urodzinowymi, oraz babeczkami i ciastkami.",
-      "hours": "Mo-Fr 09:00-19:00; Sa-Su 10:00-19:30",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
+      "id": "uki-uki",
+      "name": "UKI UKI",
+      "type": "chain"
     },
+    {
+      "id": "madame",
+      "name": "MADAMe Thai",
+      "type": "chain"
+    },
+    {
+      "id": "ice-skating",
+      "name": "Łyżwy",
+      "type": "activity",
+      "emoji": "⛸️"
+    }
+  ],
+  "places": [
     {
       "id": "roger-that-foods-3zds",
       "name": "Roger That Foods",
@@ -347,6 +347,7 @@
       "price": 2,
       "description": "Mały tajski lokal w pawilonach, gdzie dania smakują jak w Tajlandii.",
       "hours": "Mo-Th 12:00-22:00; Fr-Su 12:00-23:00",
+      "group": "madame",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -365,6 +366,7 @@
       "price": 2,
       "description": "Większa i jaśniejsza filia z autentyczną kuchnią tajską.",
       "hours": "Mo-Fr 11:30-21:00; Sa-Su 12:00-21:00",
+      "group": "madame",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -513,21 +515,6 @@
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
     {
-      "id": "mileo-express-5wi5",
-      "name": "Mileo Express",
-      "category": "asian",
-      "tags": [],
-      "lat": 52.23945,
-      "lng": 20.987007,
-      "address": "Al. Solidarności 153, 00-877 Warszawa",
-      "district": "Wola",
-      "googleUrl": "https://maps.google.com/?cid=22293747058520320",
-      "description": "Azjatycki sklep spożywczy, dobry na zakupy do gotowania w domu.",
-      "hours": "Mo-Sa 09:00-21:00; Su 10:00-22:00",
-      "visits": [],
-      "addedAt": "2026-12-20T15:44:09.532Z"
-    },
-    {
       "id": "paradox-cafe-jg8e",
       "name": "Paradox Cafe",
       "category": "cafes",
@@ -577,6 +564,7 @@
       "googleUrl": "https://maps.google.com/?cid=8076270629987996088",
       "price": 2,
       "description": "Japońska fabryka makaronu: świeże udon robione na miejscu, a do stolika często stoi kolejka.",
+      "group": "uki-uki",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -1160,6 +1148,7 @@
       "googleUrl": "https://maps.google.com/?cid=16435743463671907106",
       "price": 2,
       "description": "Japoński ramen i wegańskie udon w dużych porcjach, w stylowym barze z makaronami.",
+      "group": "uki-uki",
       "visits": [],
       "addedAt": "2026-12-20T15:44:09.532Z"
     },
@@ -2839,6 +2828,7 @@
       "seasons": [
         "winter"
       ],
+      "group": "ice-skating",
       "visits": [],
       "addedAt": "2026-12-22T18:40:08.393Z"
     },
@@ -2861,6 +2851,7 @@
       "seasons": [
         "winter"
       ],
+      "group": "ice-skating",
       "visits": [],
       "addedAt": "2026-12-22T18:40:08.393Z"
     },

@@ -26,7 +26,7 @@ src/
   duel.ts         "We dwoje": five cards, two people swipe, the match (overlay on `#/random/duel`)
   i18n.ts         all UI strings (pl + en)
   data/           load.ts, github.ts (contents API write-back), settings.ts
-  lib/            filter, random, geo, links, nominatim, share, price, maplibre, cluster (map clustering), invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts)
+  lib/            filter, random, geo, links, nominatim, share, price, maplibre, cluster (map clustering), invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts), groups (places that count as one in the draw)
   components/     RandomView (home), DrawReveal, Duel, Memories, HomeSetup, MapView, ListView, AddPlace, PlaceSheet, PlacePhoto, Settings, Icon, Mascot, ...
 public/data/places.json   the data
 scripts/          apply-change.mjs (issue Action), sync-maps-list.mjs, fetch-hours.mjs (opening hours from OSM)
@@ -47,6 +47,7 @@ Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/
 - `district` = Warsaw dzielnica.
 - `hours` = OSM syntax (`Mo-Fr 12:00-22:00; Sa,Su off`). A day left out means closed, so only add a complete week, and never copy hours in a holiday week.
 - `revisitMonths` = optional 1|3|6|12|24: after a visit the place is not drawn again for that many months (museums). Omit the key for no break; never write `null`.
+- `groups` (top level) = `[{id, name, type: 'chain'|'activity', emoji?}]` and `place.group` = a group id: places that count as ONE in the random draw (chain: one business with several locations; activity: one activity at different venues). A group only takes effect with 2+ places referencing it. Hand-maintained like `photo`: the app never diffs it and issues cannot set it, but `apply-change`/`sync` must keep it.
 - `photo` = `{url, page, credit}`: a hotlinked `upload.wikimedia.org` thumbnail, its Commons page, author + licence. Hand-maintained: issues cannot set it.
 - Tag ids are English; their Polish labels are in `src/i18n.ts` (`TAGS_PL`). Add a label for every new tag.
 - Check for duplicates by name and `googleUrl` before adding.

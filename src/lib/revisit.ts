@@ -4,7 +4,7 @@ import type { Place } from '../types';
 export const REVISIT_MONTHS = [1, 3, 6, 12, 24] as const;
 
 /** Latest visit as a local date (max, not visits[0]); null when there is none or it is malformed. */
-export function lastVisitDate(p: Place): Date | null {
+export function lastVisitDate(p: Pick<Place, 'visits'>): Date | null {
   const last = p.visits.reduce((m, v) => (v > m ? v : m), '');
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(last);
   if (!m) return null;

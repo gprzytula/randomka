@@ -55,6 +55,8 @@ export function settingOf(p: Place, categories: Category[]): Setting {
 }
 
 export interface PickContext {
+  /** Visits to judge recency by (a group's merged visits); default `p.visits`. */
+  visitsOf?: (p: Place) => string[];
   categories: Category[];
   weather?: WeatherKind | null;
   season?: Season | null;

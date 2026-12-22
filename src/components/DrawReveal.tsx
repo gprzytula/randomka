@@ -1,10 +1,11 @@
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Place } from '../types';
-import { categories, navigate, route, showToast, userLocation } from '../state';
-import { closeReveal, drawPool, notToday, reveal, skipRoll, startDraw, type Reveal } from '../draw';
+import { categories, groupIdx, navigate, route, showToast, userLocation } from '../state';
+import { chooseLocation, closeReveal, drawPool, notToday, reveal, skipRoll, startDraw, type Reveal } from '../draw';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
+import { groupOf, membersOf, shortAddress } from '../lib/groups';
 import { invite } from '../lib/invite';
 import { googleComboLink, googleDriveLink } from '../lib/links';
 import { priceLabel } from '../lib/price';
@@ -41,16 +42,42 @@ export function Confetti({ colors }: { colors: string[] }) {
   );
 }
 
-export function RevealCard({ place, compact, headingRef, noDetails }: { place: Place; compact: boolean; headingRef?: preact.Ref<HTMLHeadingElement>; noDetails?: boolean }) {
+/** The locations of a place's group as a radio list; picking one swaps the shown place. */
+function LocationPicker({ place, pick }: { place: Place; pick: (p: Place) => void }) {
+  const gi = groupIdx.value;
+  const g = groupOf(gi, place);
+  const loc = userLocation.value;
+  const items = useMemo(() => {
+    const ms = membersOf(gi, place).map((m) => ({ m, km: distanceTo(m, loc) }));
+    return loc ? ms.sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9)) : ms;
+  }, [gi, place.group, loc]);
+  if (!g) return null;
+  return (
+    <div class="loc-picker" role="radiogroup" aria-label={t.groups.pick(g.type)}>
+      {items.map(({ m, km }) => (
+        <button key={m.id} type="button" role="radio" aria-checked={m.id === place.id} class={'loc-opt' + (m.id === place.id ? ' on' : '')} onClick={() => pick(m)}>
+          <span class="loc-name">{m.name}</span>
+          <span class="loc-meta">{[shortAddress(m.address), m.district, km !== null ? formatKm(km) : ''].filter(Boolean).join(' · ')}</span>
+          <OpenMark place={m} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function RevealCard({ place, compact, headingRef, noDetails, pick }: { place: Place; compact: boolean; headingRef?: preact.Ref<HTMLHeadingElement>; noDetails?: boolean; pick?: (p: Place) => void }) {
+  const gi = groupIdx.value;
+  const g = groupOf(gi, place);
   const cat = categories.value.find((c) => c.id === place.category);
   const km = distanceTo(place, userLocation.value);
   const meta = [cat?.name, place.district, km !== null ? formatKm(km) : '', place.price ? priceLabel(place.price) : ''].filter(Boolean).join(' · ');
   return (
     <article class={'reveal-card' + (compact ? ' compact' : '')} style={{ '--c': cat?.color ?? '#888' }}>
-      <span class="pin-emoji xl">{cat?.emoji ?? '📍'}</span>
-      <h2 ref={headingRef} tabIndex={-1}>{place.name}</h2>
+      <span class="pin-emoji xl">{g?.emoji ?? cat?.emoji ?? '📍'}</span>
+      <h2 ref={headingRef} tabIndex={-1}>{g ? g.name : place.name}</h2>
+      {g && !pick && <div class="group-sub"><span>{place.name === g.name ? shortAddress(place.address) : place.name}</span><span class="cat-chip count-chip">{t.groups.count(g.type, membersOf(gi, place).length)}</span></div>}
       <div class="card-meta">{meta}</div>
-      <OpenMark place={place} />
+      {g && pick && !compact ? <LocationPicker place={place} pick={pick} /> : <OpenMark place={place} />}
       {place.description && <p class="reveal-desc">{place.description}</p>}
       {!compact && !noDetails && <PlacePhoto place={place} />}
       <Stars n={roundedRating(place)} />
@@ -90,7 +117,8 @@ function Inner({ r }: { r: Reveal }) {
   // flickering name slot while rolling
   useEffect(() => {
     if (!rolling) return;
-    const names = drawPool.peek().map((p) => p.name);
+    const gi = groupIdx.peek();
+    const names = drawPool.peek().map((p) => groupOf(gi, p)?.name ?? p.name);
     if (!names.length) return;
     const tick = () => setFlick(names[Math.floor(Math.random() * names.length)]);
     tick();
@@ -131,9 +159,9 @@ function Inner({ r }: { r: Reveal }) {
               {r.note && <div class="hint">{r.note}</div>}
               <div class={'reveal-cards' + (r.places.length > 1 ? ' two' : '')}>
                 {r.places.map((p, i) => (
-                  <Fragment key={p.id}>
+                  <Fragment key={i}>
                     {i > 0 && <div class="plus" aria-hidden="true">{t.random.plus}</div>}
-                    <RevealCard place={p} compact={r.places.length > 1} headingRef={i === 0 ? heading : undefined} />
+                    <RevealCard place={p} compact={r.places.length > 1} headingRef={i === 0 ? heading : undefined} pick={r.places.length === 1 ? (m) => chooseLocation(i, m) : undefined} />
                   </Fragment>
                 ))}
               </div>

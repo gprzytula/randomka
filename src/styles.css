@@ -337,6 +337,14 @@ button.place-card:not(:disabled):active { transform: scale(.985); }
 .reveal-card.compact .pin-emoji { grid-row: 1 / span 5; width: 52px; height: 52px; font-size: 26px; }
 .reveal-card.compact h2 { font-size: 19px; }
 .reveal-card.compact .reveal-desc { -webkit-line-clamp: 2; font-size: 13px; }
+.group-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s1) var(--s2); font-size: 14px; color: var(--muted); }
+.reveal-card.compact .group-sub { justify-content: flex-start; }
+.count-chip { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.loc-picker, .group-sec { width: 100%; display: flex; flex-direction: column; gap: var(--s1); text-align: left; }
+.loc-opt { width: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--s2) var(--s3); border: 2px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); text-align: left; font: inherit; }
+.loc-opt.on { border-color: var(--c); background: var(--tint); }
+.loc-name { font-weight: 800; font-size: 15px; overflow-wrap: anywhere; }
+.loc-meta { font-size: 13px; color: var(--muted); }
 .reveal-actions { flex: none; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s4) calc(var(--sab) + var(--s4)); }
 .btn.big { min-height: 60px; font-size: 20px; font-weight: 800; border-radius: var(--r-full); width: 100%; }
 .reveal-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }

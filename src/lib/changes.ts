@@ -12,7 +12,7 @@ export type Op =
 
 const NOT_UPDATABLE = new Set(['id', 'addedAt', 'ratings']);
 /** Never diffed into update-place: visits and ratings have their own per-item ops, `rating` is gone. */
-const NOT_DIFFED = new Set([...NOT_UPDATABLE, 'visits', 'rating', 'photo']);
+const NOT_DIFFED = new Set([...NOT_UPDATABLE, 'visits', 'rating', 'photo', 'group']);
 const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const newestFirst = (xs: Iterable<string>) => [...new Set(xs)].sort().reverse();
 
@@ -51,6 +51,7 @@ export function diffToOps(before: PlacesFile, after: PlacesFile): Op[] {
       const { ratings, visits, ...rest } = p as Place & { rating?: unknown };
       delete (rest as { rating?: unknown }).rating;
       delete (rest as { photo?: unknown }).photo; // hand-maintained, the server rejects it
+      delete (rest as { group?: unknown }).group;
       ops.push({ op: 'add-place', place: { ...rest, visits: [] } as Place });
       for (const d of newestFirst(visits ?? [])) ops.push({ op: 'visit', id: p.id, date: d });
       for (const [who, r] of Object.entries(ratings ?? {})) ops.push({ op: 'rate', id: p.id, who, rating: r });
