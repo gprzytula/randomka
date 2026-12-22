@@ -13,7 +13,7 @@ import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
-// Keep in sync with src/lib/geo.ts and scripts/import-takeout.mjs.
+// Keep in sync with src/lib/geo.ts and scripts/sync-maps-list.mjs.
 export const BBOX = { south: 51.98, west: 20.40, north: 52.55, east: 21.36 };
 
 export const TITLE_PREFIX = '[randomka] ';

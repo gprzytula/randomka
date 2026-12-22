@@ -1,94 +1,139 @@
-# randomka
+<p align="center">
+  <img src="docs/banner.svg" alt="randomka: two smiling dice in front of the Warsaw skyline. Gdzie dziś?" width="800">
+</p>
 
-🎲 Gdzie dziś? Our Warsaw spots, picked at random 💕
+<p align="center">
+  <b>Can't decide where to go tonight? Let a blushing little die pick for you.</b><br>
+  Our favourite Warsaw spots in a small, soft app for your phone. No account, no ads.
+</p>
 
-The name is wordplay: **random** + **-ka**, which sounds like *randka* (Polish for a date).
+<p align="center">
+  <a href="https://gprzytula.github.io/randomka/"><b>🎲 Open the app</b></a>
+  &nbsp;·&nbsp;
+  <a href="#-install-it-on-your-phone">📱 Install it</a>
+  &nbsp;·&nbsp;
+  <a href="#-add-a-place">💌 Add a place</a>
+</p>
 
-Repo: https://github.com/gprzytula/randomka · Live app: https://gprzytula.github.io/randomka/
+<p align="center">
+  <img src="docs/mascot/idle.svg" alt="" width="64" height="64">
+  <img src="docs/mascot/rolling.svg" alt="" width="64" height="64">
+  <img src="docs/mascot/happy.svg" alt="" width="64" height="64">
+  <img src="docs/mascot/confused.svg" alt="" width="64" height="64">
+  <img src="docs/mascot/sleepy.svg" alt="" width="64" height="64">
+</p>
 
-A shared, public list of places in Warsaw: restaurants, date spots, and summer or winter activities. It is a mobile-first PWA with no backend. The data lives in `public/data/places.json` in this repo, and the app proposes changes to it through GitHub issues. Hosting is GitHub Pages, so it costs nothing to run.
+<p align="center"><sub><b>random</b> + <b>-ka</b> = <i>randomka</i>, which sounds a lot like <i>randka</i>, Polish for a date 💕</sub></p>
 
-## Features
+---
 
-- The app is in Polish, with English available in Settings
-- Categories with emoji and colour, plus free-form tags (`date`, `summer`, `rainy-day`, …)
-- "Surprise me" random pick, weighted by status, rating, distance and recency. Optional "date combo" (food + activity within 1.5 km)
-- "We dwoje": five places, each person swipes on one phone, the app shows what you both like. "Zaproś" shares the plan as text. Moods in the draw (long ago, something new, near home; the home point stays on the phone). "Wspomnienia": a stamp per visit, district badges, "a year ago"
-- Map of places (MapLibre + OpenFreeMap, no API key), with a "near me" button
-- List view with filters (category, tag, status, district) and sorting
-- One-tap navigation: Drive, Walk, public transport (Jakdojade), or open in Google Maps
-- Per-place status (want / visited / favorite / nope), 1–5 star rating, notes, visit dates
-- Add places manually or by sharing a link from the Google Maps app (Android share target)
-- Import from Google Takeout with a one-time Node script
+## 👀 A peek inside
 
-## One-time setup
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" alt="Home screen with the die mascot, a few questions and the big draw button" width="240"></td>
+    <td align="center"><img src="docs/screenshots/draw.png" alt="A drawn place on a full-screen card" width="240"></td>
+    <td align="center"><img src="docs/screenshots/duel.png" alt="Swiping a place card in the two-person mode" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Gdzie dziś?</b><br>food, activity or a whole date</td>
+    <td align="center"><b>Ta-da!</b><br>the die rolls and picks a place</td>
+    <td align="center"><b>We dwoje</b><br>you both swipe, it finds the match</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/map.png" alt="Map of Warsaw with emoji pins and pastel clusters" width="240"></td>
+    <td align="center"><img src="docs/screenshots/memories.png" alt="Memories screen with a stamp for every visit" width="240"></td>
+    <td align="center"><img src="docs/screenshots/dark.png" alt="The app in dark mode" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Map</b><br>every place is an emoji pin</td>
+    <td align="center"><b>Memories</b><br>a stamp for every visit</td>
+    <td align="center"><b>Night mode</b><br>for late cravings</td>
+  </tr>
+</table>
 
-1. Create a **public** GitHub repository (https://github.com/gprzytula/randomka) and push this project to its `main` branch.
-2. In the repo go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push to `main` (or run the "Deploy to GitHub Pages" workflow manually). The site will be at `https://gprzytula.github.io/randomka/`.
+<p align="center"><sub>The app speaks Polish, or English if you switch it in the settings. The visits in the Memories picture are made up.</sub></p>
 
-## Installing on Android
+## 🎲 What the die can do
 
-1. Open the Pages URL in Chrome.
-2. Tap the menu (⋮) → **Add to Home screen** (or **Install app**).
+### <img src="docs/mascot/rolling.svg" alt="" width="32" height="32"> Pick for you
 
-The app then opens full-screen from the home screen.
+| | |
+|---|---|
+| 🍜 **Food, activity or date** | A date is a place to eat plus something to do within 1.5 km. |
+| 💸 **Three small questions** | What, how much and how far. Or skip them all and just roll. |
+| ✨ **Moods** | "It's been a while", "something new" or "close to home". |
+| ☔ **Weather and season** | When it rains, it picks places indoors. |
+| 🙈 **Not today** | Hides a place until tomorrow and rolls again. |
+| 📳 **Shake to roll** | Shake the phone like a real die (turn it on in the settings). |
 
-## Editing the list
+### <img src="docs/mascot/happy.svg" alt="" width="32" height="32"> Get you two out of the house
 
-No token or setup is needed. Visits, ratings, edits and new places are saved on your phone right away. When you are ready:
+| | |
+|---|---|
+| 💞 **We dwoje** | Five places, one phone, two people. Swipe in turns and see what you both like. |
+| 💌 **Invitation** | Send the plan as a cute picture card with a Google Maps link. |
+| 🧭 **Take me there** | Drive, walk or take public transport, with one tap. |
+| 😍 **We've been there!** | Mark the visit and leave a quick reaction. |
+| 📮 **Memories** | A stamp per visit, badges for Warsaw's districts, and "a year ago we were at…". |
 
-1. Tap "N zmian do wysłania" and then "Wyślij na GitHub".
-2. On the GitHub page that opens, press **Submit new issue** (you need a GitHub account).
+### <img src="docs/mascot/idle.svg" alt="" width="32" height="32"> Keep your places tidy
 
-A GitHub Action checks the changes, commits them to `places.json` and redeploys the site in about a minute. New places and ratings are accepted from anyone. Everything else, visits included, is applied at once only for collaborators (Settings → Collaborators); from other people it waits for the `approved` label.
+| | |
+|---|---|
+| 🗺️ **Map** | All places as emoji pins, with what's near you. |
+| 🔍 **List and filters** | Category, price, distance, tags, district and "open now". |
+| ⭐ **Your own stars** | Each person rates a place separately. |
+| 🌙 **Cozy settings** | Polish or English. Light or dark follows your phone. |
 
-## Importing from Google Takeout
+## 📱 Install it on your phone
 
-The import script converts your Google Maps saved lists into `public/data/places.json`. It runs on your computer, not in the browser.
+On Android, in Chrome:
 
-1. Go to [takeout.google.com](https://takeout.google.com), click **Deselect all**, and select **Saved**.
-2. Export, then unzip the archive. The lists are in `Takeout/Saved/*.csv`. Each file becomes a category, named after the file.
-3. From the project folder, run a dry run first (writes nothing):
-   ```sh
-   node scripts/import-takeout.mjs "path/to/Takeout/Saved" --dry-run
-   ```
-4. Run it for real:
-   ```sh
-   node scripts/import-takeout.mjs "path/to/Takeout/Saved"
-   ```
-5. Commit and push `public/data/places.json`. Places that could not be located are written to `scripts/unresolved.json`; fix them by hand in the app.
+1. Open **https://gprzytula.github.io/randomka/**.
+2. Tap the **⋮** menu, then **Add to Home screen** or **Install app**.
+3. Open randomka from your home screen and roll! 🎲
 
-How locations are found:
+Updates arrive by themselves.
 
-- **Without an API key:** OpenStreetMap Nominatim search, restricted to the Warsaw area. It is free, but slower (1.1 s per request) and less reliable for business names.
-- **With a Google Maps API key:** set `GOOGLE_MAPS_API_KEY` in the environment. The script then uses the Places API (New) Text Search first and falls back to Nominatim. The Places API needs a Google Cloud project with a billing account attached, but about 100 lookups fall well inside the free monthly usage. Create a key restricted to the Places API. The key is never printed.
+## 💌 Add a place
 
-Re-running the script is safe: places whose Google Maps URL is already in `places.json` are skipped.
+**From Google Maps:** open a place, tap **Share** and choose **randomka**. Check the spot, pick a category and save.
 
-## Adding places from Google Maps
+**In the app:** tap **Dodaj** and paste a Maps link or type a name.
 
-On a place in the Google Maps app, tap **Share** and choose **randomka**. The app opens the Add screen with the name, address and link filled in. Pick the category, check the location, and save.
+New places, visits and ratings are saved on your phone first. To share them with everyone:
 
-## Local development
+1. Tap the "… do wysłania" (to send) pill, then **Wyślij na GitHub**.
+2. On the GitHub page that opens, press **Submit new issue**. You need a GitHub account for this.
 
-Requires Node 20 or newer.
+A small robot checks the changes and updates the app in about a minute. It accepts new places and ratings from anyone. Other changes, such as visits and edits, need the owner's approval unless you are a collaborator.
+
+> [!NOTE]
+> The list is public, and so is everything you send to it. Your home point never leaves your phone.
+
+## 🔧 Under the lid
+
+<img align="right" src="docs/mascot/sleepy.svg" alt="" width="96" height="96">
+
+A static [Preact](https://preactjs.com) app on GitHub Pages, with maps from [MapLibre](https://maplibre.org) and [OpenFreeMap](https://openfreemap.org). There is no server, no database and no API key. All places live in one file, [`places.json`](public/data/places.json).
 
 ```sh
 npm install
-npm run dev        # dev server with hot reload
-npm run build      # production build into dist/
+npm run dev      # start it on http://localhost:5173
+npm run build    # type-check and build into dist/
 ```
 
-## Data model
+You need Node 22 or newer. Read more in:
 
-`public/data/places.json`:
+- [DESIGN.md](DESIGN.md): how it all works
+- [ROADMAP.md](ROADMAP.md): what is next
+- [Syncing a Google Maps list](docs/MAPS-LIST-SYNC.md): add many places at once
 
-- `categories[]`: `{ id, name, emoji, color }`
-- `places[]`: `{ id, name, category, tags[], lat, lng, address?, district?, googleUrl?, googlePlaceId?, status, rating?, price?, notes?, visits[], addedAt, addedBy? }`
-  - `status`: `want` | `visited` | `favorite` | `nope`
-  - `rating`: 1–5
-  - `price`: 1–4, per person (1 <40 zł, 2 40–80, 3 80–150, 4 150+)
-  - `visits`: ISO dates, newest first
+<p align="center"><sub>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</sub></p>
 
-Full specification: `DESIGN.md`.
+<p align="center">
+  <img src="docs/mascot/happy.svg" alt="" width="64" height="64">
+</p>
+
+<p align="center"><sub>Miłej randki! · Have a lovely date ♡</sub></p>

@@ -4,14 +4,14 @@ Guidance for Claude Code sessions in this repo.
 
 ## What it is
 
-**randomka** is a mobile-first Android PWA for a shared, public list of Warsaw places. It can pick a place at random, show a custom map, and hand off to Google Maps for navigation. It is hosted free on GitHub Pages and has no backend. See `DESIGN.md` for the full spec and `ROADMAP.md` for planned work.
+**randomka** is a mobile-first Android PWA for a shared, public list of Warsaw places. It can pick a place at random, show a custom map, and hand off to Google Maps for navigation. It is hosted free on GitHub Pages and has no backend. See `DESIGN.md` for the full spec and `ROADMAP.md` for planned work (open items only: delete an item when it is done).
 
 ## Commands
 
 - `npm run dev`: Vite dev server on port 5173
 - `npm run build`: `tsc --noEmit` + `vite build`. It must pass before pushing
 - `npm run icons`: regenerate PWA PNG icons from `public/icon.svg`
-- `npm run import`: Google Takeout CSV importer (`scripts/import-takeout.mjs`)
+- `npm run sync`: add places from a Google Maps shared list (`scripts/sync-maps-list.mjs`, see `docs/MAPS-LIST-SYNC.md`)
 
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml` (~1 min).
 
@@ -29,7 +29,8 @@ src/
   lib/            filter, random, geo, links, nominatim, share, price, maplibre, cluster (map clustering), invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts)
   components/     RandomView (home), DrawReveal, Duel, Memories, HomeSetup, MapView, ListView, AddPlace, PlaceSheet, PlacePhoto, Settings, Icon, Mascot, ...
 public/data/places.json   the data
-scripts/import-takeout.mjs
+scripts/          apply-change.mjs (issue Action), sync-maps-list.mjs, fetch-hours.mjs (opening hours from OSM)
+docs/             MAPS-LIST-SYNC.md, README art: banner.svg, mascot/, screenshots/
 ```
 
 Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/random/duel` (swipe-to-decide overlay) `#/map` `#/list` (both also `/filters`) `#/add` `#/settings` `#/settings/categories` `#/settings/home` `#/stats` (Wspomnienia) `#/changes` (changes to send) `#/place/<id>`. `leaveOverlay()` in `state.ts` is the one guarded way to close the sheet or reveal (back when we pushed it, else replaceState).
@@ -37,12 +38,12 @@ Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/
 ## Data rules (important)
 
 - `public/data/places.json` is the single source of truth (`version`, `categories`, `places`). Use a 2-space indent and a trailing newline.
-- Current category ids: `asian, italian, burgers, georgian, cafes, bars, other, dates, activities, outdoor`. Check the file for the current list.
+- Category ids live in the `categories` list of that file. Read it for the current ones.
 - Each category has a `kind` (`food` | `activity`), which the date combo uses. New categories must set it.
-- Place id = `slug(name)` + `-` + 4 random lowercase alphanumeric chars. `status` defaults to `"want"`, `visits` = `[]`, `addedAt` is an ISO timestamp.
+- Place id = `slug(name)` + `-` + 4 random lowercase alphanumeric chars. `visits` = `[]`, `addedAt` is an ISO timestamp.
 - `googleUrl` = `https://maps.google.com/?cid=` + decimal CID. The CID is the second hex part of a `0x…:0x…` feature id, converted with `BigInt.asUintN(64, BigInt(...))`. Places added through the app may instead carry a short share link `https://maps.app.goo.gl/<id>` (the Action strips the tracking query; the browser can't resolve it to a CID). Convert those to the CID form when convenient.
 - `price` = 1|2|3|4 per person. Take the midpoint of Google's range: <40 zł → 1, <80 → 2, <150 → 3, otherwise 4. Omit the key when unknown and never write `null`.
-- Coordinates must be inside the Warsaw metro bbox: south 51.98, west 20.40, north 52.55, east 21.36 (`src/lib/geo.ts` `BBOX`; `scripts/import-takeout.mjs` and `scripts/apply-change.mjs` have copies). Keep all three in sync.
+- Coordinates must be inside the Warsaw metro bbox: south 51.98, west 20.40, north 52.55, east 21.36 (`src/lib/geo.ts` `BBOX`; `scripts/sync-maps-list.mjs` and `scripts/apply-change.mjs` have copies). Keep all three in sync.
 - `district` = Warsaw dzielnica.
 - `hours` = OSM syntax (`Mo-Fr 12:00-22:00; Sa,Su off`). A day left out means closed, so only add a complete week, and never copy hours in a holiday week.
 - `photo` = `{url, page, credit}`: a hotlinked `upload.wikimedia.org` thumbnail, its Commons page, author + licence. Hand-maintained: issues cannot set it.
@@ -61,7 +62,7 @@ Polish is the default; English is selectable in Settings. Every UI string goes i
 
 The home point (`randomka.home.v1`, set at `#/settings/home`) is device-local only: never put it in places.json, drafts, issues, the JSON export, shared text or any request. It is stored only snapped to a ~500 m grid (`coarsePoint`). Workflow actions are pinned to commit SHAs.
 
-Never commit personal data, tokens, Takeout exports, CSVs, `.env` or raw scrape dumps. Keep temporary files outside the repo (`.gitignore` already covers `Takeout/`, `*.csv`, `.env*`, `scripts/unresolved.json`, `.claude/`). Before committing data, grep for emails, `ghp_`, `github_pat_` and `AIza`.
+Never commit personal data, tokens, Takeout exports, CSVs, `.env` or raw scrape dumps. Keep temporary files outside the repo (`.gitignore` already covers `Takeout/`, `*.csv`, `.env*`, `.claude/`). Before committing data, grep for emails, `ghp_`, `github_pat_` and `AIza`.
 
 ## Working style (the owner's instruction)
 
@@ -75,5 +76,5 @@ The main agent does design, review and verification only. Implementation and mec
 
 - Google Maps only renders the place panel when the browser pane is visible. Take a screenshot after navigating to force a render, then read the page.
 - Price appears as aria-label `Między X zł a Y zł` or as `X–Y zł za osobę`.
-- Shared lists (`maps.app.goo.gl/...`): the getlist response is in `d[0][8]`. Each item `x` has: `x[2]` name, `x[3]` note, `x[1][4]` address, `x[1][5][2]`/`[3]` lat/lng, `x[1][6][1]` CID.
+- Shared lists (`maps.app.goo.gl/...`): follow `docs/MAPS-LIST-SYNC.md`.
 - Nominatim: at most 1 request/s, and send a User-Agent.

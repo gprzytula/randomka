@@ -1,4 +1,4 @@
-/** Warsaw dzielnica boundaries (public/data/districts.json, built by scripts/fetch-districts.mjs). Lazy, cached. */
+/** Warsaw dzielnica boundaries (public/data/districts.json; © OpenStreetMap contributors, ODbL, simplified). Lazy, cached. */
 let p: Promise<any | null> | null = null;
 export function loadDistricts(): Promise<any | null> {
   return (p ??= fetch(import.meta.env.BASE_URL + 'data/districts.json')

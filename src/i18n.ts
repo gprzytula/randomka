@@ -113,7 +113,6 @@ export const pl = {
     label: 'Cena',
     levels: ['Tanio', 'Średnio', 'Drogo', 'Bardzo drogo'],
     hints: ['< 40 zł', '40–80 zł', '80–150 zł', '150+ zł'],
-    any: 'Każda cena',
   },
   sort: {
     distance: 'Odległość',
@@ -333,7 +332,6 @@ export const pl = {
     visited: (n: number, total: number) => `${n} z ${total}`,
     perCategory: 'Odwiedzone wg kategorii',
     perMonth: 'Wizyty w ostatnich 12 miesiącach',
-    notVisited: 'Dawno nie byliśmy',
     neverVisited: 'Jeszcze nie byliśmy',
     longAgo: 'Najdawniej odwiedzone',
     none: 'Brak miejsc do pokazania',
@@ -467,7 +465,6 @@ export const en: Dict = {
     label: 'Price',
     levels: ['Cheap', 'Mid-range', 'Pricey', 'Very pricey'],
     hints: ['< 40 zł', '40–80 zł', '80–150 zł', '150+ zł'],
-    any: 'Any price',
   },
   sort: {
     distance: 'Distance',
@@ -687,7 +684,6 @@ export const en: Dict = {
     visited: (n: number, total: number) => `${n} of ${total}`,
     perCategory: 'Visited by category',
     perMonth: 'Visits in the last 12 months',
-    notVisited: 'Not visited in a while',
     neverVisited: 'Never visited yet',
     longAgo: 'Visited longest ago',
     none: 'Nothing to show',

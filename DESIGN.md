@@ -1,11 +1,6 @@
 # randomka — design spec
 
-🎲 Gdzie dziś? Our Warsaw spots, picked at random 💕
-
-Repo: https://github.com/gprzytula/randomka · Pages: https://gprzytula.github.io/randomka/
-
-A mobile-first PWA for a shared, public list of places in Warsaw (restaurants, date spots,
-summer/winter activities). Installed on Android; hosted for free on GitHub Pages.
+How the app works inside. For what it does, see [README.md](README.md); for what is next, see [ROADMAP.md](ROADMAP.md).
 
 ## 1. Constraints and decisions
 
@@ -17,10 +12,9 @@ summer/winter activities). Installed on Android; hosted for free on GitHub Pages
 | Editing | The app opens a prefilled GitHub issue; a GitHub Action validates it and commits `places.json` | Free, no secrets on the device; anyone with a GitHub account can propose changes |
 | Map | MapLibre GL JS + OpenFreeMap tiles (`https://tiles.openfreemap.org/styles/liberty` light, `/styles/dark` dark) | Free, no API key, no usage limits |
 | Geocoding in the app | Nominatim (OSM) from the browser, which allows CORS | Free, no key |
-| One-time import | Node script: Google Takeout CSVs → Google Places API Text Search (New) if a key is set, otherwise Nominatim | About 100 places stays within the free monthly cap. A key is optional |
 | Backend | None. No Cloudflare Worker and no server | 100% free |
 | Scope | Warsaw metro area | Map bounds and geocoding are restricted to a Warsaw metro-area bbox |
-| UI language | Polish by default, English selectable in Settings (language select). Strings live in `src/i18n.ts` (`pl` and `en` dictionaries) | |
+| UI language | Polish by default, English selectable in Settings | Strings live in `src/i18n.ts` (`pl` and `en`) |
 
 Warsaw metro-area bbox (used everywhere): `south 51.98, west 20.40, north 52.55, east 21.36`.
 Map center: `[21.0122, 52.2297]` (lng, lat), zoom 12. `maxBounds` = bbox padded by 0.03°.
@@ -31,8 +25,8 @@ Map center: `[21.0122, 52.2297]` (lng, lat), zoom 12. `maxBounds` = bbox padded 
 - `maplibre-gl`
 - `vite-plugin-pwa` (generateSW) + `@vite-pwa/assets-generator` (PNG icons from `public/icon.svg`)
 - No CSS framework: a single `src/styles.css` using CSS variables
-- No state library: Preact signals (`@preact/signals`) or plain hooks
-- Node ≥ 20 for scripts (uses built-in `fetch`; no extra dependencies for the import script)
+- State: Preact signals (`@preact/signals`), no other state library
+- Node ≥ 20 for scripts (built-in `fetch`, no extra dependencies)
 
 ## 3. Data model (`public/data/places.json`)
 
@@ -44,14 +38,12 @@ interface PlacesFile {
 }
 
 interface Category {
-  id: string;        // slug, e.g. "restaurants"
-  name: string;      // "Restaurants"
-  emoji: string;     // "🍝"
+  id: string;        // slug, e.g. "italian"
+  name: string;      // "Włoskie i pizza"
+  emoji: string;     // "🍕"
   color: string;     // hex, used for map pins and chips
   kind?: 'food' | 'activity'; // used by the date combo; new categories must set it
 }
-
-type Status = 'want' | 'visited' | 'favorite' | 'nope';
 
 interface Place {
   id: string;              // slug of name + 4 random chars, stable
@@ -62,19 +54,23 @@ interface Place {
   lng: number;
   address?: string;
   district?: string;       // Warsaw dzielnica, e.g. "Śródmieście"
-  googleUrl?: string;      // the original Google Maps URL (Takeout or share link)
-  googlePlaceId?: string;  // from Places API, when known
-  status: Status;          // default 'want'
+  googleUrl?: string;      // the original Google Maps URL (`?cid=` or share link)
+  googlePlaceId?: string;  // optional, makes Google links more exact
   price?: 1 | 2 | 3 | 4;   // per person: 1 cheap <40 zł, 2 mid 40–80, 3 pricey 80–150, 4 very pricey 150+
+  description?: string;    // what to order or do
   notes?: string;
+  hours?: string;          // OSM opening_hours syntax
+  setting?: 'indoor' | 'outdoor' | 'both'; // overrides the category default
+  seasons?: ('summer' | 'winter')[];
+  photo?: { url: string; page: string; credit: string }; // Wikimedia Commons thumbnail
   visits: string[];        // ISO dates 'YYYY-MM-DD', newest first
   addedAt: string;         // ISO datetime
-  ratings?: Record<string, { rating: 1 | 2 | 3 | 4 | 5; note?: string }>; // per person, keyed by display name; the only rating
+  ratings?: Record<string, { rating: 1 | 2 | 3 | 4 | 5; note?: string }>; // per person, keyed by display name
   addedBy?: string;        // display name of whoever added it
 }
 ```
 
-The live file has 10 categories (`asian`, `italian`, `burgers`, `georgian`, `cafes`, `bars`, `other`, `dates`, `activities`, `outdoor`), imported from the owner's Google Maps lists.
+Optional `modes[]` holds shared draw presets (see 4.2). `public/data/districts.json` holds simplified district boundaries (© OpenStreetMap contributors, ODbL) for the map overlay.
 
 ## 4. App architecture
 
@@ -92,7 +88,7 @@ src/
     drafts.ts           localStorage `randomka.drafts.v1`: ops saved on this phone and not sent yet (never expire)
     issue.ts, repo.ts   build the prefilled issue URL (title `[randomka] …`, one `randomka-change` block); repo constants
     pending.ts          localStorage `randomka.pending.v1`: sent ops re-applied until the deployed file reflects them (max 3 days, or 15 min after the issue was applied)
-    settings.ts         localStorage: { name } (old token/owner/repo fields are dropped on load)
+    settings.ts         localStorage: { name }
   lib/
     filter.ts           applyFilters(places, filters, userLocation) → sorted list
     random.ts           weightedPick(places, userLocation, excludeIds) → Place; pickCombo
@@ -101,7 +97,7 @@ src/
     geo.ts              haversineKm, inWarsaw(lat,lng)
     nominatim.ts        search(query) restricted to bbox; returns candidates incl. district
     share.ts            parseShare(params) → { name?, address?, url? }
-    invite.ts           inviteText / invite(places): `navigator.share({ text })`, else clipboard
+    invite.ts           invite(places): shares the image card (inviteCard.ts) + text, else text only, else clipboard
     memories.ts         stamps, anniversaries (±7 days, year boundary, Feb 29), district badges
   components/
     TopBar.tsx          brand + mini mascot, search box, filter toggle, settings (map and list tabs only)
@@ -143,32 +139,25 @@ Starting a draw pushes `#/random/draw`; a redraw does not push. Android back clo
 
 ### 4.3 Filtering and sorting
 Filters: `text` (name/notes/address/tags, case- and diacritic-insensitive, `normalize('NFD')`),
-`categories[]` (OR), `tags[]` (AND), `prices[]` (OR; empty = any, and a non-empty list excludes places with no price), `statuses[]` (OR, default = all except `nope`), `district`, `maxKm` (ignored until the location is known).
+`categories[]` (OR), `tags[]` (AND), `diet[]`, `prices[]` (OR; empty = any, and a non-empty list excludes places with no price), `openNow` (places with unknown hours stay), `district`, `maxKm` (ignored until the location is known).
 Sort: `distance` (when location is known, otherwise falls back), `rating`, `name`, `recent` (addedAt), `lastVisited`.
 Location: `navigator.geolocation.watchPosition`, started after the user taps the "📍 near me" button
 (no permission prompt on load).
 
 ### 4.4 Random pick (weighted)
-Candidates = currently filtered places, minus `nope`, minus ids already shown in this reroll session.
-`weight = statusW * ratingW * distanceW * recencyW`
-- statusW: want 3, favorite 2, visited 1
+Candidates = the draw pool (below), minus ids already shown in this reroll session.
+`weight = ratingW * distanceW * recencyW * contextW` (`lib/random.ts`)
 - ratingW: no rating 1, otherwise `0.6 + 0.2 * average of the per-person ratings` (1★=0.8 … 5★=1.6)
 - distanceW: `1 / (1 + km/3)` if location known, otherwise 1
 - recencyW: 0.2 if visited in the last 14 days, otherwise 1
+- contextW: weather and season multiplier (`lib/weather.ts`), when those are on
 
-"What are we drawing from?" panel (between the hero and the button), bound to the same global `filters` signal as the list and map:
-- Category chips in a horizontally scrolling row: "Everything" (active when `categories` is empty, clears it) + one chip per category (toggle).
-- Price chips: "Any price" + 4 levels shown as "zł" … "zł zł zł zł" (toggle, `filters.prices`).
-- "In the pool: N places" = filtered places minus `nope`. At 0 the button is disabled and the "none" hint is shown.
-- If text, tags or district are active, a note "List filters are active too · Clear" (Clear resets only text, tags and district).
-- **Modes**: named presets `{id, name, categories[], prices[], tags[]}` in localStorage `randomka.modes.v1` (device-local, none seeded). Tapping a mode sets categories/prices/tags and clears text and district; a mode is highlighted when the filters match it exactly. "＋ Save as mode" appears when categories, prices or tags are set and no mode matches; it opens an inline name input (default name built from the selection, e.g. "Asian · Pricey") with Save/Cancel. An "Edit" toggle shows ✕ on each mode to delete it.
-
-**Draw screen** (`RandomView`, no top bar): a segmented control Food / Activity / Date (`drawKind`, persisted `randomka.drawKind`), then three chip rows: "Na co?" (categories of the current kind), "Za ile?" (price), "Jak daleko?" (`filters.maxKm`, shared with the map and list: any / 2 / 5 / 10 km, not persisted, needs the location). A fourth row, "Nastrój", has one-tap moods (single select): "Dawno nie byliśmy" (latest visit over 60 days ago), "Coś nowego" (no visits), "Blisko domu" (within 3 km of the home point). The first two only show when they match some but not all places; "Blisko domu" without a home opens `#/settings/home` and turns on after saving. The home point lives only in `localStorage` (`randomka.home.v1`), snapped to a ~500 m grid (`coarsePoint`). "More" holds modes, diet, open now, weather, season, "hidden today" and history. The "Losuj!" button, with "We dwoje" beside it, is pinned above the tab bar with the pool count; an empty pool disables it and offers "Wyczyść filtry".
+**Draw screen** (`RandomView`, no top bar): a segmented control Food / Activity / Date (`drawKind`, persisted `randomka.drawKind`), then three chip rows: "Na co?" (categories of the current kind), "Za ile?" (price), "Jak daleko?" (`filters.maxKm`, shared with the map and list: any / 2 / 5 / 10 km, not persisted, needs the location). A fourth row, "Nastrój", has one-tap moods (single select): "Dawno nie byliśmy" (latest visit over 60 days ago), "Coś nowego" (no visits), "Blisko domu" (within 3 km of the home point). The first two only show when they match some but not all places; "Blisko domu" without a home opens `#/settings/home` and turns on after saving. The home point lives only in `localStorage` (`randomka.home.v1`), snapped to a ~500 m grid (`coarsePoint`). "More" holds modes (named presets of categories, prices and tags, `randomka.modes.v1`), diet, open now, weather, season, "hidden today" and history. The "Losuj!" button, with "We dwoje" beside it, is pinned above the tab bar with the pool count; an empty pool disables it and offers "Wyczyść filtry".
 Pool (`draw.ts`): filtered places → kind → distance → not hidden today (`randomka.notToday.v1`, valid for one local day) → weather/season context.
 **Reveal** (`DrawReveal`, z-index 15): the die rolls for 1.1 s (tap skips; none with reduced motion), then lands with a vibration, spring-in card and confetti. Actions: "Idziemy!" (Maps route; for a date, via the food place to the activity) next to "Zaproś" (system share of a 1080×1350 image card + text + Maps link(s); text only, then clipboard, as fallbacks), "Losuj dalej", "Nie dziś" (hides the shown places until tomorrow and draws again). The rest of the app is `inert` while it is open. Shake works on the home screen and in the reveal.
 **Date** kind: pick a food place + an activity where `haversine ≤ 1.5 km`.
 A place's kind is its category's `kind` (`food` | `activity`); without it, tag `food` → food, else activity.
-Each side is drawn from the filtered pool if the pool has places of that kind, otherwise from all non-`nope`
+Each side is drawn from the filtered pool if the pool has places of that kind, otherwise from all
 places. So selecting "asian" gives an Asian dinner + any nearby activity, and "dates" gives any food + a date
 spot. Pairs are weighted by `weight(food) * weight(activity)`; Reroll excludes shown places. If no pair exists, say so.
 
@@ -216,7 +205,6 @@ Edit mode (pencil): price, description, notes, my rating note, hours, setting, s
 - The level is `floor(zoom)` (8–17) with a 0.12 margin when zooming out. When it changes, nodes are diffed by id: places fly out of a cluster when it splits and back in when it merges (320 ms, ease-out, interpolated with `setLngLat` in one rAF loop so markers stay glued to the map). No flights with reduced motion or while the map tab is hidden.
 - Tapping a cluster fits its members (padding 90/130/60/60) and always zooms at least to the level where it splits; tapping a pin selects the place and opens the PlaceSheet. The selected pin, or the cluster holding it, is scaled up.
 - Only filtered places are shown. Without filters it opens on the known location (zoom 13) or central Warsaw (zoom 12). It fits to the filtered set when filters change and returns to the start view when they are cleared (with padding, max zoom 15; capped at zoom 11 when there are more than 20 places, so the first view shows clusters).
-- Tapping a marker selects the place and opens the PlaceSheet as a bottom sheet over the map.
 - Location: the "Blisko mnie" chip in the top bar is the only control; each tap also centres the map on the user once.
 
 ### 4.9 Settings
@@ -228,12 +216,12 @@ Edit mode (pencil): price, description, notes, my rating note, hours, setting, s
 ### 4.10 Made for two
 **We dwoje** (`#/random/duel`, from the home button; needs a pool of 2+): five distinct places from the pool, avoiding ones from earlier duels. Person 1 swipes (drag, buttons or arrows; right = yes), the phone is handed over, person 2 swipes the same cards shuffled; choices stay hidden until the result. Places liked by both: one is shown (confetti, "Idziemy!", "Zaproś", chips for the others). No match: "Niech kostka zdecyduje" picks among everything liked.
 
-**Wspomnienia**: anniversary card (visits 1+ years ago within ±7 days), a stamp per visit (first 12), badges for the 18 districts (+ "Poza Warszawą"), and a collapsed "W liczbach" with the old statistics.
+**Wspomnienia**: anniversary card (visits 1+ years ago within ±7 days), a stamp per visit (first 12), badges for the 18 districts (+ "Poza Warszawą"), and a collapsed "W liczbach" with the statistics.
 
 ## 5. Visual design
 - Mobile-first, max content width 640px. Light theme with automatic dark theme via `prefers-color-scheme`.
 - Palette: background `#FBF7F2` (warm cream) / dark `#16130F`; ink `#1F1A15`; accent **Warsaw red** `#D7263D`;
-  secondary `#F4B942` (mustard). Category colors from a fixed 8-color palette.
+  secondary `#F4B942` (mustard).
 - Font: Nunito Variable, self-hosted (`@fontsource-variable/nunito`, only the latin and latin-ext woff2). Body 500, labels and buttons 700, headings 800. Group labels are sentence case, 14 px.
 - Tokens in `styles.css`: spacing `--s1..s6` (4–32 px), radii `--r-sm/md/lg/full`, one `--shadow` (+ `--shadow-lg`), motion `--t-fast/med/slow` and `--ease-out/spring`. Accent as text is `--accent-text` (`#C81E35` / dark `#FF8E9B`); filled accent surfaces keep `--accent` with white text. Every text/background pair is ≥ 4.5:1 in both themes.
 - Category colours are pastel: `--tint` and `--tint-ink` are derived with `color-mix` from the inline `--c`; map pins get a 3 px border in the full colour.
@@ -251,39 +239,8 @@ Edit mode (pencil): price, description, notes, my rating note, hours, setting, s
   - `api.github.com` and `nominatim` → NetworkOnly
 - Vite `base`: `process.env.BASE_PATH ?? '/'`. CI sets it to `/<repo>/`.
 
-## 7. Import script (`scripts/import-takeout.mjs`)
-Usage: `node scripts/import-takeout.mjs <folder-with-takeout-csvs> [--dry-run]`.
-Env: `GOOGLE_MAPS_API_KEY` is optional.
-
-1. Read every `*.csv` in the folder. The category name is the file name without extension. Category id = slug.
-   Emoji: guess from keywords (restaur/food/jedzenie → 🍝, kaw/coffee → ☕, bar/drink/piwo → 🍻, date/randk → 💕,
-   ski/narty/winter/zima/łyżw → ⛷️, summer/lato/kajak/plaż → ☀️, otherwise 📍).
-   The color comes from the palette.
-2. CSV parser: RFC 4180 (quoted fields, escaped `""`, CRLF), with no dependency. Columns are looked up by header name:
-   `Title`, `Note`, `URL`, `Tags`, `Comment`. Skip rows without a Title.
-3. Skip a row if `googleUrl` already exists in `places.json` (idempotent re-runs).
-4. Resolve the location:
-   - With an API key: `POST https://places.googleapis.com/v1/places:searchText`, headers `X-Goog-Api-Key`,
-     `X-Goog-FieldMask: places.id,places.displayName,places.formattedAddress,places.location`,
-     body `{ textQuery: title, languageCode: 'pl', maxResultCount: 1, locationRestriction: { rectangle: { low:{latitude:S,longitude:W}, high:{latitude:N,longitude:E} } } }`.
-   - Without a key, or if Google finds nothing: Nominatim search (same params as the app, `User-Agent: randomka-import/1.0`), 1.1 s between calls.
-   - District: Nominatim reverse geocode (`zoom=14&addressdetails=1`), 1.1 s throttle.
-5. Note → `notes`, Tags column → `tags` (split on `,`), status `want`, `visits: []`, `addedAt` now.
-6. Write the merged `public/data/places.json`. Places that could not be resolved go to `scripts/unresolved.json`.
-   Print a summary: added / skipped / unresolved.
-`--dry-run` prints the result without writing anything.
-
-Takeout how-to (for the README): takeout.google.com → Deselect all → **Saved** (the lists) → Export → unzip →
-`Takeout/Saved/*.csv`.
-
-## 8. Deploy
+## 7. Deploy
 `.github/workflows/deploy.yml`: on push to `main` + manual dispatch. Steps: checkout → setup-node 22 (npm cache) →
 `npm ci` → `actions/configure-pages` (id: pages) → `npm run build` with `BASE_PATH: ${{ steps.pages.outputs.base_path }}/` →
 upload `dist` → `actions/deploy-pages`. Permissions: `pages: write, id-token: write, contents: read`.
 Concurrency group `pages`, cancel-in-progress.
-
-## 9. Out of scope for the MVP (later)
-Per-person ratings, offline vector tiles (PMTiles Warsaw extract), weather-aware random pick (Open-Meteo),
-opening hours / "open now", districts polygon overlay.
-
-See ROADMAP.md for the current plan.

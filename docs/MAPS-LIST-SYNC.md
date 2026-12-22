@@ -43,7 +43,7 @@ npm run sync -- C:\path\to\list.json --category cafes --write    # update places
 - `--category <id>` (required): an existing category id from `places.json`.
 - `--write`: actually write. Without it nothing is modified. When writing, the district
   is looked up per new place via Nominatim (1 req/s); `--no-district` skips that.
-- New places: `id = slug(name)-xxxx`, `status: "want"`, `visits: []`, `addedAt` now,
+- New places: `id = slug(name)-xxxx`, `visits: []`, `addedAt` now,
   `googleUrl = https://maps.google.com/?cid=<CID>`, the list note becomes `notes`.
 - Skipped and reported: duplicates (normalized name **or** `googleUrl` already present,
   also within the list), places outside the Warsaw bbox, items without name/coordinates.

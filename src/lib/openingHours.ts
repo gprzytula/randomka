@@ -14,7 +14,6 @@ export type Schedule = Interval[][];
 
 const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const DAY_RE = '(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)';
-const TIME_RE = '\\d{1,2}:\\d{2}';
 
 function toMin(s: string): number | undefined {
   const m = /^(\d{1,2}):(\d{2})$/.exec(s);

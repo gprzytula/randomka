@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PLACES_PATH = path.resolve(SCRIPT_DIR, '..', 'public', 'data', 'places.json');
 
-// Keep in sync with src/lib/geo.ts BBOX and scripts/import-takeout.mjs
+// Keep in sync with src/lib/geo.ts BBOX and scripts/apply-change.mjs
 const BBOX = { south: 51.98, west: 20.40, north: 52.55, east: 21.36 };
 const NOMINATIM_UA = 'randomka-sync/1.0';
 const NOMINATIM_DELAY_MS = 1100;
@@ -26,7 +26,7 @@ const die = (m) => {
   process.exit(1);
 };
 
-// ---------------------------------------------------------------- helpers (copied from import-takeout.mjs)
+// ---------------------------------------------------------------- helpers
 
 function inWarsaw(lat, lng) {
   return lat >= BBOX.south && lat <= BBOX.north && lng >= BBOX.west && lng <= BBOX.east;
@@ -189,7 +189,6 @@ async function main() {
     if (it.address) place.address = it.address;
     if (district) place.district = district;
     if (url) place.googleUrl = url;
-    place.status = 'want';
     if (it.note) place.notes = it.note;
     place.visits = [];
     place.addedAt = new Date().toISOString();

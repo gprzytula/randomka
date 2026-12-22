@@ -36,8 +36,6 @@ export interface Place {
   district?: string;
   googleUrl?: string;
   googlePlaceId?: string;
-  /** Legacy, ignored. */
-  status?: string;
   /** Price per person: 1 <40 zł, 2 40–80, 3 80–150, 4 150+. */
   price?: 1 | 2 | 3 | 4;
   /** Short blurb about the place (max 200 chars). */

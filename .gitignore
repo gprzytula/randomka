@@ -1,6 +1,5 @@
 node_modules
 dist
-scripts/unresolved.json
 
 # private data: never publish
 .env
