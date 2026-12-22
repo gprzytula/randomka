@@ -114,6 +114,7 @@ function randSuffix() {
 
 const SETTINGS = ['indoor', 'outdoor', 'both'];
 const SEASONS = ['summer', 'winter'];
+const REVISIT_MONTHS = [1, 3, 6, 12, 24];
 const GOOGLE_URL = /^https:\/\/maps\.google\.com\/\?cid=\d{1,25}$/;
 const SHORT_GOOGLE_URL = /^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9_-]{4,40}$/;
 const PLACE_ID_RE = /^[A-Za-z0-9_-]{1,200}$/;
@@ -146,22 +147,26 @@ const FIELD = {
     if (!Array.isArray(v)) fail('seasons must be an array.');
     return [...new Set(v.map((s) => oneOf(s, 'seasons[]', SEASONS)))];
   },
+  revisitMonths: (v) => {
+    if (!REVISIT_MONTHS.includes(v)) fail('revisitMonths must be one of 1, 3, 6, 12, 24.');
+    return v;
+  },
   hours: (v) => str(v, 'hours', 200),
 };
 
 const ADD_KEYS = [
   'id', 'name', 'category', 'tags', 'lat', 'lng', 'address', 'district', 'googleUrl',
-  'googlePlaceId', 'status', 'price', 'description', 'notes', 'setting', 'seasons', 'hours',
+  'googlePlaceId', 'status', 'price', 'description', 'notes', 'setting', 'seasons', 'revisitMonths', 'hours',
   'visits', 'addedAt', 'addedBy',
 ];
 const UPDATE_KEYS = [
   'name', 'category', 'tags', 'lat', 'lng', 'address', 'district', 'googleUrl',
-  'googlePlaceId', 'status', 'price', 'description', 'notes', 'setting', 'seasons', 'hours',
+  'googlePlaceId', 'status', 'price', 'description', 'notes', 'setting', 'seasons', 'revisitMonths', 'hours',
 ];
 // Fields that may be removed by `unset` (required ones may not).
 const UNSETTABLE = [
   'address', 'district', 'googleUrl', 'googlePlaceId', 'price', 'description', 'notes', 'setting',
-  'seasons', 'hours',
+  'seasons', 'revisitMonths', 'hours',
 ];
 
 function checkNoDuplicate(places, { name, googleUrl }, exceptId) {
@@ -206,7 +211,7 @@ function opAddPlace(file, op, ctx) {
   if (googleUrl) out.googleUrl = googleUrl;
   if (p.googlePlaceId !== undefined) out.googlePlaceId = FIELD.googlePlaceId(p.googlePlaceId);
   // `status` is legacy: accepted in old issues but ignored.
-  for (const k of ['price', 'description', 'notes', 'setting', 'seasons', 'hours']) if (p[k] !== undefined) out[k] = FIELD[k](p[k]);
+  for (const k of ['price', 'description', 'notes', 'setting', 'seasons', 'revisitMonths', 'hours']) if (p[k] !== undefined) out[k] = FIELD[k](p[k]);
   out.visits = [];
   out.addedAt = ctx.now;
   if (ctx.by) out.addedBy = ctx.by;

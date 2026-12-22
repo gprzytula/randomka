@@ -46,6 +46,7 @@ Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/
 - Coordinates must be inside the Warsaw metro bbox: south 51.98, west 20.40, north 52.55, east 21.36 (`src/lib/geo.ts` `BBOX`; `scripts/sync-maps-list.mjs` and `scripts/apply-change.mjs` have copies). Keep all three in sync.
 - `district` = Warsaw dzielnica.
 - `hours` = OSM syntax (`Mo-Fr 12:00-22:00; Sa,Su off`). A day left out means closed, so only add a complete week, and never copy hours in a holiday week.
+- `revisitMonths` = optional 1|3|6|12|24: after a visit the place is not drawn again for that many months (museums). Omit the key for no break; never write `null`.
 - `photo` = `{url, page, credit}`: a hotlinked `upload.wikimedia.org` thumbnail, its Commons page, author + licence. Hand-maintained: issues cannot set it.
 - Tag ids are English; their Polish labels are in `src/i18n.ts` (`TAGS_PL`). Add a label for every new tag.
 - Check for duplicates by name and `googleUrl` before adding.

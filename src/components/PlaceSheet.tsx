@@ -5,6 +5,7 @@ import { isOpenNow, parseOpeningHours, todayHours } from '../lib/openingHours';
 import { tagFromInput, tagMatches } from '../lib/tags';
 import { averageRating, raterName, ratingEntries, withRating } from '../lib/ratings';
 import { settingOf } from '../lib/weather';
+import { REVISIT_MONTHS, restingUntil } from '../lib/revisit';
 import { googleDriveLink, googlePlaceLink, googleWalkLink, jakdojadeLink } from '../lib/links';
 import { distanceTo } from '../lib/filter';
 import { formatKm } from '../lib/geo';
@@ -134,6 +135,7 @@ function ViewBody({ place, onEdit }: { place: Place; onEdit: () => void }) {
   const avg = averageRating(place);
   const day = today();
   const visitedToday = place.visits.includes(day);
+  const back = restingUntil(place);
   const [panel, setPanel] = useState(false);
   const [thanks, setThanks] = useState(false);
   const [askStar, setAskStar] = useState<number | null>(null);
@@ -244,6 +246,7 @@ function ViewBody({ place, onEdit }: { place: Place; onEdit: () => void }) {
       {place.notes && <div class="sheet-notes">{place.notes}</div>}
       {place.tags.length > 0 && <div class="muted">{place.tags.map((tg) => '#' + tagLabel(tg)).join(' ')}</div>}
       <div class="muted">{place.visits.length ? t.place.visitsSummary(place.visits.length, formatDate(place.visits[0])) : t.place.noVisits}</div>
+      {back && <div class="muted">{t.place.revisitBack(formatDate(back.toLocaleDateString('sv-SE')))}</div>}
     </div>
   );
 }
@@ -268,6 +271,7 @@ function EditBody({ place, onClose, onDone }: { place: Place; onClose: () => voi
     const next = cur.includes(x) ? cur.filter((y) => y !== x) : [...cur, x];
     updatePlace(place.id, { seasons: next.length ? next : undefined });
   };
+  const setRevisit = (v: string) => updatePlace(place.id, { revisitMonths: (v ? Number(v) : undefined) as Place['revisitMonths'] });
   const setSetting = (v: string) => updatePlace(place.id, { setting: (v || undefined) as Setting | undefined });
   const effSetting = settingOf(place, categories.value);
   const setPrice = (n: number) => updatePlace(place.id, { price: (place.price === n ? undefined : n) as Place['price'] });
@@ -336,6 +340,12 @@ function EditBody({ place, onClose, onDone }: { place: Place; onClose: () => voi
           </button>
         ))}
       </div>
+
+      <div class="field-label">{t.place.revisit}</div>
+      <select value={place.revisitMonths ?? ''} aria-label={t.place.revisit} onChange={(e) => setRevisit((e.target as HTMLSelectElement).value)}>
+        <option value="">{t.place.revisitNone}</option>
+        {REVISIT_MONTHS.map((n) => <option key={n} value={n}>{t.place.revisitMonths(n)}</option>)}
+      </select>
 
       <div class="field-label">{t.place.tags}</div>
       <div class="chips">

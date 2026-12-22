@@ -62,6 +62,7 @@ interface Place {
   hours?: string;          // OSM opening_hours syntax
   setting?: 'indoor' | 'outdoor' | 'both'; // overrides the category default
   seasons?: ('summer' | 'winter')[];
+  revisitMonths?: 1 | 3 | 6 | 12 | 24; // break after a visit: not drawn again for N months (museums)
   photo?: { url: string; page: string; credit: string }; // Wikimedia Commons thumbnail
   visits: string[];        // ISO dates 'YYYY-MM-DD', newest first
   addedAt: string;         // ISO datetime
@@ -155,7 +156,7 @@ Candidates = the draw pool (below), minus ids already shown in this reroll sessi
 - contextW: weather and season multiplier (`lib/weather.ts`), when those are on
 
 **Draw screen** (`RandomView`, no top bar): a segmented control Food / Activity / Date (`drawKind`, persisted `randomka.drawKind`), then three chip rows: "Na co?" (categories of the current kind), "Za ile?" (price), "Jak daleko?" (`filters.maxKm`, shared with the map and list: any / 2 / 5 / 10 km, not persisted, needs the location). A fourth row, "Nastrój", has one-tap moods (single select): "Dawno nie byliśmy" (latest visit over 60 days ago), "Coś nowego" (no visits), "Blisko domu" (within 3 km of the home point). The first two only show when they match some but not all places; "Blisko domu" without a home opens `#/settings/home` and turns on after saving. The home point lives only in `localStorage` (`randomka.home.v1`), snapped to a ~500 m grid (`coarsePoint`). "More" holds modes (named presets of categories, prices and tags, `randomka.modes.v1`), diet, open now, weather, season, "hidden today" and history. The "Losuj!" button, with "We dwoje" beside it, is pinned above the tab bar with the pool count; an empty pool disables it and offers "Wyczyść filtry".
-Pool (`draw.ts`): filtered places → kind → distance → not hidden today (`randomka.notToday.v1`, valid for one local day) → weather/season context.
+Pool (`draw.ts`): filtered places → kind → distance → not hidden today (`randomka.notToday.v1`, valid for one local day) → not on a break → weather/season context. A place with `revisitMonths` rests after its latest visit until that many calendar months later (day clamped to month end; drawable again on that date): it leaves the pool, the date combo's fallback list, the "Dawno nie byliśmy" mood and the mood counts, but stays on the map, list and search, where its sheet says when it returns (`lib/revisit.ts`). Without the field only the 14-day recencyW applies.
 **Reveal** (`DrawReveal`, z-index 15): the die rolls for 1.1 s (tap skips; none with reduced motion), then lands with a vibration, spring-in card and confetti. Actions: "Idziemy!" (Maps route; for a date, via the food place to the activity) next to "Zaproś" (system share of a 1080×1350 image card + text + Maps link(s); text only, then clipboard, as fallbacks), "Losuj dalej", "Nie dziś" (hides the shown places until tomorrow and draws again). The rest of the app is `inert` while it is open. Shake works on the home screen and in the reveal.
 **Date** kind: pick a food place + an activity where `haversine ≤ 1.5 km`.
 A place's kind is its category's `kind` (`food` | `activity`); without it, tag `food` → food, else activity.
@@ -199,7 +200,7 @@ District = `address.city_district ?? address.suburb ?? address.borough`. Debounc
 ### 4.7 PlaceSheet (detail)
 View mode: emoji, name, category, district, distance, price, description; **Prowadź** and **Byliśmy!**; small Pieszo / Komunikacją / Mapy links; my stars (tap the current star to clear), other people's ratings, notes, tags, visit summary.
 "Byliśmy!" adds today's date to `visits` and asks for a reaction: 😍 = 5, 🙂 = 4, 😕 = 2 stars, saved as my rating. "Cofnij" removes the visit. Without a name set, the first rating asks for it in place.
-Edit mode (pencil): price, description, notes, my rating note, hours, setting, seasons, tags, visits, Delete (confirm dialog). Text fields save only on an explicit Save tap; unsaved text is kept in memory.
+Edit mode (pencil): price, description, notes, my rating note, hours, setting, seasons, break after a visit (`revisitMonths`), tags, visits, Delete (confirm dialog). Text fields save only on an explicit Save tap; unsaved text is kept in memory.
 
 ### 4.8 Map
 - Clusters are computed in `src/lib/cluster.ts`: a pure, nested hierarchy of levels 8–17 (greedy, 36 px radius, 512 px tiles); level 17 shows every place. Places within 36 px of each other at level 17 get display coordinates on a small ring (at least 44 px apart); the real data is not changed.

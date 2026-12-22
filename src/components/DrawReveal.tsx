@@ -98,7 +98,10 @@ function Inner({ r }: { r: Reveal }) {
     return () => clearInterval(id);
   }, [rolling, r.seq]);
 
-  const again = () => { if (startDraw() === 'nopair') showToast(t.random.noCombo, 'err'); };
+  const again = () => {
+    const res = startDraw();
+    if (res !== 'ok') showToast(res === 'nopair' ? t.random.noCombo : t.random.none, 'err'); // the pool can be empty after "Byliśmy!" on a place with a break
+  };
   const href = r.places.length === 2 ? googleComboLink(r.places[0], r.places[1]) : googleDriveLink(r.places[0]);
 
   return (

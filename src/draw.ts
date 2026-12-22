@@ -5,6 +5,7 @@ import { defaultFilters, distanceTo } from './lib/filter';
 import { pickCombo, weightedPick, kindOf } from './lib/random';
 import { contextReasons, contextualPool, fetchWeather, seasonOf, weatherKind, type PickContext, type WeatherInfo } from './lib/weather';
 import { CENTER, haversineKm } from './lib/geo';
+import { lastVisitDate, restingUntil } from './lib/revisit';
 import { t } from './i18n';
 
 export type DrawKind = 'food' | 'activity' | 'date';
@@ -72,22 +73,18 @@ export const drawMood = signal<DrawMood | null>(null);
 /** Set when "near home" was tapped without a home: saving the home point then turns the mood on. */
 export const homeIntent = signal(false);
 
-/** Latest visit as a local date (max, not visits[0]); null when there is none or it is malformed. */
-function lastVisitDate(p: Place): Date | null {
-  const last = p.visits.reduce((m, v) => (v > m ? v : m), '');
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(last);
-  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
-}
+/** On a break after a visit (`revisitMonths`); call it inside a computed that reads `nowTick`. */
+const resting = (p: Place) => !!restingUntil(p);
 function moodOk(p: Place, mood: DrawMood, home: { lat: number; lng: number } | null): boolean {
   if (mood === 'new') return p.visits.length === 0;
   if (mood === 'home') return !!home && haversineKm(home, p) <= HOME_KM;
   const d = lastVisitDate(p);
-  return !!d && (Date.now() - d.getTime()) / 86400000 > LONG_AGO_DAYS;
+  return !!d && !resting(p) && (Date.now() - d.getTime()) / 86400000 > LONG_AGO_DAYS;
 }
 /** "Long ago" and "new" only show when they would change something; "near home" always does. */
 export const availableMoods = computed<DrawMood[]>(() => {
   nowTick.value;
-  const all = allPlaces.value;
+  const all = allPlaces.value.filter((p) => !resting(p));
   return MOODS.filter((m) => {
     if (m === 'home') return true;
     const n = all.filter((p) => moodOk(p, m, null)).length;
@@ -143,7 +140,8 @@ const inMood = (p: Place) => { const m = activeMood.value; return !m || moodOk(p
 export const drawPool = computed<Place[]>(() => {
   const kind = drawKind.value;
   const cats = categories.value;
-  const base = drawablePlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && notHidden(p) && inMood(p));
+  nowTick.value; // a break can end while the app is open
+  const base = drawablePlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && notHidden(p) && !resting(p) && inMood(p));
   return contextualPool(base, ctx.value);
 });
 /** Weather/season reasons to show: only the ones that really change the odds in this pool. */
@@ -155,7 +153,10 @@ export const drawReasons = computed(() =>
   }),
 );
 /** All places that are still live (not hidden today, within the distance): the combo's fallback. */
-const livePlaces = computed(() => allPlaces.value.filter((p) => withinKm(p) && notHidden(p) && (activeMood.value !== 'home' || inMood(p))));
+const livePlaces = computed(() => {
+  nowTick.value;
+  return allPlaces.value.filter((p) => withinKm(p) && notHidden(p) && !resting(p) && (activeMood.value !== 'home' || inMood(p)));
+});
 
 /** Category kinds: a category without `kind` counts as activity, like places do. */
 export const catKind = (id: string) => categories.value.find((c) => c.id === id)?.kind ?? 'activity';

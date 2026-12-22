@@ -47,6 +47,8 @@ export interface Place {
   setting?: Setting;
   /** Seasons the place is best in. Missing/empty = year-round. */
   seasons?: Season[];
+  /** Break after a visit: the place is not drawn again for this many months (e.g. museums). Missing = no break. */
+  revisitMonths?: 1 | 3 | 6 | 12 | 24;
   /** OSM opening_hours syntax, e.g. "Mo-Fr 08:00-20:00; Sa,Su 10:00-18:00". */
   hours?: string;
   /** Per-person ratings keyed by the rater's display name. */

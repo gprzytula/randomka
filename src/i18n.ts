@@ -219,6 +219,10 @@ export const pl = {
     seasons: 'Sezon',
     seasonSummer: 'Lato',
     seasonWinter: 'Zima',
+    revisit: 'Przerwa po wizycie',
+    revisitNone: 'Bez przerwy',
+    revisitMonths: (n: number) => `${n} ${plural(n, 'miesiąc', 'miesiące', 'miesięcy')}`,
+    revisitBack: (date: string) => `Wraca do losowania: ${date}`,
     ratingMine: 'Twoja ocena',
     ratingAverage: (avg: string, n: number) => `Średnia ${avg} (${n})`,
     ratingNote: 'Twoja notatka…',
@@ -255,7 +259,7 @@ export const pl = {
     fields: {
       name: 'nazwa', category: 'kategoria', tags: 'tagi', lat: 'położenie', lng: 'położenie', address: 'adres', district: 'dzielnica',
       googleUrl: 'link do Map', googlePlaceId: 'identyfikator miejsca', status: 'status', price: 'cena', description: 'opis', notes: 'notatki',
-      setting: 'wnętrze/zewnątrz', seasons: 'sezon', hours: 'godziny', visits: 'wizyty',
+      setting: 'wnętrze/zewnątrz', seasons: 'sezon', revisitMonths: 'przerwa po wizycie', hours: 'godziny', visits: 'wizyty',
     } as Record<string, string>,
   },
   add: {
@@ -573,6 +577,10 @@ export const en: Dict = {
     seasons: 'Season',
     seasonSummer: 'Summer',
     seasonWinter: 'Winter',
+    revisit: 'Break after a visit',
+    revisitNone: 'No break',
+    revisitMonths: (n: number) => `${n} month${n === 1 ? '' : 's'}`,
+    revisitBack: (date: string) => `Back in the draw: ${date}`,
     ratingMine: 'Your rating',
     ratingAverage: (avg: string, n: number) => `Average ${avg} (${n})`,
     ratingNote: 'Your note…',
@@ -609,7 +617,7 @@ export const en: Dict = {
     fields: {
       name: 'name', category: 'category', tags: 'tags', lat: 'location', lng: 'location', address: 'address', district: 'district',
       googleUrl: 'Maps link', googlePlaceId: 'place id', status: 'status', price: 'price', description: 'description', notes: 'notes',
-      setting: 'indoor/outdoor', seasons: 'season', hours: 'hours', visits: 'visits',
+      setting: 'indoor/outdoor', seasons: 'season', revisitMonths: 'break after a visit', hours: 'hours', visits: 'visits',
     } as Record<string, string>,
   },
   add: {
