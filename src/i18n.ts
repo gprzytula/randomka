@@ -36,22 +36,26 @@ export function plural(n: number, one: string, few: string, many: string): strin
 }
 
 const TAGS_PL: Record<string, string> = {
-  aquapark: 'aquapark', arcade: 'salon gier', autumn: 'jesień', bakery: 'piekarnia', bar: 'bar', bbq: 'grill', beer: 'piwo',
-  billiards: 'bilard', 'board-games': 'gry planszowe', bowling: 'bowling', 'bubble-tea': 'bubble tea', burger: 'burger',
-  chicken: 'kurczak', chinese: 'chińskie', cocktails: 'koktajle', coffee: 'kawa', dessert: 'desery', events: 'wydarzenia',
+  aquapark: 'aquapark', arcade: 'salon gier', art: 'sztuka', autumn: 'jesień', bakery: 'piekarnia', bar: 'bar',
+  bbq: 'grill', beach: 'plaża', beer: 'piwo', billiards: 'bilard', 'board-games': 'gry planszowe', bowling: 'bowling',
+  'bubble-tea': 'bubble tea', burger: 'burger', chicken: 'kurczak', chinese: 'chińskie', cinema: 'kino', climbing: 'wspinaczka',
+  cocktails: 'koktajle', coffee: 'kawa', comedy: 'komedia', dessert: 'desery', 'escape-room': 'escape room', events: 'wydarzenia',
   food: 'jedzenie', games: 'gry', garden: 'ogród', georgian: 'gruzińskie', 'gluten-free': 'bez glutenu', golf: 'golf',
-  hotpot: 'hot pot', indoor: 'w środku', italian: 'włoskie', japanese: 'japońskie', karaoke: 'karaoke', karting: 'karting',
-  kayak: 'kajaki', korean: 'koreańskie', mexican: 'meksykańskie', 'middle-eastern': 'bliskowschodnie', 'milk-bar': 'bar mleczny',
-  noodles: 'makaron', onigiri: 'onigiri', 'outside-warsaw': 'poza Warszawą', park: 'park', pinball: 'flipery', pizza: 'pizza',
+  hotpot: 'hot pot', 'ice-skating': 'łyżwy', indoor: 'w środku', italian: 'włoskie', japanese: 'japońskie', jazz: 'jazz',
+  karaoke: 'karaoke', karting: 'karting', kayak: 'kajaki', korean: 'koreańskie', 'live-music': 'muzyka na żywo', mexican: 'meksykańskie',
+  'middle-eastern': 'bliskowschodnie', 'milk-bar': 'bar mleczny', museum: 'muzeum', nature: 'przyroda', noodles: 'makaron', onigiri: 'onigiri',
+  'outside-warsaw': 'poza Warszawą', padel: 'padel', palace: 'pałac', park: 'park', pinball: 'flipery', pizza: 'pizza',
   planetarium: 'planetarium', polish: 'polskie', pub: 'pub', pumpkins: 'dynie', quiz: 'quiz', 'rage-room': 'rage room',
-  ramen: 'ramen', riverside: 'nad rzeką', seafood: 'owoce morza', seasonal: 'sezonowe', sernik: 'sernik', snooker: 'snooker',
-  spa: 'spa', spanish: 'hiszpańskie', sports: 'sport', summer: 'lato', sushi: 'sushi', taiwanese: 'tajwańskie', tea: 'herbata',
-  team: 'dla grupy', thai: 'tajskie', trampolines: 'trampoliny', uzbek: 'uzbeckie', vegan: 'wegańskie', vietnamese: 'wietnamskie',
-  walk: 'spacer', whisky: 'whisky', wine: 'wino',
+  ramen: 'ramen', retro: 'retro', riverside: 'nad rzeką', sauna: 'sauna', seafood: 'owoce morza', seasonal: 'sezonowe',
+  sernik: 'sernik', shooting: 'strzelnica', snooker: 'snooker', spa: 'spa', spanish: 'hiszpańskie', sports: 'sport',
+  summer: 'lato', sushi: 'sushi', taiwanese: 'tajwańskie', tea: 'herbata', team: 'dla grupy', thai: 'tajskie',
+  trampolines: 'trampoliny', uzbek: 'uzbeckie', vegan: 'wegańskie', vietnamese: 'wietnamskie', viewpoint: 'punkt widokowy', walk: 'spacer',
+  whisky: 'whisky', wine: 'wino', winter: 'zima', zoo: 'zoo',
 };
 const TAGS_EN: Record<string, string> = {
   'board-games': 'board games', 'bubble-tea': 'bubble tea', 'middle-eastern': 'middle eastern', 'milk-bar': 'milk bar',
   'outside-warsaw': 'outside Warsaw', 'rage-room': 'rage room',
+  'escape-room': 'escape room', 'ice-skating': 'ice skating', 'live-music': 'live music',
 };
 
 /** Display label of a tag id (ids stay English in the data). Unknown ids show as themselves. */

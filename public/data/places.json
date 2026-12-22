@@ -2283,6 +2283,7 @@
       "googleUrl": "https://maps.google.com/?cid=3440860368718673115",
       "description": "Pełnokopułowe filmy o kosmosie i zorzy polarnej w ciemnej sali; większość seansów jest po polsku.",
       "setting": "indoor",
+      "revisitMonths": 6,
       "visits": [],
       "addedAt": "2026-12-20T16:02:36.731Z"
     },
@@ -2441,6 +2442,653 @@
       "visits": [],
       "addedAt": "2026-12-22T17:51:44.030Z",
       "addedBy": "ola"
+    },
+    {
+      "id": "muzeum-sztuki-nowoczesnej-3usb",
+      "name": "Muzeum Sztuki Nowoczesnej",
+      "category": "dates",
+      "tags": [
+        "museum",
+        "art"
+      ],
+      "lat": 52.233145,
+      "lng": 21.009257,
+      "address": "Marszałkowska 103, 00-110 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=1190524694409176343",
+      "description": "Sztuka nowoczesna na zmieniających się wystawach i własne kino KINOMUZEUM.",
+      "setting": "indoor",
+      "revisitMonths": 6,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "neon-muzeum-fycw",
+      "name": "Neon Muzeum",
+      "category": "dates",
+      "tags": [
+        "museum",
+        "retro"
+      ],
+      "lat": 52.231848,
+      "lng": 21.00677,
+      "address": "Pl. Defilad 1, 00-901 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=2679302569509979232",
+      "price": 1,
+      "description": "Neony z czasów zimnej wojny w Pałacu Kultury i Nauki, na 4. piętrze.",
+      "setting": "indoor",
+      "revisitMonths": 12,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "kino-iluzjon-8uzx",
+      "name": "Kino Iluzjon",
+      "category": "dates",
+      "tags": [
+        "cinema"
+      ],
+      "lat": 52.205627,
+      "lng": 21.010832,
+      "address": "Ludwika Narbutta 50A, 02-541 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=14137867734776061377",
+      "description": "Kino Filmoteki Narodowej z klasyką kina oraz nowymi filmami.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "kino-muranow-h0ww",
+      "name": "Kino Muranów",
+      "category": "dates",
+      "tags": [
+        "cinema"
+      ],
+      "lat": 52.244962,
+      "lng": 20.999682,
+      "address": "Gen. W. Andersa 5, 00-147 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=3741956104368001642",
+      "description": "Kino artystyczne z premierami filmowymi oraz cyklami pokazów.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "muzeum-plakatu-w-wilanowie-armu",
+      "name": "Muzeum Plakatu w Wilanowie",
+      "category": "dates",
+      "tags": [
+        "museum",
+        "art"
+      ],
+      "lat": 52.164021,
+      "lng": 21.088145,
+      "address": "Stanisława Kostki Potockiego 10/16, 02-958 Warszawa",
+      "district": "Wilanów",
+      "googleUrl": "https://maps.google.com/?cid=7469582495522748849",
+      "description": "Polskie plakaty w zmieniających się ekspozycjach, muzeum otwarte ponownie w marcu 2026 roku.",
+      "setting": "indoor",
+      "revisitMonths": 6,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "muzeum-polskiej-wodki-j47o",
+      "name": "Muzeum Polskiej Wódki",
+      "category": "dates",
+      "tags": [
+        "museum"
+      ],
+      "lat": 52.255364,
+      "lng": 21.046004,
+      "address": "Plac Konesera 1, 03-736 Warszawa",
+      "district": "Praga-Północ",
+      "googleUrl": "https://maps.google.com/?cid=16394002142780757121",
+      "description": "Historia polskiej wódki w zespole Koneser; zwiedzanie z przewodnikiem i degustacją.",
+      "setting": "indoor",
+      "revisitMonths": 12,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "taras-widokowy-pkin-t6gz",
+      "name": "Taras widokowy PKiN",
+      "category": "dates",
+      "tags": [
+        "viewpoint"
+      ],
+      "lat": 52.232034,
+      "lng": 21.006674,
+      "address": "Pl. Defilad 1, 00-110 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=3827654549619645118",
+      "price": 1,
+      "description": "Panorama miasta z wysokości 114 m, na 30. piętrze Pałacu Kultury i Nauki.",
+      "revisitMonths": 12,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "muzeum-swiat-iluzji-g8ae",
+      "name": "Muzeum Świat Iluzji",
+      "category": "dates",
+      "tags": [
+        "museum"
+      ],
+      "lat": 52.249528,
+      "lng": 21.011853,
+      "address": "Rynek Starego Miasta 21, 00-272 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=11391665381400838700",
+      "price": 1,
+      "description": "Złudzenia optyczne i pokoje luster przy Rynku Starego Miasta.",
+      "setting": "indoor",
+      "revisitMonths": 12,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "jassmine-j7gr",
+      "name": "Jassmine",
+      "category": "dates",
+      "tags": [
+        "jazz",
+        "live-music"
+      ],
+      "lat": 52.223023,
+      "lng": 21.007372,
+      "address": "Wilcza 73, 00-671 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=17374469529437486200",
+      "description": "Klub jazzowy w Śródmieściu, z koncertami i muzyką na żywo.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "klub-komediowy-irul",
+      "name": "Klub Komediowy",
+      "category": "dates",
+      "tags": [
+        "comedy"
+      ],
+      "lat": 52.219793,
+      "lng": 21.017062,
+      "address": "Nowowiejska 1, 00-643 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=11974556536821415855",
+      "price": 2,
+      "description": "Improwizowana komedia i przedstawienia sceniczne, z barem.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "palac-w-wilanowie-gp8c",
+      "name": "Pałac w Wilanowie",
+      "category": "dates",
+      "tags": [
+        "museum",
+        "palace",
+        "garden"
+      ],
+      "lat": 52.165175,
+      "lng": 21.090508,
+      "address": "Stanisława Kostki Potockiego 10/16, 02-958 Warszawa",
+      "district": "Wilanów",
+      "googleUrl": "https://maps.google.com/?cid=5800517899360163105",
+      "description": "Barokowy pałac króla Jana III Sobieskiego z ogrodami.",
+      "notes": "Pałac zamknięty do 31.01.2027",
+      "setting": "indoor",
+      "revisitMonths": 12,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "stacja-muzeum-505j",
+      "name": "Stacja Muzeum",
+      "category": "dates",
+      "tags": [
+        "museum"
+      ],
+      "lat": 52.226374,
+      "lng": 20.987058,
+      "address": "Towarowa 3, 00-811 Warszawa",
+      "district": "Wola",
+      "googleUrl": "https://maps.google.com/?cid=10063275960014690225",
+      "price": 1,
+      "description": "Muzeum kolejnictwa z modelami i zabytkowymi pociągami.",
+      "notes": "Nieczynne do 26.12.2026, skansen zamknięty od grudnia 2026",
+      "setting": "indoor",
+      "revisitMonths": 12,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "muzeum-warszawskiej-pragi-exs6",
+      "name": "Muzeum Warszawskiej Pragi",
+      "category": "dates",
+      "tags": [
+        "museum"
+      ],
+      "lat": 52.25161,
+      "lng": 21.039266,
+      "address": "Targowa 50/52, 03-733 Warszawa",
+      "district": "Praga-Północ",
+      "googleUrl": "https://maps.google.com/?cid=17790914472567275563",
+      "price": 1,
+      "description": "Historia i codzienne życie prawobrzeżnej części Warszawy.",
+      "setting": "indoor",
+      "revisitMonths": 12,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "warsaw-arcade-museum-xrdo",
+      "name": "Warsaw Arcade Museum",
+      "category": "games",
+      "tags": [
+        "arcade",
+        "retro",
+        "games"
+      ],
+      "lat": 52.194584,
+      "lng": 20.923782,
+      "address": "Al. Jerozolimskie 200, 02-486 Warszawa",
+      "district": "Włochy",
+      "googleUrl": "https://maps.google.com/?cid=6875439562966060698",
+      "price": 2,
+      "description": "Ponad sto oryginalnych automatów zręcznościowych, w które można grać.",
+      "setting": "indoor",
+      "revisitMonths": 6,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "warszawskie-muzeum-komputerow-i-gier-79d4",
+      "name": "Warszawskie Muzeum Komputerów i Gier",
+      "category": "games",
+      "tags": [
+        "museum",
+        "retro",
+        "games"
+      ],
+      "lat": 52.217314,
+      "lng": 21.005441,
+      "address": "al. Niepodległości 208b, 00-609 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=15487810028822450620",
+      "price": 2,
+      "description": "Stare komputery i konsole, na których można zagrać.",
+      "notes": "Wejście z przejścia podziemnego, pawilon 28",
+      "setting": "indoor",
+      "revisitMonths": 12,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "room-escape-warszawa-d4pm",
+      "name": "Room Escape Warszawa",
+      "category": "games",
+      "tags": [
+        "escape-room",
+        "team"
+      ],
+      "lat": 52.221077,
+      "lng": 21.015022,
+      "address": "Jana i Jędrzeja Śniadeckich 1/15, 00-655 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=13528516322281106702",
+      "price": 3,
+      "description": "Pokoje zagadek w centrum; termin warto zarezerwować wcześniej, a we dwoje gra się taniej.",
+      "setting": "indoor",
+      "revisitMonths": 6,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "strzelnica-fso-r8ck",
+      "name": "Strzelnica FSO",
+      "category": "games",
+      "tags": [
+        "shooting"
+      ],
+      "lat": 52.281673,
+      "lng": 21.014195,
+      "address": "Jagiellońska 88/10B, Warszawa",
+      "district": "Praga-Północ",
+      "googleUrl": "https://maps.google.com/?cid=12493130962735141268",
+      "price": 4,
+      "description": "Strzelnica z gotowymi pakietami strzeleckimi do wyboru.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "crux-7t9y",
+      "name": "Crux",
+      "category": "sport",
+      "tags": [
+        "climbing"
+      ],
+      "lat": 52.224537,
+      "lng": 21.010153,
+      "address": "Hoża 51, 00-681 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=17393722336363066844",
+      "price": 2,
+      "description": "Bouldering w dawnej serowarni w centrum miasta, z wypożyczalnią butów.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "murall-annopol-j7a4",
+      "name": "Murall Annopol",
+      "category": "sport",
+      "tags": [
+        "climbing"
+      ],
+      "lat": 52.302343,
+      "lng": 21.019976,
+      "address": "Annopol 3, 03-236 Warszawa",
+      "district": "Białołęka",
+      "googleUrl": "https://maps.google.com/?cid=8771225756054971889",
+      "price": 2,
+      "description": "Duże centrum wspinaczkowe z wprowadzającą lekcją dla początkujących.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "interpadel-warszawa-s978",
+      "name": "InterPadel Warszawa",
+      "category": "sport",
+      "tags": [
+        "padel"
+      ],
+      "lat": 52.172925,
+      "lng": 20.988609,
+      "address": "Bokserska 66A, 02-690 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=12285398764297764991",
+      "description": "Korty do padla oraz wypożyczalnia rakiet na miejscu.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "lodowisko-stegny-5ga1",
+      "name": "Lodowisko Stegny",
+      "category": "sport",
+      "tags": [
+        "ice-skating",
+        "winter"
+      ],
+      "lat": 52.187424,
+      "lng": 21.042733,
+      "address": "Inspektowa 1, 02-711 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=4083079980145279308",
+      "price": 1,
+      "description": "Łyżwy pod gołym niebem na 400-metrowym torze, z wypożyczalnią na miejscu.",
+      "setting": "outdoor",
+      "seasons": [
+        "winter"
+      ],
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "lodowisko-osir-ochota-h9p3",
+      "name": "Lodowisko OSiR Ochota",
+      "category": "sport",
+      "tags": [
+        "ice-skating",
+        "winter"
+      ],
+      "lat": 52.214845,
+      "lng": 20.973686,
+      "address": "Rokosowska 10, 02-348 Warszawa",
+      "district": "Ochota",
+      "googleUrl": "https://maps.google.com/?cid=17338082155461795481",
+      "price": 1,
+      "description": "Miejskie lodowisko Ośrodka Sportu i Rekreacji Ochota z wypożyczalnią łyżew.",
+      "setting": "outdoor",
+      "seasons": [
+        "winter"
+      ],
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "klub-laznia-m6tm",
+      "name": "Klub Łaźnia",
+      "category": "wellness",
+      "tags": [
+        "sauna",
+        "spa"
+      ],
+      "lat": 52.186635,
+      "lng": 21.025188,
+      "address": "Puławska 119, 02-707 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=17830595175763164321",
+      "description": "Klub łaźni i saun, w którym można skorzystać z masaży.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "wodny-park-warszawianka-2cm3",
+      "name": "Wodny Park Warszawianka",
+      "category": "wellness",
+      "tags": [
+        "aquapark",
+        "sauna"
+      ],
+      "lat": 52.195295,
+      "lng": 21.026059,
+      "address": "Dominika Merliniego 4, 02-511 Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=9925886094260395610",
+      "description": "Baseny, zjeżdżalnie oraz strefa spa w jednym obiekcie na Mokotowie.",
+      "setting": "indoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "zoo-warszawa-fjti",
+      "name": "ZOO Warszawa",
+      "category": "outdoor",
+      "tags": [
+        "zoo",
+        "walk"
+      ],
+      "lat": 52.258109,
+      "lng": 21.021576,
+      "address": "Ratuszowa 1/3, 03-461 Warszawa",
+      "district": "Praga-Północ",
+      "googleUrl": "https://maps.google.com/?cid=1834887796753411741",
+      "price": 2,
+      "description": "Miejski ogród zoologiczny na prawym brzegu Wisły, otwarty codziennie.",
+      "setting": "outdoor",
+      "revisitMonths": 6,
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "lazienki-krolewskie-xemh",
+      "name": "Łazienki Królewskie",
+      "category": "outdoor",
+      "tags": [
+        "park",
+        "walk"
+      ],
+      "lat": 52.214673,
+      "lng": 21.032894,
+      "address": "Agrykola 1, 00-460 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=10112470542589209201",
+      "description": "Królewski park z Pałacem na Wodzie, stawami i alejami na długi spacer.",
+      "setting": "outdoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "ogrod-buw-ii5t",
+      "name": "Ogród BUW",
+      "category": "outdoor",
+      "tags": [
+        "garden",
+        "walk"
+      ],
+      "lat": 52.2436,
+      "lng": 21.024037,
+      "address": "Dobra 56/66, 00-312 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=9240723110896322544",
+      "description": "Ogród na dachu Biblioteki Uniwersyteckiej z widokiem na miasto.",
+      "notes": "Górna część ogrodu zwykle zamknięta zimą",
+      "setting": "outdoor",
+      "seasons": [
+        "summer"
+      ],
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "las-bielanski-pqqr",
+      "name": "Las Bielański",
+      "category": "outdoor",
+      "tags": [
+        "nature",
+        "walk"
+      ],
+      "lat": 52.284665,
+      "lng": 20.968093,
+      "address": "Podleśna 45-57, 01-651 Warszawa",
+      "district": "Bielany",
+      "googleUrl": "https://maps.google.com/?cid=14296904433943295556",
+      "description": "Stary las dębowy, objęty ochroną jako rezerwat przyrody.",
+      "setting": "outdoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "las-kabacki-4u6t",
+      "name": "Las Kabacki",
+      "category": "outdoor",
+      "tags": [
+        "nature",
+        "walk"
+      ],
+      "lat": 52.116736,
+      "lng": 21.059249,
+      "address": "Las Kabacki, Warszawa",
+      "district": "Ursynów",
+      "googleUrl": "https://maps.google.com/?cid=6530321612709789056",
+      "description": "Duży las w południowej części miasta, objęty ochroną jako rezerwat.",
+      "setting": "outdoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "bulwary-wislane-dqgh",
+      "name": "Bulwary Wiślane",
+      "category": "outdoor",
+      "tags": [
+        "riverside",
+        "walk"
+      ],
+      "lat": 52.244693,
+      "lng": 21.025299,
+      "address": "Bulwar Gen. George'a Smitha Pattona, 00-401 Warszawa",
+      "district": "Śródmieście",
+      "googleUrl": "https://maps.google.com/?cid=12018462889704034281",
+      "description": "Promenada wzdłuż Wisły, najbardziej gwarna latem.",
+      "setting": "outdoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "plaza-poniatowka-ur4j",
+      "name": "Plaża Poniatówka",
+      "category": "outdoor",
+      "tags": [
+        "beach",
+        "riverside",
+        "summer"
+      ],
+      "lat": 52.236528,
+      "lng": 21.042083,
+      "address": "Plaża Poniatówka, Warszawa",
+      "district": "Praga-Południe",
+      "googleUrl": "https://maps.google.com/?cid=9345079015266508505",
+      "description": "Piaszczysta miejska plaża nad Wisłą w dzielnicy Praga-Południe.",
+      "setting": "outdoor",
+      "seasons": [
+        "summer"
+      ],
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "park-skaryszewski-1kku",
+      "name": "Park Skaryszewski",
+      "category": "outdoor",
+      "tags": [
+        "park",
+        "walk"
+      ],
+      "lat": 52.242052,
+      "lng": 21.054391,
+      "address": "Park Skaryszewski, Warszawa",
+      "district": "Praga-Południe",
+      "googleUrl": "https://maps.google.com/?cid=11788704530278625721",
+      "description": "Duży park z jeziorami i wodospadem w dzielnicy Praga-Południe.",
+      "setting": "outdoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "kepa-potocka-ijdy",
+      "name": "Kępa Potocka",
+      "category": "outdoor",
+      "tags": [
+        "park",
+        "walk"
+      ],
+      "lat": 52.279059,
+      "lng": 20.990045,
+      "address": "Kępa Potocka, Warszawa",
+      "district": "Żoliborz",
+      "googleUrl": "https://maps.google.com/?cid=15450678393689975484",
+      "description": "Park wzdłuż kanału na Żoliborzu, dobry na spokojny spacer.",
+      "setting": "outdoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
+    },
+    {
+      "id": "kopiec-powstania-warszawskiego-xfvy",
+      "name": "Kopiec Powstania Warszawskiego",
+      "category": "outdoor",
+      "tags": [
+        "viewpoint",
+        "walk"
+      ],
+      "lat": 52.211176,
+      "lng": 21.056007,
+      "address": "Kopiec Powstania Warszawskiego, Warszawa",
+      "district": "Mokotów",
+      "googleUrl": "https://maps.google.com/?cid=15246796641895968259",
+      "description": "Kopiec upamiętniający Powstanie Warszawskie, z widokiem na miasto.",
+      "setting": "outdoor",
+      "visits": [],
+      "addedAt": "2026-12-22T18:40:08.393Z"
     }
   ]
 }
