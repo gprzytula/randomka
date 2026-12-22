@@ -3,6 +3,7 @@ import { activeFilterCount } from '../lib/filter';
 import { t } from '../i18n';
 import { Icon } from './Icon';
 import { Mascot } from './Mascot';
+import { QuickFilters } from './QuickFilters';
 
 /** Search + filter button. The filters themselves are a bottom sheet on `#/<tab>/filters`. */
 export function TopBar({ tab, filtersOpen }: { tab: 'map' | 'list'; filtersOpen: boolean }) {
@@ -33,6 +34,7 @@ export function TopBar({ tab, filtersOpen }: { tab: 'map' | 'list'; filtersOpen:
           <Icon name="filter" />{count > 0 && <span class="badge">{count}</span>}
         </button>
       </div>
+      <QuickFilters />
       <div class="count-line">{t.places(filteredPlaces.value.length)}</div>
     </header>
   );

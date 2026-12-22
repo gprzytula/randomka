@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { allDistricts, allTags, categories, dietTags, filteredPlaces, filters, hasHours, locationState, setMaxKm, userLocation } from '../state';
+import { allDistricts, allTags, categories, dietTags, filteredPlaces, filters, hasHours, locationState, setFilterKind, setMaxKm, userLocation } from '../state';
 import { activeFilterCount, defaultFilters, norm } from '../lib/filter';
 import type { SortKey } from '../types';
 import { priceLabel } from '../lib/price';
@@ -7,7 +7,8 @@ import { t, tagLabel } from '../i18n';
 import { tagMatches } from '../lib/tags';
 import { BottomSheet } from './BottomSheet';
 
-const DIET_LABEL: Record<string, string> = { vegan: t.filterPanel.vegan, 'gluten-free': t.filterPanel.glutenFree };
+export const DIET_LABEL: Record<string, string> = { vegan: t.filterPanel.vegan, 'gluten-free': t.filterPanel.glutenFree };
+const KINDS: [typeof filters.value.kind, string][] = [[null, t.random.all], ['food', '🍽️ ' + t.quick.food], ['activity', '🎟️ ' + t.quick.activity]];
 const DISTANCES = [null, 2, 5, 10];
 const TOP_TAGS = 8;
 const MAX_FOUND = 20;
@@ -66,9 +67,17 @@ export function FilterSheet({ onClose }: { onClose: () => void }) {
       <div class="sheet-body filter-sheet">
         <h2>{t.filters}</h2>
         <section>
+          <h3>{t.filterPanel.kind}</h3>
+          <div class="chips tight">
+            {KINDS.map(([k, label]) => (
+              <button key={k ?? 'any'} class={'chip' + (f.kind === k ? ' on' : '')} aria-pressed={f.kind === k} onClick={() => setFilterKind(k)}>{label}</button>
+            ))}
+          </div>
+        </section>
+        <section>
           <h3>{t.filterPanel.categories}</h3>
           <div class="cat-grid">
-            {categories.value.map((c) => (
+            {categories.value.filter((c) => !f.kind || (c.kind ?? 'activity') === f.kind).map((c) => (
               <button key={c.id} class={'chip' + (f.categories.includes(c.id) ? ' on' : '')} aria-pressed={f.categories.includes(c.id)} style={{ '--c': c.color }} onClick={() => set({ categories: toggle(f.categories, c.id) })}>
                 {c.emoji} {c.name}
               </button>

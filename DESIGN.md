@@ -102,6 +102,7 @@ src/
   components/
     TopBar.tsx          brand + mini mascot, search box, filter toggle, settings (map and list tabs only)
     BottomSheet.tsx     shared sheet: scrim, drag and flick, Escape, fixed footer
+    QuickFilters.tsx    one-tap filter chips under the search box (kind, open now, cheap, 2 km, diet)
     FilterSheet.tsx     filters as a bottom sheet with a live "Pokaż N miejsc" button
     OutboxPill.tsx, OutboxSheet.tsx  "N zmian do wysłania" and the list of changes to send
     NamePrompt.tsx      asks for a name in place on the first rating
@@ -139,7 +140,8 @@ Starting a draw pushes `#/random/draw`; a redraw does not push. Android back clo
 
 ### 4.3 Filtering and sorting
 Filters: `text` (name/notes/address/tags, case- and diacritic-insensitive, `normalize('NFD')`),
-`categories[]` (OR), `tags[]` (AND), `diet[]`, `prices[]` (OR; empty = any, and a non-empty list excludes places with no price), `openNow` (places with unknown hours stay), `district`, `maxKm` (ignored until the location is known).
+`kind` (food | activity: the whole category group; `setFilterKind` drops selected categories of the other kind, and it resets when categories of the other kind get selected elsewhere), `categories[]` (OR), `tags[]` (AND), `diet[]`, `prices[]` (OR; empty = any, and a non-empty list excludes places with no price), `openNow` (places with unknown hours stay), `district`, `maxKm` (ignored until the location is known).
+A quick filter row under the search box (`QuickFilters.tsx`, map and list) gives one-tap toggles: Food / Activities, open now, cheap, up to 2 km and diet tags. The draw ignores `kind` (`drawablePlaces`): it picks its own kind.
 Sort: `distance` (when location is known, otherwise falls back), `rating`, `name`, `recent` (addedAt), `lastVisited`.
 Location: `navigator.geolocation.watchPosition`, started after the user taps the "📍 near me" button
 (no permission prompt on load).

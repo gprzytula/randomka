@@ -1,6 +1,6 @@
 import { computed, effect, signal } from '@preact/signals';
 import type { Place } from './types';
-import { allPlaces, categories, filteredPlaces, filters, homeLocation, leaveOverlay, navigate, recordPick, route, showToast, userLocation, weatherDefault, hasSeasons } from './state';
+import { allPlaces, categories, drawablePlaces, filters, homeLocation, leaveOverlay, navigate, recordPick, route, showToast, userLocation, weatherDefault, hasSeasons } from './state';
 import { defaultFilters, distanceTo } from './lib/filter';
 import { pickCombo, weightedPick, kindOf } from './lib/random';
 import { contextReasons, contextualPool, fetchWeather, seasonOf, weatherKind, type PickContext, type WeatherInfo } from './lib/weather';
@@ -130,7 +130,7 @@ export function restoreHidden() {
 
 // ---------------------------------------------------------------- pool
 
-/** The shared distance limit (filters.maxKm); filteredPlaces already applies it, the date combo's fallback list needs it too. */
+/** The shared distance limit (filters.maxKm); drawablePlaces already applies it, the date combo's fallback list needs it too. */
 const withinKm = (p: Place) => {
   const km = filters.value.maxKm;
   if (km === null) return true;
@@ -143,7 +143,7 @@ const inMood = (p: Place) => { const m = activeMood.value; return !m || moodOk(p
 export const drawPool = computed<Place[]>(() => {
   const kind = drawKind.value;
   const cats = categories.value;
-  const base = filteredPlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && notHidden(p) && inMood(p));
+  const base = drawablePlaces.value.filter((p) => (kind === 'date' || kindOf(p, cats) === kind) && notHidden(p) && inMood(p));
   return contextualPool(base, ctx.value);
 });
 /** Weather/season reasons to show: only the ones that really change the odds in this pool. */

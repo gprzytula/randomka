@@ -82,7 +82,7 @@
 | | |
 |---|---|
 | 🗺️ **Map** | All places as emoji pins, with what's near you. |
-| 🔍 **List and filters** | Category, price, distance, tags, district and "open now". |
+| 🔍 **List and filters** | One-tap quick filters (food, activities, open now, cheap, up to 2 km), plus category, price, distance, tags, district and "open now". |
 | ⭐ **Your own stars** | Each person rates a place separately. |
 | 🌙 **Cozy settings** | Polish or English. Light or dark follows your phone. |
 

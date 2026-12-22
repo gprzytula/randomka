@@ -89,7 +89,9 @@ export const pl = {
     stars: (n: number) => `${n} z 5 gwiazdek`,
     removeTag: (tg: string) => `Usuń tag ${tagLabel(tg)}`,
   },
+  quick: { label: 'Szybkie filtry', food: 'Jedzenie', activity: 'Atrakcje' },
   filterPanel: {
+    kind: 'Rodzaj',
     categories: 'Kategorie',
     tags: 'Tagi',
     price: 'Cena',
@@ -441,7 +443,9 @@ export const en: Dict = {
     stars: (n: number) => `${n} of 5 stars`,
     removeTag: (tg: string) => `Remove tag ${tagLabel(tg)}`,
   },
+  quick: { label: 'Quick filters', food: 'Food', activity: 'Activities' },
   filterPanel: {
+    kind: 'Type',
     categories: 'Categories',
     tags: 'Tags',
     price: 'Price',

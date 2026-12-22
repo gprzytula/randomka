@@ -147,10 +147,10 @@ effect(() => {
 export const categories = computed<Category[]>(() => data.value?.categories ?? []);
 export const allPlaces = computed<Place[]>(() => data.value?.places ?? []);
 /** The location only matters to the result with a distance limit or the distance sort (no refresh on every GPS tick otherwise). */
-export const filteredPlaces = computed(() => {
-  const f = filters.value;
-  return applyFilters(allPlaces.value, f, f.maxKm !== null || f.sort === 'distance' ? userLocation.value : null);
-});
+const filtered = (f: Filters) => applyFilters(allPlaces.value, f, f.maxKm !== null || f.sort === 'distance' ? userLocation.value : null, categories.value);
+export const filteredPlaces = computed(() => filtered(filters.value));
+/** Filtered places without the list's kind: the draw picks its own kind, so it must not empty its pool. */
+export const drawablePlaces = computed(() => filtered({ ...filters.value, kind: null }));
 export const allTags = computed(() => {
   const m = new Map<string, number>();
   for (const p of allPlaces.value) for (const tg of p.tags) m.set(tg, (m.get(tg) ?? 0) + 1);
@@ -305,6 +305,19 @@ export function setMaxKm(km: number | null) {
   filters.value = { ...filters.value, maxKm: km };
   if (km !== null) startLocation();
 }
+/** Quick/sheet kind filter: picking a kind drops selected categories of the other kind. */
+export function setFilterKind(k: 'food' | 'activity' | null) {
+  const f = filters.value;
+  const keep = k === null ? f.categories : f.categories.filter((id) => (categories.value.find((c) => c.id === id)?.kind ?? 'activity') === k);
+  filters.value = { ...f, kind: k, categories: keep };
+}
+// categories picked elsewhere (draw screen, a saved mode) that contradict the kind: the kind gives way
+effect(() => {
+  const cats = categories.value;
+  const f = filters.value;
+  if (!f.kind || !cats.length) return;
+  if (f.categories.some((id) => (cats.find((c) => c.id === id)?.kind ?? 'activity') !== f.kind)) filters.value = { ...f, kind: null };
+});
 // location refused: the limit can never apply, so drop it (the existing toast explains)
 effect(() => {
   if (locationState.value === 'denied' && filters.peek().maxKm !== null) filters.value = { ...filters.peek(), maxKm: null };

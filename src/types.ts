@@ -65,6 +65,8 @@ export interface Filters {
   /** Dietary tags (AND), e.g. vegan, gluten-free. */
   diet: string[];
   prices: number[];
+  /** Whole category group; map and list only, the draw has its own `drawKind`. */
+  kind: 'food' | 'activity' | null;
   district: string;
   /** Max distance from the user in km (needs a location); null = any. Shared by map, list and draw. */
   maxKm: number | null;
