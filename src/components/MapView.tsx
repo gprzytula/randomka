@@ -3,6 +3,7 @@ import type * as maplibregl from 'maplibre-gl';
 import { loadMaplibre, currentStyle, darkQuery, type ML } from '../lib/maplibre';
 import { categories, filteredPlaces, filters, locateRequest, navigate, selectedPlaceId, userLocation } from '../state';
 import { loadDistricts } from '../lib/districts';
+import { loadTransit } from '../lib/transit';
 import { t } from '../i18n';
 import { Icon } from './Icon';
 import { CENTER, MAX_BOUNDS, inWarsaw } from '../lib/geo';
@@ -14,6 +15,16 @@ const DSRC = 'districts';
 const DFILL = 'districts-fill';
 const DLINE = 'districts-line';
 const OVERLAY_KEY = 'randomka.districts';
+const TSRC = 'transit';
+const T_SKM_CASE = 'transit-skm-case';
+const T_SKM = 'transit-skm';
+const T_METRO_CASE = 'transit-metro-case';
+const T_METRO = 'transit-metro';
+const T_DOT_SKM = 'transit-dots-skm';
+const T_DOT_METRO = 'transit-dots-metro';
+const T_LABELS = 'transit-labels';
+const T_LAYERS = [T_SKM_CASE, T_SKM, T_METRO_CASE, T_METRO, T_DOT_SKM, T_DOT_METRO, T_LABELS]; // bottom to top
+const TRANSIT_KEY = 'randomka.transit';
 const FLIGHT = 320; // ms
 const HYST = 0.12; // margin when zooming out, so a pinch around an integer zoom does not flicker
 
@@ -48,6 +59,10 @@ export function MapView({ active }: { active: boolean }) {
   const overlayRef = useRef(overlay);
   overlayRef.current = overlay;
   const applyDistricts = useRef<() => void>(() => {});
+  const [transit, setTransit] = useState(() => localStorage.getItem(TRANSIT_KEY) === '1');
+  const transitRef = useRef(transit);
+  transitRef.current = transit;
+  const applyTransit = useRef<() => void>(() => {});
   const district = filters.value.district;
 
   // create map once (maplibre is loaded lazily)
@@ -97,18 +112,76 @@ export function MapView({ active }: { active: boolean }) {
         const geo = await loadDistricts();
         if (!geo || !overlayRef.current || m.getSource(DSRC) || !m.getStyle()) return;
         m.addSource(DSRC, { type: 'geojson', data: geo });
-        m.addLayer({ id: DFILL, type: 'fill', source: DSRC, paint: { 'fill-color': '#2B7BB9', 'fill-opacity': 0.07 } });
-        m.addLayer({ id: DLINE, type: 'line', source: DSRC, paint: { 'line-color': '#2B7BB9', 'line-width': 1.5, 'line-opacity': 0.75 } });
+        // below the transit overlay, whichever was switched on first
+        const above = m.getLayer(T_LAYERS[0]) ? T_LAYERS[0] : undefined;
+        m.addLayer({ id: DFILL, type: 'fill', source: DSRC, paint: { 'fill-color': '#2B7BB9', 'fill-opacity': 0.07 } }, above);
+        m.addLayer({ id: DLINE, type: 'line', source: DSRC, paint: { 'line-color': '#2B7BB9', 'line-width': 1.5, 'line-opacity': 0.75 } }, above);
         paintDistricts();
       };
       applyDistricts.current = () => void syncDistricts();
+
+      // metro / SKM / rail overlay: lazy-loaded, re-added after every style load (setStyle on a theme change)
+      const syncTransit = async () => {
+        if (!m.getStyle()) return;
+        if (!transitRef.current) {
+          for (const id of [...T_LAYERS].reverse()) if (m.getLayer(id)) m.removeLayer(id);
+          if (m.getSource(TSRC)) m.removeSource(TSRC);
+          return;
+        }
+        if (m.getSource(TSRC)) return;
+        const geo = await loadTransit();
+        if (!geo || !transitRef.current || m.getSource(TSRC) || !m.getStyle()) return;
+        const dark = mq.matches;
+        const M1 = dark ? '#4da3ff' : '#0055A4';
+        const M2 = dark ? '#ff6b82' : '#c60c30';
+        const SKM = dark ? '#2dd4a7' : '#00957a';
+        const casing = dark ? '#12161b' : '#ffffff';
+        const dotFill = dark ? '#12161b' : '#ffffff';
+        const text = dark ? '#eef1f4' : '#1f2933';
+        const halo = dark ? '#12161b' : '#ffffff';
+        const type = (v: string) => ['==', ['get', 'type'], v];
+        const mode = (v: string) => ['all', type('line'), ['==', ['get', 'mode'], v]];
+        const w = (a: number, b: number, c: number) => ['interpolate', ['linear'], ['zoom'], 10, a, 14, b, 17, c];
+        const metroColor = ['match', ['get', 'ref'], 'M2', M2, M1];
+        const dotColor = ['case', ['==', ['get', 'lines'], 'M1'], M1, ['==', ['get', 'lines'], 'M2'], M2, ['==', ['get', 'mode'], 'metro'], text, SKM];
+        m.addSource(TSRC, { type: 'geojson', data: geo });
+        // above the districts overlay (it may be added before or after this)
+        const L = (l: any) => m.addLayer({ source: TSRC, ...l });
+        L({ id: T_SKM_CASE, type: 'line', filter: mode('skm'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': casing, 'line-width': w(3, 5, 8), 'line-opacity': 0.7 } });
+        L({ id: T_SKM, type: 'line', filter: mode('skm'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': SKM, 'line-width': w(1.6, 3, 5) } });
+        L({ id: T_METRO_CASE, type: 'line', filter: mode('metro'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': casing, 'line-width': w(4, 6.5, 9.5), 'line-opacity': 0.8 } });
+        L({ id: T_METRO, type: 'line', filter: mode('metro'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': metroColor, 'line-width': w(2.4, 4, 6) } });
+        L({ id: T_DOT_SKM, type: 'circle', minzoom: 11, filter: ['all', type('station'), ['!=', ['get', 'mode'], 'metro']], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2, 14, 3.5, 17, 5.5], 'circle-color': dotFill, 'circle-stroke-color': SKM, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1, 15, 2] } });
+        L({ id: T_DOT_METRO, type: 'circle', minzoom: 11, filter: ['all', type('station'), ['==', ['get', 'mode'], 'metro']], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 3, 14, 5, 17, 7.5], 'circle-color': dotFill, 'circle-stroke-color': dotColor, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 15, 2.5] } });
+        L({
+          id: T_LABELS,
+          type: 'symbol',
+          minzoom: 13,
+          filter: type('station'),
+          layout: {
+            // SKM / rail stops carry their line numbers on a second line
+            'text-field': ['format', ['get', 'name'], {}, ['case', ['==', ['get', 'mode'], 'metro'], '', ['concat', '\n', ['get', 'lines']]], { 'font-scale': 0.85 }],
+            'text-font': ['Noto Sans Regular'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 13, 10.5, 16, 12.5],
+            'text-offset': [0, 0.9],
+            'text-anchor': 'top',
+            'text-optional': true,
+            'text-padding': 2,
+          },
+          paint: { 'text-color': text, 'text-halo-color': halo, 'text-halo-width': 1.6 },
+        });
+      };
+      applyTransit.current = () => void syncTransit();
       m.on('click', DFILL, (e) => {
         const name = e.features?.[0]?.properties?.name as string | undefined;
         if (!name) return;
         filters.value = { ...filters.value, district: filters.value.district === name ? '' : name };
       });
-      // markers survive setStyle; only the district overlay has to be re-added
-      m.on('style.load', () => void syncDistricts());
+      // markers survive setStyle; the district and transit overlays have to be re-added
+      m.on('style.load', () => {
+        void syncDistricts();
+        void syncTransit();
+      });
 
       // ---- markers: every node (cluster or single) is an HTML marker, moved with setLngLat in one rAF loop
       let level = -1;
@@ -355,6 +428,11 @@ export function MapView({ active }: { active: boolean }) {
     applyDistricts.current();
   }, [overlay, district, ml]);
 
+  useEffect(() => {
+    try { localStorage.setItem(TRANSIT_KEY, transit ? '1' : '0'); } catch { /* storage unavailable */ }
+    applyTransit.current();
+  }, [transit, ml]);
+
   // highlight the selected marker (or the cluster holding it)
   useEffect(() => {
     selectedRef.current = selected;
@@ -437,6 +515,9 @@ export function MapView({ active }: { active: boolean }) {
       <div class="map-tools">
         <button class={'map-tool' + (overlay ? ' on' : '')} aria-pressed={overlay} title={overlay ? t.map.districtsOn : t.map.districtsOff} onClick={() => setOverlay(!overlay)}>
           <Icon name="map" size={16} />{t.map.districts}
+        </button>
+        <button class={'map-tool' + (transit ? ' on' : '')} aria-pressed={transit} title={transit ? t.map.transitOn : t.map.transitOff} onClick={() => setTransit(!transit)}>
+          <Icon name="transit" size={16} />{t.map.transit}
         </button>
         {district && (
           <button class="map-tool on" onClick={() => (filters.value = { ...filters.value, district: '' })} aria-label={t.filterPanel.allDistricts}>

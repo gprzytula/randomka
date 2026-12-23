@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "icons": "pwa-assets-generator",
-    "sync": "node scripts/sync-maps-list.mjs"
+    "sync": "node scripts/sync-maps-list.mjs",
+    "transit": "node scripts/fetch-transit.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

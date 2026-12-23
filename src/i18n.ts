@@ -341,6 +341,9 @@ export const pl = {
     districts: 'Dzielnice',
     districtsOn: 'Ukryj granice dzielnic',
     districtsOff: 'Pokaż granice dzielnic',
+    transit: 'Metro i kolej',
+    transitOn: 'Ukryj metro i kolej',
+    transitOff: 'Pokaż metro i kolej',
     cluster: (n: number) => `${n} ${plural(n, 'miejsce', 'miejsca', 'miejsc')}, przybliż`,
   },
   stats: {
@@ -705,6 +708,9 @@ export const en: Dict = {
     districts: 'Districts',
     districtsOn: 'Hide district borders',
     districtsOff: 'Show district borders',
+    transit: 'Metro & rail',
+    transitOn: 'Hide metro & rail',
+    transitOff: 'Show metro & rail',
     cluster: (n: number) => `${n} ${n === 1 ? 'place' : 'places'}, zoom in`,
   },
   stats: {

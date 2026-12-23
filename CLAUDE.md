@@ -11,6 +11,7 @@ Guidance for Claude Code sessions in this repo.
 - `npm run dev`: Vite dev server on port 5173
 - `npm run build`: `tsc --noEmit` + `vite build`. It must pass before pushing
 - `npm run icons`: regenerate PWA PNG icons from `public/icon.svg`
+- `npm run transit`: refetch metro/SKM/rail lines from OSM into `public/data/transit.json` (`scripts/fetch-transit.mjs`)
 - `npm run sync`: add places from a Google Maps shared list (`scripts/sync-maps-list.mjs`, see `docs/MAPS-LIST-SYNC.md`)
 
 Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml` (~1 min).
@@ -26,7 +27,7 @@ src/
   duel.ts         "We dwoje": five cards, two people swipe, the match (overlay on `#/random/duel`)
   i18n.ts         all UI strings (pl + en)
   data/           load.ts, github.ts (contents API write-back), settings.ts
-  lib/            filter, random, geo, links, nominatim, share, price, maplibre, cluster (map clustering), invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts), groups (places that count as one in the draw)
+  lib/            filter, random, geo, links, nominatim, share, price, maplibre, cluster (map clustering), invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts), groups (places that count as one in the draw), districts + transit (lazy map overlay data loaders)
   components/     RandomView (home), DrawReveal, Duel, Memories, HomeSetup, MapView, ListView, AddPlace, PlaceSheet, PlacePhoto, Settings, Icon, Mascot, ...
 public/data/places.json   the data
 scripts/          apply-change.mjs (issue Action), sync-maps-list.mjs, fetch-hours.mjs (opening hours from OSM)
