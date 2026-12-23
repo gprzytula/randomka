@@ -7,13 +7,12 @@ Only open work lives here; finished items are in the git history. Everything mus
 Size: S / M / L.
 
 - [ ] **Real Android check** (S). Install, share target, shake, vibration, offline, and the full issue → Action → deploy path.
-- [ ] **Opening hours from other sources** (M). 42 of 160 places have hours (31 of 96 food, 11 of 64 activities); the rest stay in "Otwarte teraz" and are marked. First check what is possible, then fill in.
-  - Compare sources on about 10 places: OpenStreetMap again (`scripts/fetch-hours.mjs`), the places' own websites (many publish hours as schema.org data), other map and restaurant apps, and Google Maps in the browser. For each, note the coverage, how correct it is, and whether it is free and its terms allow this use.
-  - Be gentle. An earlier attempt probably timed out because of Google rate limiting (not confirmed). One request at a time with long random pauses, small batches over several days, progress saved so a run can resume, and a full stop at the first 429, timeout or CAPTCHA: no retries and no way around it.
-  - `fetch-hours.mjs` needs the same care first: it has no request timeout, retries up to 6 times whatever the error, and `--write` does not check that `parseOpeningHours` can read the value.
-  - Only add complete weeks, and do not copy hours in a holiday week (not before 7 January 2027).
-- [ ] **Two better descriptions** (S). PURI Piaseczno and Villa Mamma are still generic.
-- [ ] **Photo per place** (L). 3 places have a Wikimedia photo. Few restaurants have a free one.
+- [ ] **Opening hours: fill in** (S). 42 of 160 places have hours; the rest stay in "Otwarte teraz" and are marked. Sources were compared on 23 December 2026. Nothing may be copied before 7 January 2027 (holiday hours).
+  - **OpenStreetMap first.** A dry run over the 118 places without hours found 58 complete weeks, 14 unusable ones (mostly a missing closed day) and 46 without a match. From 7 January: `node scripts/fetch-hours.mjs <report.json> --fresh`, review the matches, move wrong ones to `rejected` in the report, then run it again with `--write` and without `--fresh`.
+  - **Official websites next**, for the rejected and unmatched places. In a sample of 10, 7 sites gave a full week. Where OSM had hours too, 4 of 6 agreed; the site wins when they differ. Only 2 of the 7 use schema.org data, so read the pages by hand.
+  - **Check by hand:** Bibenda and HULAKULA (OSM differs from their sites), Siwy Dym (odd OSM value), Ogród BUW and Pałac w Wilanowie (probably seasonal), Arcade Bee (may be the mall's hours).
+  - **Not used:** directories and restaurant guides (they contradict each other) and Google Maps (its terms do not allow automated copying; not tested).
+- [ ] **Photo per place** (L). 2 of 160 places have a Wikimedia photo. Few restaurants have a free one.
 - [ ] **Offline map** (L). A Warsaw PMTiles extract served from Pages. It adds a large file to the public repo and needs a second map style.
 
 ## Rules for new work
