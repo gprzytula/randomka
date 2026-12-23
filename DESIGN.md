@@ -246,6 +246,6 @@ Edit mode (pencil): price, description, notes, my rating note, hours, setting, s
 
 ## 7. Deploy
 `.github/workflows/deploy.yml`: on push to `main` + manual dispatch. Steps: checkout → setup-node 22 (npm cache) →
-`npm ci` → `actions/configure-pages` (id: pages) → `npm run build` with `BASE_PATH: ${{ steps.pages.outputs.base_path }}/` →
+`npm ci` → `npm test` (Vitest, `tests/`; a failure stops the deploy) → `actions/configure-pages` (id: pages) → `npm run build` with `BASE_PATH: ${{ steps.pages.outputs.base_path }}/` →
 upload `dist` → `actions/deploy-pages`. Permissions: `pages: write, id-token: write, contents: read`.
 Concurrency group `pages`, cancel-in-progress.

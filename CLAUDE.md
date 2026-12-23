@@ -10,6 +10,7 @@ Guidance for Claude Code sessions in this repo.
 
 - `npm run dev`: Vite dev server on port 5173
 - `npm run build`: `tsc --noEmit` + `vite build`. It must pass before pushing
+- `npm test`: Vitest unit tests in `tests/` (pure logic, `scripts/apply-change.mjs`, `places.json` structure; data-quality checks such as hours, tag labels and secrets run locally only, not when `CI` is set). Must pass before pushing; the deploy runs them before the build
 - `npm run icons`: regenerate PWA PNG icons from `public/icon.svg`
 - `npm run transit`: refetch metro/SKM/rail lines from OSM into `public/data/transit.json` (`scripts/fetch-transit.mjs`)
 - `npm run sync`: add places from a Google Maps shared list (`scripts/sync-maps-list.mjs`, see `docs/MAPS-LIST-SYNC.md`)
@@ -30,6 +31,7 @@ src/
   lib/            filter, random, geo, links, nominatim, share, price, maplibre, cluster (map clustering), invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts), groups (places that count as one in the draw), districts + transit (lazy map overlay data loaders)
   components/     RandomView (home), DrawReveal, Duel, Memories, HomeSetup, MapView, ListView, AddPlace, PlaceSheet, PlacePhoto, Settings, Icon, Mascot, ...
 public/data/places.json   the data
+tests/            Vitest tests (node env, own `vitest.config.ts`, type-checked by `tsc` through `tsconfig.json`)
 scripts/          apply-change.mjs (issue Action), sync-maps-list.mjs, fetch-hours.mjs (opening hours from OSM)
 docs/             MAPS-LIST-SYNC.md, README art: banner.svg, mascot/, screenshots/
 ```

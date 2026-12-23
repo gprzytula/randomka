@@ -122,6 +122,7 @@ A static [Preact](https://preactjs.com) app on GitHub Pages, with maps from [Map
 npm install
 npm run dev      # start it on http://localhost:5173
 npm run build    # type-check and build into dist/
+npm test         # run the unit tests (Vitest)
 ```
 
 You need Node 22 or newer. Read more in:

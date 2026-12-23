@@ -43,15 +43,20 @@ const DEFAULT_SETTING: Record<string, Setting> = {
   georgian: 'indoor',
   cafes: 'indoor',
   bars: 'indoor',
-  other: 'indoor',
+  polish: 'indoor',
+  seafood: 'indoor',
+  world: 'indoor',
   dates: 'both',
-  activities: 'both',
   outdoor: 'outdoor',
 };
 
-/** Place override → category value → built-in default per category id → 'both'. */
+/**
+ * Place override → category value → built-in default per category id → food category = 'indoor' → 'both'.
+ * The food fallback keeps a new restaurant category from getting warm-evening odds meant for terraces.
+ */
 export function settingOf(p: Place, categories: Category[]): Setting {
-  return p.setting ?? categories.find((c) => c.id === p.category)?.setting ?? DEFAULT_SETTING[p.category] ?? 'both';
+  const cat = categories.find((c) => c.id === p.category);
+  return p.setting ?? cat?.setting ?? DEFAULT_SETTING[p.category] ?? (cat?.kind === 'food' ? 'indoor' : 'both');
 }
 
 export interface PickContext {
