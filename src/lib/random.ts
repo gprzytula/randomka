@@ -42,6 +42,40 @@ export function kindOf(p: Place, categories: Category[]): 'food' | 'activity' {
   return p.tags.includes('food') ? 'food' : 'activity';
 }
 
+export const THIRD_CATEGORIES = ['cafes', 'bars'];
+
+/**
+ * The optional third stop: a cafe or bar within maxKm of the activity (pair[1]), never the pair or its groups.
+ * Sources in order, first non-empty wins: pool minus excluded, all minus excluded, pool, all.
+ */
+export function pickThird(
+  pair: [Place, Place],
+  pool: Place[],
+  allPlaces: Place[],
+  loc: UserLocation | null,
+  maxKm = 1.5,
+  excludeIds: Iterable<string> = [],
+  ctx?: PickContext,
+  keyOf: (p: Place) => string = (p) => p.id,
+): Place | null {
+  const ex = new Set(excludeIds);
+  const used = new Set(pair.map(keyOf));
+  const ok = (p: Place) =>
+    THIRD_CATEGORIES.includes(p.category) && !used.has(keyOf(p)) && haversineKm(pair[1], p) <= maxKm && weightOf(p, loc, ctx) > 0;
+  const sources = [pool.filter((p) => !ex.has(p.id)), allPlaces.filter((p) => !ex.has(p.id)), pool, allPlaces];
+  for (const src of sources) {
+    const best = new Map<string, { p: Place; w: number }>();
+    for (const p of src) {
+      if (!ok(p)) continue;
+      const w = weightOf(p, loc, ctx);
+      const k = keyOf(p);
+      if (!best.has(k) || w > best.get(k)!.w) best.set(k, { p, w });
+    }
+    if (best.size) return weightedPick([...best.values()].map((x) => x.p), loc, [], ctx);
+  }
+  return null;
+}
+
 /**
  * Pick a food place and an activity within maxKm of each other.
  * Each side comes from the pool when the pool has places of that kind, otherwise from all live places.

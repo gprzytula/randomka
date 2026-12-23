@@ -176,7 +176,8 @@ textarea { padding: 10px 14px; resize: vertical; }
 
 .toggle { display: flex; align-items: center; gap: 10px; justify-content: center; font-size: 14px; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
-.plus { font-size: 26px; font-weight: 800; color: var(--accent-text); margin: var(--s1) 0; }
+.leg { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--muted); margin: var(--s1) 0; }
+.chip.third { align-self: center; }
 
 .slot { display: block; font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -339,6 +340,12 @@ button.place-card:not(:disabled):active { transform: scale(.985); }
 .reveal-card.compact .reveal-desc { -webkit-line-clamp: 2; font-size: 13px; }
 .group-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s1) var(--s2); font-size: 14px; color: var(--muted); }
 .reveal-card.compact .group-sub { justify-content: flex-start; }
+.reveal-cards.three { gap: 0; }
+.reveal-cards.three .leg { font-size: 13px; margin: 2px 0; }
+.reveal-cards.three .reveal-card.compact { padding: var(--s2) var(--s3); }
+.reveal-cards.three .reveal-card.compact .pin-emoji { width: 44px; height: 44px; font-size: 22px; }
+.reveal-cards.three .reveal-card.compact h2 { font-size: 17px; }
+.reveal-cards.three .reveal-card.compact .reveal-desc { -webkit-line-clamp: 1; font-size: 12.5px; }
 .count-chip { font-size: 12px; font-weight: 700; white-space: nowrap; }
 .loc-picker, .group-sec { width: 100%; display: flex; flex-direction: column; gap: var(--s1); text-align: left; }
 .loc-opt { width: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--s2) var(--s3); border: 2px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); text-align: left; font: inherit; }
@@ -504,8 +511,8 @@ button.place-card:not(:disabled):active { transform: scale(.985); }
 .tag-input { height: 44px; }
 .chip-row { padding: 5px; margin: -2px -5px; }
 .chip-row-wrap .chip-row { margin-inline: -5px 0; }
-.chip-row .chip, .chip.mode .mode-btn, .chip.small, .link-btn, .seg button, .save-mode, .more-btn, .notice-btn, .notice-x, .chip .x { position: relative; }
-.chip-row .chip::after, .chip.mode .mode-btn::after, .save-mode::after { content: ''; position: absolute; inset: -5px 0; }
+.chip-row .chip, .chip.third, .chip.mode .mode-btn, .chip.small, .link-btn, .seg button, .save-mode, .more-btn, .notice-btn, .notice-x, .chip .x { position: relative; }
+.chip-row .chip::after, .chip.third::after, .chip.mode .mode-btn::after, .save-mode::after { content: ''; position: absolute; inset: -5px 0; }
 .chip.small::after, .link-btn::after, .more-btn::after { content: ''; position: absolute; inset: -6px 0; }
 .seg button::after { content: ''; position: absolute; inset: -2px 0; }
 .chip .x::after { content: ''; position: absolute; inset: -8px; }

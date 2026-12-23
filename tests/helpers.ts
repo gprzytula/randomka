@@ -21,6 +21,8 @@ export const CATEGORIES: Category[] = [
   { id: 'italian', name: 'Włoskie', emoji: '🍕', color: '#2E9E6B', kind: 'food' },
   { id: 'polish', name: 'Polskie', emoji: '🥔', color: '#9C4A1A', kind: 'food' },
   { id: 'outdoor', name: 'Plener', emoji: '🌳', color: '#3A8F3A', kind: 'activity' },
+  { id: 'cafes', name: 'Kawiarnie', emoji: '☕', color: '#8B5E3C', kind: 'food' },
+  { id: 'bars', name: 'Bary', emoji: '🍸', color: '#B03A6B', kind: 'activity' },
   { id: 'games', name: 'Gry', emoji: '🎮', color: '#6A4C93', kind: 'activity', setting: 'indoor' },
 ];
 

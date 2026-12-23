@@ -4,7 +4,7 @@ import type { Place } from '../types';
 import { categories, groupIdx, navigate, route, showToast, userLocation } from '../state';
 import { chooseLocation, closeReveal, drawPool, notToday, reveal, skipRoll, startDraw, type Reveal } from '../draw';
 import { distanceTo } from '../lib/filter';
-import { formatKm } from '../lib/geo';
+import { formatKm, haversineKm, walkMinutes } from '../lib/geo';
 import { groupOf, membersOf, shortAddress } from '../lib/groups';
 import { invite } from '../lib/invite';
 import { googleComboLink, googleDriveLink } from '../lib/links';
@@ -130,7 +130,7 @@ function Inner({ r }: { r: Reveal }) {
     const res = startDraw();
     if (res !== 'ok') showToast(res === 'nopair' ? t.random.noCombo : t.random.none, 'err'); // the pool can be empty after "Byliśmy!" on a place with a break
   };
-  const href = r.places.length === 2 ? googleComboLink(r.places[0], r.places[1]) : googleDriveLink(r.places[0]);
+  const href = r.places.length > 1 ? googleComboLink(r.places) : googleDriveLink(r.places[0]);
 
   return (
     <div
@@ -155,12 +155,12 @@ function Inner({ r }: { r: Reveal }) {
         <>
           <div class="reveal-body">
             <div class="reveal-stage" key={r.seq}>
-              <div class="reveal-mascot"><Mascot mood="happy" size={96} /></div>
+              <div class="reveal-mascot"><Mascot mood="happy" size={r.places.length > 2 ? 64 : 96} /></div>
               {r.note && <div class="hint">{r.note}</div>}
-              <div class={'reveal-cards' + (r.places.length > 1 ? ' two' : '')}>
+              <div class={'reveal-cards' + (r.places.length === 2 ? ' two' : r.places.length === 3 ? ' three' : '')}>
                 {r.places.map((p, i) => (
                   <Fragment key={i}>
-                    {i > 0 && <div class="plus" aria-hidden="true">{t.random.plus}</div>}
+                    {i > 0 && <div class="leg"><Icon name="walk" size={18} />{t.random.walk(walkMinutes(haversineKm(r.places[i - 1], p)))}</div>}
                     <RevealCard place={p} compact={r.places.length > 1} headingRef={i === 0 ? heading : undefined} pick={r.places.length === 1 ? (m) => chooseLocation(i, m) : undefined} />
                   </Fragment>
                 ))}

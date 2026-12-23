@@ -17,6 +17,11 @@ export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; l
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/** Walking time for a straight-line distance: x1.3 detour at 4.8 km/h, whole minutes, at least 1. */
+export function walkMinutes(km: number): number {
+  return Math.max(1, Math.round((km * 1.3 / 4.8) * 60));
+}
+
 export function inWarsaw(lat: number, lng: number): boolean {
   return lat >= BBOX.south && lat <= BBOX.north && lng >= BBOX.west && lng <= BBOX.east;
 }

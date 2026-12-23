@@ -6,8 +6,9 @@ import { t } from '../i18n';
 
 /** The invitation: where we go and a Maps link per place. No app link, no user or home location. */
 export function inviteText(places: Place[]): string {
-  const [a, b] = places;
+  const [a, b, c] = places;
   if (!b) return [t.invite.one(a.name), a.district, googlePlaceLink(a)].filter(Boolean).join('\n');
+  if (c) return [t.invite.three(a.name, b.name, c.name), ...[a, b, c].map(googlePlaceLink)].join('\n');
   return [t.invite.two(a.name, b.name), googlePlaceLink(a), googlePlaceLink(b)].join('\n');
 }
 

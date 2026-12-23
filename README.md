@@ -60,7 +60,7 @@
 
 | | |
 |---|---|
-| 🍜 **Food, activity or date** | A date is a place to eat plus something to do within 1.5 km. |
+| 🍜 **Food, activity or date** | A date is a place to eat plus something to do within 1.5 km, with an optional third stop: dessert or a bar. |
 | 💸 **Three small questions** | What, how much and how far. Or skip them all and just roll. |
 | ✨ **Moods** | "It's been a while", "something new" or "close to home". |
 | ☔ **Weather and season** | When it rains, it picks places indoors. |

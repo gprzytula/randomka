@@ -87,11 +87,7 @@ function layoutCard(c: CanvasRenderingContext2D, p: Place, meta: string, maxW: n
   }
 }
 
-function drawCard(c: CanvasRenderingContext2D, p: Place, cat: Category | undefined, x: number, y: number, w: number, h: number, big: boolean) {
-  const color = cat?.color ?? '#888888';
-  const meta = [cat?.name, p.district, p.price ? priceLabel(p.price) : ''].filter(Boolean).join(' · ');
-  const padX = big ? 64 : 48;
-  const L = layoutCard(c, p, meta, w - padX * 2, h - (big ? 100 : 60), big);
+function cardBg(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   c.save();
   c.shadowColor = 'rgba(31,26,21,0.14)';
   c.shadowBlur = 70;
@@ -100,19 +96,78 @@ function drawCard(c: CanvasRenderingContext2D, p: Place, cat: Category | undefin
   roundRect(c, x, y, w, h, 56);
   c.fill();
   c.restore();
+}
 
-  const gap = big ? 28 : 14;
-  let cy = y + (h - L.height) / 2 + gap / 2;
-  const cx = x + w / 2;
+/** Tinted circle of diameter `d` centred at (cx, cy) with the category emoji. */
+function emojiCircle(c: CanvasRenderingContext2D, cx: number, cy: number, d: number, color: string, emoji: string) {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillStyle = mix(color, '#ffffff', 0.18);
   c.beginPath();
-  c.arc(cx, cy + L.emoji / 2, L.emoji / 2, 0, Math.PI * 2);
+  c.arc(cx, cy, d / 2, 0, Math.PI * 2);
   c.fill();
   c.fillStyle = INK;
-  c.font = `${Math.round(L.emoji * 0.52)}px ${FONT}, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"`;
-  c.fillText(cat?.emoji ?? '📍', cx, cy + L.emoji / 2 + L.emoji * 0.04);
+  c.font = `${Math.round(d * 0.52)}px ${FONT}, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"`;
+  c.fillText(emoji, cx, cy + d * 0.04);
+}
+
+const metaOf = (p: Place, cat: Category | undefined) => [cat?.name, p.district, p.price ? priceLabel(p.price) : ''].filter(Boolean).join(' · ');
+
+/** Compact row card (emoji left, text right) for three places. */
+function drawRow(c: CanvasRenderingContext2D, p: Place, cat: Category | undefined, x: number, y: number, w: number, h: number) {
+  const color = cat?.color ?? '#888888';
+  const meta = metaOf(p, cat);
+  cardBg(c, x, y, w, h);
+  const d = 130;
+  const padL = 48;
+  emojiCircle(c, x + padL + d / 2, y + h / 2, d, color, cat?.emoji ?? '📍');
+
+  const tx = x + padL + d + 36;
+  const maxW = x + w - 40 - tx;
+  const metaSize = 28;
+  const descSize = 28;
+  c.font = `500 ${descSize}px ${FONT}`;
+  const desc = p.description ? clampOne(c, p.description, maxW) : '';
+  const rest = (meta ? metaSize * 1.3 + 8 : 0) + (desc ? descSize * 1.35 + 8 : 0);
+  let size = 52;
+  let lines: string[];
+  for (;;) {
+    c.font = `800 ${size}px ${FONT}`;
+    const raw = wrap(c, p.name, maxW);
+    lines = clamp(c, raw, 2, maxW);
+    if ((raw.length <= 2 && lines.length * size * 1.15 + rest <= h - 50) || size <= 30) break;
+    size -= 2;
+  }
+  let cy = y + (h - (lines.length * size * 1.15 + rest)) / 2;
+  c.textAlign = 'left';
+  c.textBaseline = 'top';
+  c.fillStyle = INK;
+  for (const line of lines) { c.fillText(line, tx, cy); cy += size * 1.15; }
+  cy += 8;
+  if (meta) {
+    c.font = `700 ${metaSize}px ${FONT}`;
+    c.fillStyle = mix(color, INK, 0.45);
+    c.fillText(clampOne(c, meta, maxW), tx, cy);
+    cy += metaSize * 1.3 + 8;
+  }
+  if (desc) {
+    c.font = `500 ${descSize}px ${FONT}`;
+    c.fillStyle = MUTED;
+    c.fillText(desc, tx, cy);
+  }
+}
+
+function drawCard(c: CanvasRenderingContext2D, p: Place, cat: Category | undefined, x: number, y: number, w: number, h: number, big: boolean) {
+  const color = cat?.color ?? '#888888';
+  const meta = metaOf(p, cat);
+  const padX = big ? 64 : 48;
+  const L = layoutCard(c, p, meta, w - padX * 2, h - (big ? 100 : 60), big);
+  cardBg(c, x, y, w, h);
+
+  const gap = big ? 28 : 14;
+  let cy = y + (h - L.height) / 2 + gap / 2;
+  const cx = x + w / 2;
+  emojiCircle(c, cx, cy + L.emoji / 2, L.emoji, color, cat?.emoji ?? '📍');
   cy += L.emoji + gap;
 
   c.textBaseline = 'top';
@@ -150,7 +205,7 @@ function loadMascot(): Promise<HTMLImageElement | null> {
 /** 1080x1350 invitation card (always the light palette). Null on any failure: it only decorates the text. */
 export async function renderInviteCard(places: Place[], categories: Category[]): Promise<File | null> {
   try {
-    const list = places.slice(0, 2);
+    const list = places.slice(0, 3);
     if (!list.length) return null;
     const sample = [t.invite.cardHeading, 'randomka', ...list.flatMap((p) => [p.name, p.description ?? '', p.district ?? ''])].join('');
     if (document.fonts?.load) {
@@ -183,6 +238,9 @@ export async function renderInviteCard(places: Place[], categories: Category[]):
     const cardW = W - cardX * 2;
     if (list.length === 1) {
       drawCard(c, list[0], cat(list[0]), cardX, 200, cardW, 880, true);
+    } else if (list.length === 3) {
+      const rh = 290;
+      list.forEach((p, i) => drawRow(c, p, cat(p), cardX, 190 + i * (rh + 45), cardW, rh));
     } else {
       const ch = 410;
       drawCard(c, list[0], cat(list[0]), cardX, 190, cardW, ch, false);

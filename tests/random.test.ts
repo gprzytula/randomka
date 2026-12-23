@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { kindOf, pickCombo, weightOf, weightedPick } from '../src/lib/random';
+import { walkMinutes } from '../src/lib/geo';
+import { kindOf, pickCombo, pickThird, weightOf, weightedPick } from '../src/lib/random';
 import type { PickContext } from '../src/lib/weather';
 import { CATEGORIES, kmNorth, mkPlace } from './helpers';
 
@@ -153,5 +154,89 @@ describe('pickCombo', () => {
       rng(v);
       expect(pick([act, park, near], undefined, [], ctx)).toEqual([near, act]);
     }
+  });
+});
+
+describe('pickThird', () => {
+  const food = mkPlace({ id: 'food-aaaa', category: 'italian', ...BASE });
+  const act = mkPlace({ id: 'act-aaaa', category: 'games', lat: BASE.lat + kmNorth(1.2), lng: BASE.lng });
+  const pair: [typeof food, typeof act] = [food, act];
+  const at = (km: number, over: Partial<typeof food> = {}) => mkPlace({ category: 'cafes', lat: act.lat + kmNorth(km), lng: act.lng, ...over });
+  const third = (pool: typeof food[], all = pool, ex: string[] = [], ctx?: PickContext, keyOf?: (p: typeof food) => string) =>
+    pickThird(pair, pool, all, null, 1.5, ex, ctx, keyOf);
+
+  it('measures the range from the activity, not the food place', () => {
+    const nearAct = at(1); // 1 km from the activity, 2.2 km from the food place
+    const nearFood = mkPlace({ category: 'bars', lat: food.lat, lng: food.lng }); // 1.2 km from the activity
+    const out = at(2); // 2 km from the activity
+    const farFromAct = mkPlace({ category: 'cafes', lat: food.lat - kmNorth(1), lng: food.lng }); // 2.2 km from the activity
+    rng(0.5);
+    expect(third([nearAct, out, farFromAct])).toBe(nearAct);
+    expect(third([out, farFromAct])).toBeNull();
+    expect(third([nearFood])).toBe(nearFood);
+  });
+  it('takes only cafes and bars', () => {
+    const bar = at(0.3, { category: 'bars' });
+    const other = mkPlace({ category: 'italian', lat: act.lat, lng: act.lng });
+    rng(0.5);
+    expect(third([other, bar])).toBe(bar);
+    expect(third([other])).toBeNull();
+  });
+  it('never takes the pair or its groups', () => {
+    const sib = at(0.2, { id: 'sib-aaaa' });
+    const ok = at(0.4);
+    const keyOf = (p: { id: string }) => (p.id === 'act-aaaa' || p.id === 'sib-aaaa' ? 'same' : p.id);
+    rng(0.5);
+    expect(third([sib, ok], undefined, [], undefined, keyOf)).toBe(ok);
+    expect(third([sib], undefined, [], undefined, keyOf)).toBeNull();
+    expect(third([act, food])).toBeNull();
+  });
+  it('prefers the pool, then falls back to all places', () => {
+    const inPool = at(0.5);
+    const outPool = at(0.2);
+    rng(0.5);
+    expect(third([inPool], [inPool, outPool])).toBe(inPool);
+    expect(third([], [outPool])).toBe(outPool);
+  });
+  it('falls back to an already shown one', () => {
+    const shown = at(0.5);
+    rng(0.5);
+    expect(third([shown], [shown], [shown.id])).toBe(shown);
+    const fresh = at(0.6);
+    expect(third([shown, fresh], [shown, fresh], [shown.id])).toBe(fresh);
+  });
+  it('skips rain-excluded outdoor ones', () => {
+    const wet = at(0.3, { setting: 'outdoor' });
+    const dry = at(0.4);
+    const ctx: PickContext = { categories: CATEGORIES, weather: 'rain' };
+    for (const v of [0.01, 0.99]) {
+      rng(v);
+      expect(third([wet, dry], undefined, [], ctx)).toBe(dry);
+    }
+    expect(third([wet], undefined, [], ctx)).toBeNull();
+  });
+  it('lets a group stand for its best location', () => {
+    const a = at(0.3, { id: 'ga-aaaa' });
+    const b = at(0.4, { id: 'gb-aaaa', ratings: { x: { rating: 5 } } });
+    const keyOf = (p: { id: string }) => (p.id.startsWith('g') ? 'chain' : p.id);
+    for (const v of [0.01, 0.99]) {
+      rng(v);
+      expect(third([a, b], undefined, [], undefined, keyOf)).toBe(b);
+    }
+  });
+  it('is null when nothing fits', () => {
+    expect(third([])).toBeNull();
+  });
+});
+
+describe('walkMinutes', () => {
+  it('is straight line x 1.3 at 4.8 km/h, whole minutes', () => {
+    expect(walkMinutes(1)).toBe(16); // 16.25
+    expect(walkMinutes(0.5)).toBe(8);
+    expect(walkMinutes(1.5)).toBe(24);
+  });
+  it('is at least 1 minute', () => {
+    expect(walkMinutes(0)).toBe(1);
+    expect(walkMinutes(0.01)).toBe(1);
   });
 });

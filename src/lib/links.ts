@@ -30,12 +30,14 @@ export function jakdojadeLink(p: Place): string {
   return `https://jakdojade.pl/warszawa/trasa/?tc=${p.lat}:${p.lng}&tn=${enc(p.name)}`;
 }
 
-/** Driving route from the user's position via the food place to the activity. */
-export function googleComboLink(food: Place, activity: Place): string {
-  const f = target(food);
-  const a = target(activity);
-  let u = `https://www.google.com/maps/dir/?api=1&travelmode=driving&waypoints=${enc(f.q)}&destination=${enc(a.q)}`;
+/** Driving route from the user's position through the stops in order; the last one is the destination. */
+export function googleComboLink(stops: Place[]): string {
+  const ts = stops.map(target);
+  const a = ts[ts.length - 1];
+  const ws = ts.slice(0, -1);
+  const wq = ws.map((w) => w.q.replace(/\|/g, ' ')).join('|');
+  let u = `https://www.google.com/maps/dir/?api=1&travelmode=driving&waypoints=${enc(wq)}&destination=${enc(a.q)}`;
   if (a.id) u += `&destination_place_id=${enc(a.id)}`;
-  if (f.id) u += `&waypoint_place_ids=${enc(f.id)}`;
+  if (ws.length && ws.every((w) => w.id)) u += `&waypoint_place_ids=${enc(ws.map((w) => w.id).join('|'))}`;
   return u;
 }

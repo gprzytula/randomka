@@ -7,11 +7,6 @@ Only open work lives here; finished items are in the git history. Everything mus
 Size: S / M / L.
 
 - [ ] **Real Android check** (S). Install, share target, shake, vibration, offline, and the full issue → Action → deploy path.
-- [ ] **Fuller date plan** (M). An optional third stop in the Date draw: dinner → activity → dessert or a bar.
-  - A switch on the Date screen, off by default. The third stop comes from `cafes` or `bars`, is within 1.5 km of the activity and is never one of the first two places or their groups.
-  - Extend `pickCombo`; when no third stop fits, keep the pair and say so.
-  - Show walking times between the stops. Estimate them from the straight-line distance and mark them "ok.": there is no free routing service in the app.
-  - Everything that assumes two places must take three: the reveal layout, `googleComboLink` (two waypoints), `inviteText` and the invitation card, "Nie dziś" and the history.
 - [ ] **Opening hours from other sources** (M). 42 of 160 places have hours (31 of 96 food, 11 of 64 activities); the rest stay in "Otwarte teraz" and are marked. First check what is possible, then fill in.
   - Compare sources on about 10 places: OpenStreetMap again (`scripts/fetch-hours.mjs`), the places' own websites (many publish hours as schema.org data), other map and restaurant apps, and Google Maps in the browser. For each, note the coverage, how correct it is, and whether it is free and its terms allow this use.
   - Be gentle. An earlier attempt probably timed out because of Google rate limiting (not confirmed). One request at a time with long random pauses, small batches over several days, progress saved so a run can resume, and a full stop at the first 429, timeout or CAPTCHA: no retries and no way around it.

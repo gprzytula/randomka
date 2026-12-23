@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { allPlaces, categories, dietTags, filters, hasHours, hasSeasons, homeLocation, locationState, modes, navigate, pickHistory, saveModes, setMaxKm, showToast } from '../state';
-import { activeMood, availableMoods, clearDrawNarrowing, drawKind, drawMood, drawPool, homeIntent, drawReasons, hiddenToday, restoreHidden, seasonOn, setKind, startDraw, syncKindFromFilters, weather, weatherLoading, weatherOn, type DrawKind, type DrawMood } from '../draw';
+import { activeMood, availableMoods, clearDrawNarrowing, dateThird, drawKind, drawMood, drawPool, homeIntent, drawReasons, hiddenToday, restoreHidden, seasonOn, setKind, startDraw, syncKindFromFilters, weather, weatherLoading, weatherOn, type DrawKind, type DrawMood } from '../draw';
 import { canDuel, startDuel } from '../duel';
 import { locale, t, tagLabel } from '../i18n';
 import { priceLabel } from '../lib/price';
@@ -172,6 +172,11 @@ export function RandomView() {
             <button key={k} role="radio" aria-checked={kind === k} tabIndex={kind === k ? 0 : -1} class={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{t.random.kinds[k]}</button>
           ))}
         </div>
+        {kind === 'date' && (
+          <button class={'chip third' + (dateThird.value ? ' on' : '')} aria-pressed={dateThird.value} onClick={() => (dateThird.value = !dateThird.value)}>
+            <Icon name="heart" size={16} />{t.random.third}
+          </button>
+        )}
 
         <section class="q">
           <h3>{t.random.qWhat}</h3>

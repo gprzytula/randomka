@@ -2,7 +2,7 @@ import { computed, effect, signal } from '@preact/signals';
 import type { Place } from './types';
 import { allPlaces, categories, groupIdx, drawablePlaces, filters, homeLocation, leaveOverlay, navigate, recordPick, route, showToast, userLocation, weatherDefault, hasSeasons } from './state';
 import { defaultFilters, distanceTo } from './lib/filter';
-import { pickCombo, weightedPick, weightOf, kindOf } from './lib/random';
+import { pickCombo, pickThird, weightedPick, weightOf, kindOf } from './lib/random';
 import { contextReasons, contextualPool, fetchWeather, seasonOf, weatherKind, type PickContext, type WeatherInfo } from './lib/weather';
 import { CENTER, haversineKm } from './lib/geo';
 import { lastVisitDate } from './lib/revisit';
@@ -32,6 +32,15 @@ function loadKind(): DrawKind {
 export const drawKind = signal<DrawKind>(loadKind());
 effect(() => {
   try { localStorage.setItem(KIND_KEY, drawKind.value); } catch { /* storage unavailable */ }
+});
+
+const THIRD_KEY = 'randomka.dateThird';
+/** Date draw with an optional third stop (a cafe or bar). */
+export const dateThird = signal<boolean>((() => {
+  try { return localStorage.getItem(THIRD_KEY) === '1'; } catch { return false; }
+})());
+effect(() => {
+  try { localStorage.setItem(THIRD_KEY, dateThird.value ? '1' : '0'); } catch { /* storage unavailable */ }
 });
 
 export const weatherOn = signal(weatherDefault.value);
@@ -221,7 +230,11 @@ function pick(): { places: Place[]; note?: string } | 'empty' | 'nopair' {
       note = t.random.exhausted;
       pair = pickCombo(cand, livePlaces.value, cats, loc, 1.5, [], c, keyOf);
     }
-    return pair ? { places: pair, note } : 'nopair';
+    if (!pair) return 'nopair';
+    if (!dateThird.value) return { places: pair, note };
+    const third = pickThird(pair, cand, livePlaces.value, loc, 1.5, note ? [] : ex, c, keyOf);
+    if (third) return { places: [...pair, third], note };
+    return { places: pair, note: [note, t.random.noThird].filter(Boolean).join(' ') };
   }
   let note: string | undefined;
   const ex = expandIds(groupIdx.value, seen);
