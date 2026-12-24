@@ -21,7 +21,7 @@ Map center: `[21.0122, 52.2297]` (lng, lat), zoom 12. `maxBounds` = bbox padded 
 
 ## 2. Tech stack
 
-- Vite + Preact + TypeScript (`@preact/preset-vite`)
+- Vite + Preact + TypeScript (Vite builds the JSX itself, no preset)
 - `maplibre-gl`
 - `vite-plugin-pwa` (generateSW) + `@vite-pwa/assets-generator` (PNG icons from `public/icon.svg`)
 - No CSS framework: a single `src/styles.css` using CSS variables

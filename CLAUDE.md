@@ -38,6 +38,8 @@ docs/             MAPS-LIST-SYNC.md, README art: banner.svg, mascot/, screenshot
 
 Hash routes: `#/random` (default, home) `#/random/draw` (full-screen reveal) `#/random/duel` (swipe-to-decide overlay) `#/map` `#/list` (both also `/filters`) `#/add` `#/settings` `#/settings/categories` `#/settings/home` `#/stats` (Wspomnienia) `#/changes` (changes to send) `#/place/<id>`. `leaveOverlay()` in `state.ts` is the one guarded way to close the sheet or reveal (back when we pushed it, else replaceState).
 
+- A new outside address the app fetches or loads must be added to the policy in `csp.ts` (the built page blocks all others).
+
 ## Data rules (important)
 
 - `public/data/places.json` is the single source of truth (`version`, `categories`, `places`). Use a 2-space indent and a trailing newline.

@@ -1,14 +1,21 @@
 import { defineConfig } from 'vite';
-import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { CSP } from './csp.ts';
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
+  // Preact's JSX is built by Vite itself; its preset only adds packages.
+  oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   plugins: [
-    preact(),
+    {
+      // Build only: the dev server needs inline scripts.
+      name: 'csp',
+      apply: 'build',
+      transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+    },
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
