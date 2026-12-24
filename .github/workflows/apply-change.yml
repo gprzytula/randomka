@@ -4,6 +4,8 @@ name: Apply change from issue
 # scripts/apply-change.mjs and committed to public/data/places.json.
 # Issue content is untrusted: it is only read from the event file, never interpolated
 # into shell commands.
+# Only issues from approved accounts are processed. They are listed by ID in
+# .github/change-authors.txt, and again in the job's "if" below.
 
 on:
   issues:
@@ -17,10 +19,16 @@ permissions:
 concurrency:
   group: apply-change
   cancel-in-progress: false
+  # Waiting runs are all kept, so a skipped run of a stranger cannot push out a waiting one.
+  queue: max
 
 jobs:
   apply:
-    if: startsWith(github.event.issue.title, '[randomka] ')
+    # For anyone else no runner starts. The IDs are the same as in the authors file (a test checks).
+    if: >-
+      startsWith(github.event.issue.title, '[randomka] ') &&
+      contains(fromJSON('[369857878,119245902]'), github.event.issue.user.id) &&
+      contains(fromJSON('[369857878,119245902]'), github.event.sender.id)
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

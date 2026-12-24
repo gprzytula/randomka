@@ -105,9 +105,9 @@ Updates arrive by themselves.
 New places, visits and ratings are saved on your phone first. To share them with everyone:
 
 1. Tap the "… do wysłania" (to send) pill, then **Wyślij na GitHub**.
-2. On the GitHub page that opens, press **Submit new issue**. You need a GitHub account for this.
+2. On the GitHub page that opens, press **Submit new issue**. You need an approved GitHub account for this.
 
-A small robot checks the changes and updates the app in about a minute. It accepts new places and new ratings from anyone, up to 20 at a time. Other changes, such as visits, edits and changing a saved rating, need the owner's approval unless you are a collaborator.
+A small robot checks the changes and updates the app in about a minute. It only takes changes from approved accounts and ignores everyone else. It accepts new places and new ratings, up to 20 at a time. Other changes, such as visits, edits and changing a saved rating, need the owner's approval unless you are a collaborator.
 
 > [!NOTE]
 > The list is public, and so is everything you send to it. Your home point never leaves your phone.

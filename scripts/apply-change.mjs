@@ -7,6 +7,7 @@
 //   ```
 // Everything in the issue is untrusted input: it is only ever read from the
 // event file and validated here; it is never interpolated into a shell.
+// Only accounts listed in .github/change-authors.txt are served.
 
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
@@ -19,7 +20,7 @@ export const BBOX = { south: 51.98, west: 20.40, north: 52.55, east: 21.36 };
 export const TITLE_PREFIX = '[randomka] ';
 const MAX_JSON_BYTES = 50 * 1024;
 const MAX_OPS = 100;
-const MAX_PUBLIC_OPS = 20; // more than this from a stranger waits for approval
+const MAX_PUBLIC_OPS = 20; // more than this from an untrusted account waits for approval
 const MAX_VISITS = 1000;
 const MAX_PLACES = 5000;
 const TRUSTED_ASSOCIATIONS = ['OWNER', 'MEMBER', 'COLLABORATOR'];
@@ -270,7 +271,7 @@ function opRate(file, op, ctx) {
   const who = str(op.who, 'who', 40);
   if (FORBIDDEN_KEYS.has(who)) fail('Invalid "who".');
   const place = file.places[i];
-  // `who` is only a typed name, so a stranger may add a rating but not touch one that is already saved.
+  // `who` is only a typed name, so an untrusted account may add a rating but not touch one that is already saved.
   if (!ctx.trusted && ctx.savedRating(place.id, who)) {
     throw new ApprovalError(`Changing or removing ${who}'s rating of "${place.name}" needs maintainer approval (add label \`approved\`). Nothing was applied.`);
   }
@@ -462,14 +463,33 @@ export function extractChange(body) {
 const safeMsg = (s) => String(s).replace(/@/g, '@\u200b').slice(0, 1500);
 const oneLine = (s) => safeMsg(s).replace(/\s+/g, ' ').trim().slice(0, 150);
 
+/** Parse .github/change-authors.txt: one numeric account ID per line; blank and # lines are ignored. */
+export function approvedIds(text) {
+  const ids = new Set();
+  for (const raw of String(text).split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (!/^\d+$/.test(line)) throw new Error(`Bad line in the authors file: "${line.slice(0, 40)}".`);
+    ids.add(Number(line));
+  }
+  return ids;
+}
+
 /**
  * Process an issues event. Returns a result and (when applied) the new file text.
  * status: skipped | applied | nochange | needs-approval | rejected
+ * @param event    the issues event payload
+ * @param fileText current text of places.json
+ * @param {Set<number>} approved account IDs that may be served; both the author and the sender must be in it
  */
-export function processEvent(event, fileText) {
+export function processEvent(event, fileText, approved) {
   const issue = event && event.issue;
   if (!issue || typeof issue.title !== 'string' || !issue.title.startsWith(TITLE_PREFIX)) {
     return { status: 'skipped', message: 'Not a randomka issue.' };
+  }
+  const isApproved = (id) => approved instanceof Set && approved.has(id);
+  if (!isApproved(issue.user?.id) || !isApproved(event.sender?.id)) {
+    return { status: 'skipped', message: 'Not an approved account.' };
   }
   if (issue.state && issue.state !== 'open') return { status: 'skipped', message: 'Issue is not open.' };
   if (event.action === 'labeled' && !(event.label && event.label.name === 'approved')) {
@@ -506,10 +526,11 @@ function main() {
   if (!eventPath) throw new Error('GITHUB_EVENT_PATH is not set.');
   const placesPath = process.env.PLACES_PATH || 'public/data/places.json';
   const outDir = process.env.RESULT_DIR || process.env.RUNNER_TEMP || '.';
+  const authorsPath = process.env.AUTHORS_PATH || '.github/change-authors.txt';
   const event = JSON.parse(readFileSync(eventPath, 'utf8'));
   const fileText = readFileSync(placesPath, 'utf8');
 
-  const r = processEvent(event, fileText);
+  const r = processEvent(event, fileText, approvedIds(readFileSync(authorsPath, 'utf8')));
   if (r.status === 'applied') writeFileSync(placesPath, r.text);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'randomka-message.md'), `${r.message}\n`);

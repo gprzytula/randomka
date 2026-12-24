@@ -9,7 +9,7 @@ How the app works inside. For what it does, see [README.md](README.md); for what
 | Platform | Android Chrome, installable PWA | Android supports the Web Share Target API |
 | Hosting | GitHub Pages, public repo | Free. The list is allowed to be public |
 | Data source of truth | `public/data/places.json` in the repo | Shared by everyone, versioned, no backend |
-| Editing | The app opens a prefilled GitHub issue; a GitHub Action validates it and commits `places.json` | Free, no secrets on the device; anyone with a GitHub account can propose changes |
+| Editing | The app opens a prefilled GitHub issue; a GitHub Action validates it and commits `places.json` | Free, no secrets on the device; only approved GitHub accounts can send changes |
 | Map | MapLibre GL JS + OpenFreeMap tiles (`https://tiles.openfreemap.org/styles/liberty` light, `/styles/dark` dark) | Free, no API key, no usage limits |
 | Geocoding in the app | Nominatim (OSM) from the browser, which allows CORS | Free, no key |
 | Backend | None. No Cloudflare Worker and no server | 100% free |
@@ -135,8 +135,8 @@ Starting a draw pushes `#/random/draw`; a redraw does not push. Android back clo
 - Send: a pill ("3 zmiany do wysłania") opens `#/changes`, which lists the drafts (each removable) and opens one
   `issues/new?title=[randomka] …&body=…` with up to 100 ops (one `randomka-change` block, compact JSON). If the URL exceeds ~7000 chars
   the body goes to the clipboard and the form asks the user to paste it.
-- The user needs a GitHub account and must press "Submit new issue". An Action validates the issue and commits `places.json`. An issue is
-  all-or-nothing; from non-collaborators, anything other than `add-place` and a new `rate` (so also `visit`, a change to a saved rating, or more than 20 ops) waits for maintainer approval.
+- The user needs an approved GitHub account (`.github/change-authors.txt`) and must press "Submit new issue". An Action validates the issue and commits `places.json`. An issue is
+  all-or-nothing; issues from other accounts are ignored. From approved non-collaborators, anything other than `add-place` and a new `rate` (so also `visit`, a change to a saved rating, or more than 20 ops) waits for maintainer approval.
 - Sent ops move to `randomka.pending.v1`. If no matching issue is found, a "not sent yet" notice offers Send (same ref) and Discard. If the issue is rejected, its ops go back to the drafts and a notice shows the reason.
 - Modes: device-local unless `places.json` already has a `modes` key (then `set-modes` via issue).
 

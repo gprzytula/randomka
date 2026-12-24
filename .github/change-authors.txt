@@ -1,0 +1,6 @@
+# GitHub accounts whose "[randomka] ..." issues are applied, one numeric ID per line.
+# The same IDs are in the "if" of .github/workflows/apply-change.yml (a test checks).
+# The owner, gprzytula.
+369857878
+# A family member.
+119245902

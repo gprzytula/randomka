@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ApprovalError, ValidationError, applyChange as applyChangeJs, extractChange, processEvent } from '../scripts/apply-change.mjs';
+import { ApprovalError, ValidationError, applyChange as applyChangeJs, approvedIds, extractChange, processEvent } from '../scripts/apply-change.mjs';
 
 // The script's JSDoc types the result as `object`; the tests read it as a places file.
 const applyChange = (file: unknown, change: unknown, opts: { trusted?: boolean; now?: string }) =>
@@ -30,7 +31,7 @@ const add = (name: string, over?: Record<string, unknown>) => ({ op: 'add-place'
 const change = (ops: unknown[], extra: Record<string, unknown> = {}) => ({ v: 1, by: 'Ala', ops, ...extra });
 const run = (ops: unknown[], trusted = false) => applyChange(baseFile(), change(ops), { trusted, now: NOW });
 
-describe('applyChange: untrusted (anyone can open an issue)', () => {
+describe('applyChange: untrusted (approved account without approval)', () => {
   it('accepts add-place and fills in the server-side fields', () => {
     const { file, summary } = run([add('Nowa Pizzeria', { tags: ['pizza'], price: 3 })]);
     const p = file.places.at(-1);
@@ -44,7 +45,7 @@ describe('applyChange: untrusted (anyone can open an issue)', () => {
     const { file } = run([add('Loose Place', { hours: 'whenever we feel like it', tags: ['never-heard-of-it'], description: 'write to someone@example.com' })]);
     expect(file.places.at(-1)).toMatchObject({ hours: 'whenever we feel like it', tags: ['never-heard-of-it'], description: 'write to someone@example.com' });
   });
-  it('accepts a first rating from a stranger', () => {
+  it('accepts a first rating without approval', () => {
     const { file } = run([{ op: 'rate', id: 'arcade-bbbb', who: 'Zed', rating: { rating: 5, note: 'fun' } }]);
     expect(file.places[1].ratings).toEqual({ Zed: { rating: 5, note: 'fun' } });
   });
@@ -204,7 +205,13 @@ describe('extractChange', () => {
 
 describe('processEvent', () => {
   const fileText = JSON.stringify(baseFile(), null, 2) + '\n';
+  const OWNER = 369857878;
+  const FAMILY = 119245902;
+  const STRANGER = 1;
+  const APPROVED = new Set([OWNER, FAMILY]);
+  const run = (event: unknown) => processEvent(event, fileText, APPROVED);
   const issue = (ops: unknown[], over: Record<string, unknown> = {}) => ({
+    user: { id: FAMILY },
     title: '[randomka] 1 change',
     state: 'open',
     author_association: 'NONE',
@@ -212,17 +219,18 @@ describe('processEvent', () => {
     body: '```randomka-change\n' + JSON.stringify(change(ops)) + '\n```',
     ...over,
   });
-  const opened = (i: unknown) => ({ action: 'opened', issue: i });
+  const opened = (i: unknown, sender: unknown = FAMILY) => ({ action: 'opened', sender: { id: sender }, issue: i });
+  const approvedByOwner = (i: unknown) => ({ action: 'labeled', label: { name: 'approved' }, sender: { id: OWNER }, issue: i });
 
   it('skips issues that are not ours, closed, or irrelevant', () => {
-    expect(processEvent(opened(issue([add('A')], { title: 'Bug report' })), fileText).status).toBe('skipped');
-    expect(processEvent(opened(issue([add('A')], { state: 'closed' })), fileText).status).toBe('skipped');
-    expect(processEvent({ action: 'edited', issue: issue([add('A')]) }, fileText).status).toBe('skipped');
-    expect(processEvent({ action: 'labeled', label: { name: 'bug' }, issue: issue([add('A')]) }, fileText).status).toBe('skipped');
-    expect(processEvent({}, fileText).status).toBe('skipped');
+    expect(run(opened(issue([add('A')], { title: 'Bug report' }))).status).toBe('skipped');
+    expect(run(opened(issue([add('A')], { state: 'closed' }))).status).toBe('skipped');
+    expect(run({ ...opened(issue([add('A')])), action: 'edited' }).status).toBe('skipped');
+    expect(run({ ...approvedByOwner(issue([add('A')])), label: { name: 'bug' } }).status).toBe('skipped');
+    expect(run({}).status).toBe('skipped');
   });
-  it('applies a stranger\'s add-place and returns canonical file text', () => {
-    const r = processEvent(opened(issue([add('Nowa Knajpa')])), fileText);
+  it('applies an approved account\'s add-place and returns canonical file text', () => {
+    const r = run(opened(issue([add('Nowa Knajpa')])));
     expect(r.status).toBe('applied');
     expect(r.text!.endsWith('}\n')).toBe(true);
     const out = JSON.parse(r.text!);
@@ -230,33 +238,73 @@ describe('processEvent', () => {
     expect(out.groups).toEqual(baseFile().groups);
     expect(out.places[0].photo).toEqual(PHOTO);
   });
-  it('asks for approval when a stranger sends a privileged op', () => {
-    const r = processEvent(opened(issue([{ op: 'delete-place', id: 'arcade-bbbb' }])), fileText);
+  it('asks for approval when an untrusted approved account sends a privileged op', () => {
+    const r = run(opened(issue([{ op: 'delete-place', id: 'arcade-bbbb' }])));
     expect(r.status).toBe('needs-approval');
     expect(r.text).toBeUndefined();
   });
   it('trusts OWNER, MEMBER and COLLABORATOR', () => {
     for (const a of ['OWNER', 'MEMBER', 'COLLABORATOR']) {
-      expect(processEvent(opened(issue([{ op: 'delete-place', id: 'arcade-bbbb' }], { author_association: a })), fileText).status).toBe('applied');
+      expect(run(opened(issue([{ op: 'delete-place', id: 'arcade-bbbb' }], { author_association: a }))).status).toBe('applied');
     }
-    expect(processEvent(opened(issue([{ op: 'delete-place', id: 'arcade-bbbb' }], { author_association: 'CONTRIBUTOR' })), fileText).status).toBe('needs-approval');
+    expect(run(opened(issue([{ op: 'delete-place', id: 'arcade-bbbb' }], { author_association: 'CONTRIBUTOR' }))).status).toBe('needs-approval');
   });
   it('applies after the `approved` label is added', () => {
     const i = issue([{ op: 'delete-place', id: 'arcade-bbbb' }], { labels: [{ name: 'approved' }] });
-    expect(processEvent({ action: 'labeled', label: { name: 'approved' }, issue: i }, fileText).status).toBe('applied');
+    expect(run(approvedByOwner(i)).status).toBe('applied');
   });
   it('rejects invalid changes', () => {
-    const r = processEvent(opened(issue([add('Berlin', { lat: 52.52, lng: 13.4 })])), fileText);
+    const r = run(opened(issue([add('Berlin', { lat: 52.52, lng: 13.4 })])));
     expect(r.status).toBe('rejected');
     expect(r.message).toMatch(/outside the Warsaw area/);
   });
   it('reports nochange when the file would be identical', () => {
-    const r = processEvent(opened(issue([{ op: 'update-place', id: 'arcade-bbbb', set: { name: 'Arcade' } }], { author_association: 'OWNER' })), fileText);
+    const r = run(opened(issue([{ op: 'update-place', id: 'arcade-bbbb', set: { name: 'Arcade' } }], { author_association: 'OWNER' })));
     expect(r.status).toBe('nochange');
   });
   it('neutralises @mentions in messages', () => {
-    const r = processEvent(opened(issue([{ op: 'delete-place', id: '@octocat' }], { author_association: 'OWNER' })), fileText);
+    const r = run(opened(issue([{ op: 'delete-place', id: '@octocat' }], { author_association: 'OWNER' })));
     expect(r.status).toBe('rejected');
     expect(r.message).not.toMatch(/@(?!\u200b)/);
+  });
+  it('skips an unlisted author or an unlisted sender', () => {
+    expect(run(opened(issue([add('A')], { user: { id: STRANGER } }))).status).toBe('skipped');
+    const r = run(opened(issue([add('A')]), STRANGER));
+    expect(r).toEqual({ status: 'skipped', message: 'Not an approved account.' });
+  });
+  it('skips an unlisted author even when the owner adds `approved`, or with association OWNER', () => {
+    const i = issue([add('A')], { user: { id: STRANGER }, labels: [{ name: 'approved' }] });
+    expect(run(approvedByOwner(i)).status).toBe('skipped');
+    expect(run(opened(issue([add('A')], { user: { id: STRANGER }, author_association: 'OWNER' }), OWNER)).status).toBe('skipped');
+  });
+  it('skips a string ID, a missing user or sender, and a missing or empty list', () => {
+    expect(run(opened(issue([add('A')], { user: { id: String(FAMILY) } }))).status).toBe('skipped');
+    expect(run(opened(issue([add('A')]), String(FAMILY))).status).toBe('skipped');
+    expect(run(opened(issue([add('A')], { user: undefined }))).status).toBe('skipped');
+    expect(run({ action: 'opened', issue: issue([add('A')]) }).status).toBe('skipped');
+    const lists = [undefined, new Set<number>(), [OWNER, FAMILY]] as unknown as Set<number>[];
+    for (const list of lists) expect(processEvent(opened(issue([add('A')])), fileText, list).status).toBe('skipped');
+  });
+  it('lets the family account add a place, and delete one only after the owner approves', () => {
+    expect(run(opened(issue([add('Nowa Knajpa')]))).status).toBe('applied');
+    const ops = [{ op: 'delete-place', id: 'arcade-bbbb' }];
+    expect(run(opened(issue(ops))).status).toBe('needs-approval');
+    expect(run(approvedByOwner(issue(ops, { labels: [{ name: 'approved' }] }))).status).toBe('applied');
+  });
+});
+
+describe('approvedIds', () => {
+  it('reads one ID per line, skipping comments and blank lines, with CRLF', () => {
+    expect(approvedIds('# who\r\n369857878\r\n\r\n# more\r\n119245902\r\n')).toEqual(new Set([369857878, 119245902]));
+  });
+  it('throws on any other line', () => {
+    for (const bad of ['someone', '12 34', '-1', '1e3', '123 # note']) expect(() => approvedIds(`1\n${bad}\n`)).toThrow(/Bad line/);
+  });
+  it('matches the ID lists in the workflow', () => {
+    const listed = [...approvedIds(readFileSync('.github/change-authors.txt', 'utf8'))];
+    const workflow = readFileSync('.github/workflows/apply-change.yml', 'utf8');
+    const lists = [...workflow.matchAll(/fromJSON\('(\[.*?\])'\)/g)].map((match) => JSON.parse(match[1]));
+    // One list for who wrote the issue, one for who changed it last.
+    expect(lists).toEqual([listed, listed]);
   });
 });
