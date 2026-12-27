@@ -8,6 +8,8 @@ Guidance for Claude Code sessions in this repo.
 
 ## Commands
 
+Needs Node 22.18 or newer, even (LTS) versions only: Vitest skips odd ones, and `scripts/fetch-hours.mjs` imports TypeScript directly. Run `npm ci` first.
+
 - `npm run dev`: Vite dev server on port 5173
 - `npm run build`: `tsc --noEmit` + `vite build`. It must pass before pushing
 - `npm test`: Vitest unit tests in `tests/` (pure logic, `scripts/apply-change.mjs`, `places.json` structure; data-quality checks such as hours, tag labels and secrets run locally only, not when `CI` is set). Must pass before pushing; the deploy runs them before the build

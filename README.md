@@ -119,13 +119,13 @@ A small robot checks the changes and updates the app in about a minute. It only 
 A static [Preact](https://preactjs.com) app on GitHub Pages, with maps from [MapLibre](https://maplibre.org) and [OpenFreeMap](https://openfreemap.org). There is no server, no database and no API key. All places live in one file, [`places.json`](public/data/places.json).
 
 ```sh
-npm install
+npm ci           # install the packages
 npm run dev      # start it on http://localhost:5173
 npm run build    # type-check and build into dist/
 npm test         # run the unit tests (Vitest)
 ```
 
-You need Node 22 or newer. Read more in:
+You need [Node.js](https://nodejs.org) 22.18 or newer, an even (LTS) version. Read more in:
 
 - [DESIGN.md](DESIGN.md): how it all works
 - [ROADMAP.md](ROADMAP.md): what is next
