@@ -29,7 +29,7 @@ src/
   draw.ts         draw state: kind, distance, mood, pool, hidden-today, reveal + startDraw/skipRoll/notToday/closeReveal
   duel.ts         "We dwoje": five cards, two people swipe, the match (overlay on `#/random/duel`)
   i18n.ts         all UI strings (pl + en)
-  data/           load.ts, github.ts (contents API write-back), settings.ts
+  data/           load.ts (places.json), drafts.ts (changes not sent yet), issue.ts (prefilled issue), pending.ts (sent, not live yet), issueStatus.ts (was it applied or rejected), repo.ts (issue address), settings.ts
   lib/            filter, random, geo, links, nominatim, share, price, maplibre, cluster (map clustering), invite (share image card + text), inviteCard (canvas), tags, memories (stamps, anniversaries, districts), groups (places that count as one in the draw), districts + transit (lazy map overlay data loaders)
   components/     RandomView (home), DrawReveal, Duel, Memories, HomeSetup, MapView, ListView, AddPlace, PlaceSheet, PlacePhoto, Settings, Icon, Mascot, ...
 public/data/places.json   the data
